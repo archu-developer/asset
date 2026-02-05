@@ -1,4 +1,3 @@
-/** @jsxImportSource react */
 import { useGetAssetsQuery } from '../../store/api/assetApiSlice';
 import {
     Plus,
@@ -13,7 +12,7 @@ import {
     Package,
     MoreHorizontal
 } from 'lucide-react';
-import { cn } from '../../utils/cn.ts';
+import { cn } from '../../utils/cn';
 
 const AssetsList = () => {
     const { data: assets, isLoading } = useGetAssetsQuery();
@@ -51,7 +50,7 @@ const AssetsList = () => {
                     <input
                         type="search"
                         placeholder="Search by ID, Serial, Make or Department..."
-                        className="input-field pl-12 h-11 bg-slate-50 border-slate-200"
+                        className="input-field pl-12 h-11 bg-white border-slate-200"
                     />
                 </div>
                 <div className="flex items-center gap-3">
@@ -70,7 +69,7 @@ const AssetsList = () => {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-[0.15em] border-b border-slate-200/80">
+                            <tr className="bg-white text-slate-500 text-[11px] font-bold uppercase tracking-[0.15em] border-b border-slate-200/80">
                                 <th className="px-8 py-5">
                                     <div className="flex items-center gap-2">
                                         Asset Record <ArrowUpDown className="w-3 h-3 opacity-30" />
@@ -118,7 +117,7 @@ const AssetsList = () => {
                                             </div>
                                         </td>
                                         <td className="px-8 py-5">
-                                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-100">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/40" />
                                                 <span className="text-slate-700 text-[11px] font-bold uppercase tracking-wider">{asset.categoryName || 'General Infrastructure'}</span>
                                             </div>
@@ -174,7 +173,7 @@ const AssetsList = () => {
                     </table>
                 </div>
                 {/* Footer Component */}
-                <div className="px-8 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-[0.1em]">
+                <div className="px-8 py-4 bg-white border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-[0.1em]">
                     <div className="flex items-center gap-6">
                         <span>Showing {assets?.length || 0} Professional Assets</span>
                         <div className="w-px h-3 bg-slate-300"></div>

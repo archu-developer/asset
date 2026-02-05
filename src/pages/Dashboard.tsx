@@ -1,4 +1,3 @@
-/** @jsxImportSource react */
 import {
     Package,
     Hash,
@@ -11,7 +10,7 @@ import {
     Calendar,
     Filter
 } from 'lucide-react';
-import { cn } from '../utils/cn.ts';
+import { cn } from '../utils/cn';
 
 const Dashboard = () => {
     const stats = [
@@ -76,7 +75,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
                 {/* Recent Activity Table */}
                 <div className="xl:col-span-8 enterprise-card overflow-hidden">
-                    <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-white text-slate-900">
                         <div className="flex items-center gap-2 text-slate-900">
                             <Clock className="w-5 h-5 text-blue-600" />
                             <h3 className="font-bold">Recent System Activity</h3>

@@ -1,4 +1,3 @@
-/** @jsxImportSource react */
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
-import { cn } from '../utils/cn.ts';
+import { cn } from '../utils/cn';
 
 const Layout = () => {
     const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
@@ -38,7 +37,7 @@ const Layout = () => {
     };
 
     return (
-        <div className="min-h-screen flex bg-slate-50 font-sans text-slate-900">
+        <div className="min-h-screen flex bg-white font-sans text-slate-900">
             {/* Sidebar */}
             <aside className={cn(
                 "bg-white border-r border-slate-200 transition-all duration-300 ease-in-out flex flex-col fixed inset-y-0 left-0 z-50",

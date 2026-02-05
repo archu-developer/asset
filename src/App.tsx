@@ -1,11 +1,10 @@
-/** @jsxImportSource react */
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from './store';
-import LogIn from './pages/Login.tsx';
-import Dashboard from './pages/Dashboard.tsx';
-import Layout from './components/Layout.tsx';
-import Assets from './pages/Assets/AssetsList.tsx';
+import LogIn from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Layout from './components/Layout';
+import Assets from './pages/Assets/AssetsList';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);

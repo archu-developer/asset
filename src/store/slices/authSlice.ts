@@ -8,8 +8,18 @@ interface AuthState {
     isAuthenticated: boolean;
 }
 
+const getStoredUser = () => {
+    const user = localStorage.getItem('user');
+    if (!user || user === 'undefined') return null;
+    try {
+        return JSON.parse(user);
+    } catch (e) {
+        return null;
+    }
+};
+
 const initialState: AuthState = {
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: getStoredUser(),
     accessToken: localStorage.getItem('accessToken'),
     refreshToken: localStorage.getItem('refreshToken'),
     isAuthenticated: !!localStorage.getItem('accessToken'),
