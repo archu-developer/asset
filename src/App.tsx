@@ -5,6 +5,13 @@ import LogIn from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Layout from './components/Layout';
 import Assets from './pages/Assets/AssetsList';
+import Branches from './pages/Branches/BranchList';
+import Users from './pages/Users/UserList';
+import Settings from './pages/Settings/SettingsPage';
+import Procurement from './pages/Procurement/ProcurementPage';
+import Movement from './pages/Movement/MovementPage';
+import Compliance from './pages/Compliance/CompliancePage';
+import FinancialAnalytics from './pages/Financial/FinancialAnalytics';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -25,7 +32,13 @@ function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="assets" element={<Assets />} />
-        {/* Add more routes as needed */}
+        <Route path="procurement" element={<Procurement />} />
+        <Route path="movement" element={<Movement />} />
+        <Route path="compliance" element={<Compliance />} />
+        <Route path="branches" element={<Branches />} />
+        <Route path="users" element={<Users />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="financial" element={<FinancialAnalytics />} />
       </Route>
     </Routes>
   );

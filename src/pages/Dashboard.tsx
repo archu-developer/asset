@@ -1,120 +1,218 @@
 import {
-    Package,
-    Hash,
-    GitBranch,
-    AlertCircle,
     TrendingUp,
-    ArrowUpRight,
-    Clock,
-    CheckCircle2,
-    Calendar,
-    Filter
+    TrendingDown,
+    Activity,
+    DollarSign,
+    Layers,
+    ChevronRight,
+    ShieldAlert,
+    RefreshCcw,
+    LayoutDashboard,
+    Zap,
+    Clock
 } from 'lucide-react';
 import { cn } from '../utils/cn';
+import { useGetFinancialDashboardQuery } from '../store/api/financialApiSlice';
 
 const Dashboard = () => {
-    const stats = [
-        { name: 'Total Inventory', value: '1,280', icon: Package, color: 'text-blue-600', bg: 'bg-blue-50', change: '+2.5%', trend: 'up' },
-        { name: 'Active Nodes', value: '450', icon: Hash, color: 'text-emerald-600', bg: 'bg-emerald-50', change: '+12 unidades', trend: 'up' },
-        { name: 'Operational Branches', value: '12', icon: GitBranch, color: 'text-indigo-600', bg: 'bg-indigo-50', change: 'Stable', trend: 'neutral' },
-        { name: 'System Alerts', value: '8', icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50', change: '-2 this week', trend: 'down' },
+    const { data: financialData, isLoading } = useGetFinancialDashboardQuery();
+
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
+    };
+
+    const kpis = [
+        { label: 'Total Asset Valuation', value: isLoading ? '...' : formatCurrency(financialData?.totalAssetValue), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+        { label: 'Active Utilization', value: '94.2%', change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+        { label: 'Maintenance Risk', value: 'Low', change: '-2%', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+        { label: 'Total Investment', value: isLoading ? '...' : formatCurrency(financialData?.totalInvestment), change: '+15', trend: 'up', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
     ];
 
-    const recentActivities = [
-        { id: 1, type: 'Deployment', asset: 'MacBook Pro M3 - 14"', user: 'Tech Ops', time: '2 hours ago', status: 'Success' },
-        { id: 2, type: 'Maintenance', asset: 'Dell PowerEdge R760', user: 'Infrastructure', time: '5 hours ago', status: 'Pending' },
-        { id: 3, type: 'Archived', asset: 'iPhone 13 Enterprise', user: 'Asset Admin', time: '1 day ago', status: 'Notice' },
-        { id: 4, type: 'Deployment', asset: 'Logitech MX Master 3S', user: 'Remote Support', time: '1 day ago', status: 'Success' },
+    const alerts = [
+        { id: 'AL-882', severity: 'critical', type: 'Calibration Required', asset: 'SRV-740-HQ', branch: 'London HQ', time: '2h ago' },
+        { id: 'AL-883', severity: 'warning', type: 'Warranty Risk', asset: 'LPT-MAC-042', branch: 'Singapore', time: '5h ago' },
+        { id: 'AL-884', severity: 'warning', type: 'Idle Detection', asset: 'MOB-IPH-131', branch: 'New York', time: '1d ago' },
     ];
+
+    const recentEvents = [
+        { type: 'Procurement', desc: 'New Batch Initialized (PO-992)', date: '14:20', actor: 'Sarah J.' },
+        { type: 'Movement', desc: 'Transfer: HQ -> Branch B', date: '11:45', actor: 'System' },
+        { type: 'Compliance', desc: 'Audit Cycle AUD-Q1 Finalized', date: '09:30', actor: 'Admin' },
+    ];
+
+    const handleSync = () => {
+        console.log('Synchronizing system intelligence...');
+        // Add visual feedback or trigger refresh logic here
+    };
+
+    const handleResolve = (id: string) => {
+        console.log(`Resolving alert: ${id}`);
+    };
 
     return (
-        <div className="space-y-10 animate-fade-in">
-            {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-200/60">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Executive Overview</h1>
-                    <p className="text-slate-500 mt-1 font-medium italic">Operational metrics for global asset infrastructure</p>
+        <div className="space-y-8 animate-fade-in pb-12">
+            {/* Premium Glass Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 ent-card relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2" />
+
+                <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-2">
+                        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
+                            <LayoutDashboard className="w-4 h-4 text-white" />
+                        </div>
+                        <span className="text-[10px] font-black text-blue-600 uppercase tracking-[0.3em]">Operational Core</span>
+                    </div>
+                    <h1 className="text-4xl font-black tracking-tight text-slate-950">
+                        System Intelligence <span className="text-blue-600">Command</span>
+                    </h1>
+                    <p className="text-[14px] text-slate-500 font-medium mt-2 max-w-xl leading-relaxed italic border-l-2 border-blue-500 pl-4">
+                        Cross-regional asset lifecycle orchestration and high-fidelity operational health monitoring for enterprise infrastructure nodes.
+                    </p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button className="btn-secondary text-xs flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
-                        Last 30 Days
-                    </button>
-                    <button className="btn-primary text-xs flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4" />
-                        Generate Report
+
+                <div className="flex items-center gap-4 relative z-10">
+                    <div className="hidden lg:flex items-center gap-3 px-4 py-2 bg-slate-100/50 rounded-full border border-slate-200/50">
+                        <div className="flex -space-x-2">
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-600 ring-2 ring-slate-100">U{i}</div>
+                            ))}
+                        </div>
+                        <span className="text-[11px] font-black text-slate-500 uppercase">Live Operators</span>
+                    </div>
+                    <button
+                        onClick={handleSync}
+                        className="ent-btn-primary h-12 px-6 group"
+                    >
+                        <RefreshCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-500" />
+                        Intelligence Sync
                     </button>
                 </div>
             </div>
 
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {stats.map((stat) => (
-                    <div key={stat.name} className="enterprise-card p-6 enterprise-card-hover group">
+            {/* High-Fidelity KPIs */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {kpis.map((kpi) => (
+                    <div key={kpi.label} className="ent-card p-6 group hover:border-blue-500/30 transition-all">
                         <div className="flex items-start justify-between">
-                            <div className={cn("p-3 rounded-xl transition-all duration-300", stat.bg)}>
-                                <stat.icon className={cn("w-6 h-6", stat.color)} />
+                            <div className={cn("p-3 rounded-xl shadow-inner", kpi.bg)}>
+                                <kpi.icon className={cn("w-6 h-6", kpi.color)} />
                             </div>
-                            <span className={cn(
-                                "text-[10px] font-bold px-2 py-1 rounded-md flex items-center gap-1",
-                                stat.trend === 'up' ? "bg-emerald-50 text-emerald-700" :
-                                    stat.trend === 'down' ? "bg-red-50 text-red-700" : "bg-slate-50 text-slate-700"
+                            <div className={cn(
+                                "flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-black",
+                                kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" : "bg-orange-50 text-orange-600"
                             )}>
-                                {stat.trend === 'up' && <ArrowUpRight className="w-3 h-3" />}
-                                {stat.change}
-                            </span>
+                                {kpi.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                                {kpi.change}
+                            </div>
                         </div>
-                        <div className="mt-5">
-                            <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">{stat.name}</p>
-                            <h3 className="text-2xl font-bold mt-1 text-slate-900 tabular-nums">{stat.value}</h3>
+                        <div className="mt-6">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
+                            <div className="flex items-end justify-between">
+                                <h3 className="text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
+                                <svg className="w-20 h-10 overflow-visible" viewBox="0 0 100 40">
+                                    <path
+                                        d="M0 35 L20 25 L40 30 L60 10 L80 20 L1000 5"
+                                        fill="none"
+                                        stroke={kpi.trend === 'up' ? '#10b981' : '#f59e0b'}
+                                        strokeWidth="4"
+                                        strokeLinecap="round"
+                                        className="opacity-20 translate-y-1"
+                                    />
+                                    <path
+                                        d="M0 35 L20 25 L40 30 L60 10 L80 20 L100 5"
+                                        fill="none"
+                                        stroke={kpi.trend === 'up' ? '#10b981' : '#f59e0b'}
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        style={{ strokeDasharray: 400, animation: 'pathAnim 3s linear infinite' }}
+                                    />
+                                </svg>
+                            </div>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-                {/* Recent Activity Table */}
-                <div className="xl:col-span-8 enterprise-card overflow-hidden">
-                    <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-white text-slate-900">
-                        <div className="flex items-center gap-2 text-slate-900">
-                            <Clock className="w-5 h-5 text-blue-600" />
-                            <h3 className="font-bold">Recent System Activity</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Visual Analytics Hub */}
+                <div className="lg:col-span-2 space-y-8">
+                    {/* Utilization Heatmap */}
+                    <div className="ent-card overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+                            <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                                <Zap className="w-4 h-4 text-blue-600" />
+                                Operational Utilization Heatmap
+                            </h3>
+                            <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Download Dataset</button>
                         </div>
-                        <button className="text-xs font-bold text-blue-600 hover:text-blue-700 uppercase tracking-widest transition-colors flex items-center gap-1">
-                            Full Log <ArrowUpRight className="w-3 h-3" />
-                        </button>
+                        <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-6">
+                                {[
+                                    { name: 'Compute / Datacenters', val: 82, color: 'bg-blue-600 shadow-blue-500/20' },
+                                    { name: 'Endpoints / Mobile Nodes', val: 95, color: 'bg-emerald-500 shadow-emerald-500/20' },
+                                    { name: 'High-Valuation Assets', val: 64, color: 'bg-indigo-500 shadow-indigo-500/20' },
+                                ].map((cat) => (
+                                    <div key={cat.name} className="space-y-2">
+                                        <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-tight">
+                                            <span className="text-slate-500">{cat.name}</span>
+                                            <span className="text-slate-950">{cat.val}%</span>
+                                        </div>
+                                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden p-0.5">
+                                            <div className={cn("h-full rounded-full transition-all duration-1000", cat.color)} style={{ width: `${cat.val}%` }}></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex flex-col items-center justify-center p-6 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                                <div className="text-center">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Composite Efficiency</p>
+                                    <p className="text-5xl font-black text-slate-950">91.4<span className="text-xl text-blue-600">%</span></p>
+                                    <div className="flex items-center gap-2 mt-4 text-[11px] font-bold text-emerald-600">
+                                        <TrendingUp className="w-3.5 h-3.5" /> Higher than last cycle
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
+
+                    {/* Operational Alerts */}
+                    <div className="ent-table-container">
+                        <div className="px-6 py-4 border-b border-slate-100 bg-[#0f172a] flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <ShieldAlert className="w-4 h-4 text-orange-500" />
+                                <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-white">Critical Integrity Ledger</h2>
+                            </div>
+                            <div className="flex gap-2">
+                                <span className="bg-orange-500/10 text-orange-500 text-[10px] px-2 py-0.5 rounded-sm border border-orange-500/20 font-black">3 DISCREPANCIES</span>
+                            </div>
+                        </div>
+                        <table className="ent-table">
                             <thead>
-                                <tr className="bg-slate-50/10 text-slate-500 text-[10px] font-bold uppercase tracking-widest border-b border-slate-100">
-                                    <th className="px-6 py-4">Transaction</th>
-                                    <th className="px-6 py-4">Asset Identification</th>
-                                    <th className="px-6 py-4">Authorizer</th>
-                                    <th className="px-6 py-4">Timing</th>
-                                    <th className="px-6 py-4 text-center">Outcome</th>
+                                <tr>
+                                    <th>Signature</th>
+                                    <th>Violation / Metric</th>
+                                    <th>Source Node</th>
+                                    <th>Delta Time</th>
+                                    <th className="text-right">Execution</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {recentActivities.map((activity) => (
-                                    <tr key={activity.id} className="hover:bg-slate-50/80 transition-colors group cursor-pointer">
-                                        <td className="px-6 py-4 text-sm font-semibold text-slate-700">{activity.type}</td>
-                                        <td className="px-6 py-4">
-                                            <p className="text-sm font-bold text-slate-900">{activity.asset}</p>
+                            <tbody className="divide-y divide-slate-50">
+                                {alerts.map((alert) => (
+                                    <tr key={alert.id} className="group">
+                                        <td className="font-mono text-[12px] font-black text-blue-600">{alert.id}</td>
+                                        <td>
+                                            <p className="text-[13px] font-bold text-slate-900 uppercase leading-none">{alert.type}</p>
+                                            <p className="text-[11px] text-slate-500 mt-1">Asset: {alert.asset}</p>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-slate-600 font-medium">{activity.user}</td>
-                                        <td className="px-6 py-4 text-sm text-slate-500">{activity.time}</td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex justify-center">
-                                                <span className={cn(
-                                                    "badge",
-                                                    activity.status === 'Success' ? "bg-emerald-50 text-emerald-700 border-emerald-100" :
-                                                        activity.status === 'Pending' ? "bg-amber-50 text-amber-700 border-amber-100" :
-                                                            "bg-blue-50 text-blue-700 border-blue-100"
-                                                )}>
-                                                    {activity.status}
-                                                </span>
-                                            </div>
+                                        <td className="text-[12px] font-black text-slate-600 uppercase">{alert.branch}</td>
+                                        <td className="text-[12px] text-slate-500 font-medium">{alert.time} ago</td>
+                                        <td className="text-right">
+                                            <button
+                                                onClick={() => handleResolve(alert.id)}
+                                                className="bg-slate-900 text-white text-[10px] font-black uppercase px-4 py-2 rounded-lg hover:bg-black transition-all active:scale-95"
+                                            >
+                                                Resolve
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -123,49 +221,58 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Right Sidebar: Quick Actions & Alerts */}
-                <div className="xl:col-span-4 space-y-6">
-                    <div className="enterprise-card p-6 bg-slate-900 text-white relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-10">
-                            <CheckCircle2 className="w-24 h-24" />
+                {/* Intelligent Activity Feed */}
+                <div className="space-y-8">
+                    <div className="ent-card overflow-hidden h-full flex flex-col">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+                            <h3 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">
+                                <Activity className="w-4 h-4 text-emerald-500 animate-pulse" />
+                                Live Protocol Log
+                            </h3>
+                            <button className="p-2 hover:bg-slate-50 rounded-full transition-colors">
+                                <RefreshCcw className="w-3.5 h-3.5 text-slate-400" />
+                            </button>
                         </div>
-                        <h3 className="text-lg font-bold mb-2">System Integrity</h3>
-                        <p className="text-slate-400 text-sm leading-relaxed mb-6">Your asset database is currently synchronized with all branches.</p>
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-slate-500 font-bold uppercase tracking-widest">Global Sync Status</span>
-                                <span className="text-emerald-400 font-bold">100% Secure</span>
-                            </div>
-                            <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                                <div className="bg-emerald-500 h-full w-full"></div>
-                            </div>
+                        <div className="p-6 space-y-8 flex-1">
+                            {recentEvents.map((event, i) => (
+                                <div key={i} className="flex gap-4 relative">
+                                    {i !== recentEvents.length - 1 && (
+                                        <div className="absolute left-[7px] top-6 bottom-[-24px] w-px bg-slate-100"></div>
+                                    )}
+                                    <div className="mt-1.5 w-4 h-4 rounded-full border-2 border-slate-200 bg-white flex items-center justify-center z-10">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-blue-600"></div>
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{event.type}</span>
+                                            <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                                                <Clock className="w-3 h-3" /> {event.date}
+                                            </span>
+                                        </div>
+                                        <p className="text-[13px] font-black text-slate-900 leading-tight">{event.desc}</p>
+                                        <p className="text-[11px] text-slate-500 mt-1 italic">Operator Signature: {event.actor}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="p-6 bg-slate-50/50 border-t border-slate-100">
+                            <button className="w-full btn-secondary h-10 group">
+                                System Audit Explorer <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                            </button>
                         </div>
                     </div>
 
-                    <div className="enterprise-card p-6">
-                        <div className="flex items-center gap-2 mb-6 text-slate-900 border-b border-slate-100 pb-4">
-                            <AlertCircle className="w-5 h-5 text-amber-600" />
-                            <h3 className="font-bold">Urgent Alerts</h3>
-                        </div>
-                        <div className="space-y-5">
-                            <div className="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 cursor-pointer">
-                                <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
-                                    <AlertCircle className="w-5 h-5 text-red-600" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-900">Overdue Warranty</p>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-tight font-medium">SRV-740-HQ • 12 Days Left</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 cursor-pointer">
-                                <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-                                    <Filter className="w-5 h-5 text-amber-600" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-900">Compliance Review</p>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-tight font-medium">Branch #04 • Pending Audit</p>
-                                </div>
-                            </div>
+                    {/* Quick Launch Panel */}
+                    <div className="ent-card p-6 bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-xl shadow-blue-500/20">
+                        <h3 className="text-[11px] font-black uppercase tracking-[0.3em] opacity-80 mb-6">Asset Discovery Node</h3>
+                        <div className="space-y-4">
+                            <p className="text-[13px] font-medium leading-relaxed opacity-90">
+                                Scan the local network to discover unassigned enterprise nodes and initialize lifecycle tracking.
+                            </p>
+                            <button className="w-full bg-white text-blue-700 font-black uppercase text-[11px] h-12 rounded-lg hover:bg-slate-50 transition-all flex items-center justify-center gap-2 group">
+                                <Zap className="w-4 h-4 fill-blue-700" />
+                                Execute Discovery Sweep
+                            </button>
                         </div>
                     </div>
                 </div>
