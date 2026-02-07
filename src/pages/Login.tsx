@@ -1,4 +1,3 @@
-/** @jsxImportSource react */
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -7,8 +6,8 @@ import { setCredentials } from '../store/slices/authSlice';
 import { Shield, Lock, Mail, ArrowRight, Building2, Globe2, Cpu } from 'lucide-react';
 
 const Login = () => {
-    const [email, setEmail] = React.useState('admin@assethq.com');
-    const [password, setPassword] = React.useState('Admin@123');
+    const [email, setEmail] = React.useState('admin@gmail.com');
+    const [password, setPassword] = React.useState('Pa$$w0rd');
     const [login, { isLoading }] = useLoginMutation();
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -131,7 +130,7 @@ const Login = () => {
                             <Building2 className="w-5 h-5 text-blue-600 shrink-0" />
                             <div>
                                 <p className="text-[10px] font-extrabold text-blue-600 uppercase tracking-[0.1em]">Demo Access</p>
-                                <p className="text-xs text-blue-800 font-medium">{email} / Admin@123</p>
+                                <p className="text-xs text-blue-800 font-medium">{email} / Pa$$w0rd</p>
                             </div>
                         </div>
 
