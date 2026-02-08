@@ -11,7 +11,7 @@ import {
     Building2,
     Shield
 } from 'lucide-react';
-import { useTransferAssetMutation, useGetMovementHistoryQuery } from '../../store/api/movementApiSlice';
+import { useRequestTransferMutation, useGetMovementHistoryQuery } from '../../store/api/movementApiSlice';
 import { useGetAssetsQuery } from '../../store/api/assetApiSlice';
 import { cn } from '../../utils/cn';
 
@@ -22,7 +22,7 @@ const MovementPage = () => {
 
     const { data: assets, isLoading: assetsLoading } = useGetAssetsQuery();
     const { data: history, isLoading: historyLoading } = useGetMovementHistoryQuery(selectedAssetId as number, { skip: !selectedAssetId });
-    const [transferAsset, { isLoading: isTransferring }] = useTransferAssetMutation();
+    const [transferAsset, { isLoading: isTransferring }] = useRequestTransferMutation();
 
     const handleTransfer = async () => {
         if (!selectedAssetId || !destinationBranchId) return;

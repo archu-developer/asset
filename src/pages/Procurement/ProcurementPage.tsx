@@ -18,17 +18,22 @@ import { cn } from '../../utils/cn';
 import {
     useGetProcurementRequestsQuery,
     useCreateProcurementRequestMutation,
-    useApproveProcurementRequestMutation
+    useApproveProcurementRequestMutation,
+    useRecordGRNMutation
 } from '../../store/api/procurementApiSlice';
 
 const ProcurementPage = () => {
     const { data: requests, isLoading } = useGetProcurementRequestsQuery();
     const [createRequest] = useCreateProcurementRequestMutation();
     const [approveRequest] = useApproveProcurementRequestMutation();
+    const [recordGRN] = useRecordGRNMutation();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newItem, setNewItem] = useState({ itemDescription: '', quantity: 1, estimatedCost: 0, departmentId: 1 });
     const [selectedRequest, setSelectedRequest] = useState<any>(null);
+
+    const [isGRNModalOpen, setIsGRNModalOpen] = useState(false);
+    const [grnData, setGRNData] = useState({ grnNumber: '', serialNumbers: '' });
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -45,11 +50,27 @@ const ProcurementPage = () => {
         try {
             await approveRequest({ id, comments: 'Executive Approval via Command Center' }).unwrap();
             if (selectedRequest && selectedRequest.id === id) {
-                // Close drawer or refresh if needed
                 setSelectedRequest(null);
             }
         } catch (err) {
             console.error('Failed to approve request:', err);
+        }
+    };
+
+    const handleGRN = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedRequest) return;
+        try {
+            await recordGRN({
+                id: selectedRequest.id,
+                grnNumber: grnData.grnNumber,
+                serialNumbers: grnData.serialNumbers.split(',').map(s => s.trim())
+            }).unwrap();
+            setIsGRNModalOpen(false);
+            setGRNData({ grnNumber: '', serialNumbers: '' });
+            setSelectedRequest(null);
+        } catch (err) {
+            console.error('Failed to record GRN:', err);
         }
     };
 
@@ -210,6 +231,14 @@ const ProcurementPage = () => {
                                         Authorize Stage
                                     </button>
                                 )}
+                                {selectedRequest.status === 'APPROVED' && (
+                                    <button
+                                        onClick={() => setIsGRNModalOpen(true)}
+                                        className="flex-1 btn-primary h-12 text-[10px] font-black uppercase tracking-[0.2em] bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20"
+                                    >
+                                        Record Receipt
+                                    </button>
+                                )}
                                 <button className="flex-1 btn-secondary h-12 text-[10px] font-black uppercase tracking-[0.2em]">Reject</button>
                             </div>
                         </div>
@@ -240,7 +269,7 @@ const ProcurementPage = () => {
                 </div>
             </div>
 
-            {/* Initializer Modal - Standardized */}
+            {/* Initializer Modal */}
             {isModalOpen && (
                 <>
                     <div className="fixed inset-0 z-[100] bg-slate-950/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setIsModalOpen(false)} />
@@ -298,6 +327,60 @@ const ProcurementPage = () => {
                                 <div className="pt-2 flex gap-4">
                                     <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 btn-secondary h-14 font-black uppercase text-[11px] tracking-widest rounded-2xl">Abort</button>
                                     <button type="submit" className="flex-2 btn-primary h-14 font-black uppercase text-[11px] tracking-widest rounded-2xl shadow-blue-500/20 px-8">Dispatch</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </>
+            )}
+
+            {/* GRN Receipt Modal */}
+            {isGRNModalOpen && (
+                <>
+                    <div className="fixed inset-0 z-[100] bg-slate-950/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setIsGRNModalOpen(false)} />
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pointer-events-none">
+                        <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 pointer-events-auto">
+                            <div className="px-8 py-6 bg-emerald-950 text-white flex items-center justify-between">
+                                <div>
+                                    <h2 className="text-sm font-black uppercase tracking-[0.3em]">Goods Receipt Protocol</h2>
+                                    <p className="text-[10px] text-emerald-400 font-bold uppercase mt-1">Generate Assets & Confirm Fulfillment</p>
+                                </div>
+                                <button onClick={() => setIsGRNModalOpen(false)} className="p-2 hover:bg-white/10 rounded-xl transition-colors">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <form onSubmit={handleGRN} className="p-8 space-y-6">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">GRN / Ref Number</label>
+                                    <input
+                                        required
+                                        className="ent-input h-14 bg-slate-50"
+                                        placeholder="e.g. GRN-2026-001"
+                                        value={grnData.grnNumber}
+                                        onChange={e => setGRNData({ ...grnData, grnNumber: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Serial Numbers (Comma separated)</label>
+                                    <p className="text-[9px] text-slate-400 font-bold mb-1 uppercase">Required: {selectedRequest?.quantity} units</p>
+                                    <textarea
+                                        required
+                                        className="ent-input min-h-[100px] p-4 bg-slate-50"
+                                        placeholder="SN123, SN456, SN789..."
+                                        value={grnData.serialNumbers}
+                                        onChange={e => setGRNData({ ...grnData, serialNumbers: e.target.value })}
+                                    />
+                                </div>
+                                <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-start gap-4">
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="text-[11px] font-black text-emerald-900 uppercase">Auto-Tagging Active</p>
+                                        <p className="text-[10px] font-bold text-emerald-700 leading-relaxed">System will automatically generate {selectedRequest?.quantity} unique asset records and assign them to the initial staging branch.</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4">
+                                    <button type="button" onClick={() => setIsGRNModalOpen(false)} className="flex-1 btn-secondary h-14 font-black uppercase text-[11px]">Abort</button>
+                                    <button type="submit" className="flex-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl h-14 font-black uppercase text-[11px] tracking-widest">Acknowledge & Receipt</button>
                                 </div>
                             </form>
                         </div>

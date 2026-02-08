@@ -16,7 +16,9 @@ import {
     ArrowLeftRight,
     ClipboardCheck,
     Cpu,
-    Landmark
+    Landmark,
+    Wrench,
+    Briefcase
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
@@ -32,10 +34,12 @@ const Layout = () => {
         { name: 'Dashboard', href: '/', icon: LayoutDashboard },
         { name: 'Assets Inventory', href: '/assets', icon: Package },
         { name: 'Financial Intelligence', href: '/financial', icon: Landmark },
+        { name: 'Maintenance Hub', href: '/maintenance', icon: Wrench },
         { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
         { name: 'Asset Movement', href: '/movement', icon: ArrowLeftRight },
         { name: 'Audit & Compliance', href: '/compliance', icon: ClipboardCheck },
         { name: 'Organization', href: '/branches', icon: GitBranch },
+        { name: 'Leasing Portal', href: '/leasing', icon: Briefcase },
         { name: 'User Management', href: '/users', icon: Users },
         { name: 'System Settings', href: '/settings', icon: Settings },
     ];

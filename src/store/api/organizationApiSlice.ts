@@ -1,0 +1,44 @@
+import { apiSlice } from './apiSlice';
+
+export const organizationApiSlice = apiSlice.injectEndpoints({
+    endpoints: (builder) => ({
+        getRegions: builder.query<any[], void>({
+            query: () => '/organization/regions',
+            providesTags: ['Organization'],
+        }),
+        getDistricts: builder.query<any[], void>({
+            query: () => '/organization/districts',
+            providesTags: ['Organization'],
+        }),
+        getBranches: builder.query<any[], void>({
+            query: () => '/organization/branches',
+            providesTags: ['Organization'],
+        }),
+        getDepartments: builder.query<any[], void>({
+            query: () => '/organization/departments',
+            providesTags: ['Organization'],
+        }),
+        getCostCenters: builder.query<any[], void>({
+            query: () => '/organization/cost-centers',
+            providesTags: ['Organization'],
+        }),
+        getEmployees: builder.query<any[], void>({
+            query: () => '/organization/employees',
+            providesTags: ['Organization'],
+        }),
+        getHierarchy: builder.query<any, void>({
+            query: () => '/organization/hierarchy',
+            providesTags: ['Organization'],
+        }),
+    }),
+});
+
+export const {
+    useGetRegionsQuery,
+    useGetDistrictsQuery,
+    useGetBranchesQuery,
+    useGetDepartmentsQuery,
+    useGetCostCentersQuery,
+    useGetEmployeesQuery,
+    useGetHierarchyQuery,
+} = organizationApiSlice;

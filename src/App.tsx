@@ -11,7 +11,9 @@ import Settings from './pages/Settings/SettingsPage';
 import Procurement from './pages/Procurement/ProcurementPage';
 import Movement from './pages/Movement/MovementPage';
 import Compliance from './pages/Compliance/CompliancePage';
-import FinancialAnalytics from './pages/Financial/FinancialAnalytics';
+import FinancialHub from './pages/Financial/FinancialHub';
+import Maintenance from './pages/Maintenance/MaintenancePage';
+import LeasingHub from './pages/Leasing/LeasingHub';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -38,7 +40,9 @@ function AppRoutes() {
         <Route path="branches" element={<Branches />} />
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="financial" element={<FinancialAnalytics />} />
+        <Route path="financial" element={<FinancialHub />} />
+        <Route path="maintenance" element={<Maintenance />} />
+        <Route path="leasing" element={<LeasingHub />} />
       </Route>
     </Routes>
   );
