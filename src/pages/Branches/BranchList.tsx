@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
+    useGetRegionsQuery,
     useGetDistrictsQuery,
     useGetBranchesQuery,
     useCreateDistrictMutation,
@@ -27,11 +28,13 @@ const RegistrationModal = ({
     isOpen,
     onClose,
     type,
+    onTypeChange,
     districts
 }: {
     isOpen: boolean;
     onClose: () => void;
-    type: 'DISTRICTS' | 'BRANCHES';
+    type: 'REGIONS' | 'DISTRICTS' | 'BRANCHES';
+    onTypeChange: (type: 'REGIONS' | 'DISTRICTS' | 'BRANCHES') => void;
     districts?: any[];
 }) => {
     const [name, setName] = useState('');
@@ -88,9 +91,10 @@ const RegistrationModal = ({
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Select Location Type</label>
                         <select
                             value={type}
-                            onChange={(e) => onTypeChange(e.target.value as 'DISTRICTS' | 'BRANCHES')}
+                            onChange={(e) => onTypeChange(e.target.value as 'REGIONS' | 'DISTRICTS' | 'BRANCHES')}
                             className="w-full h-12 px-4 bg-slate-50 border-2 border-blue-500 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none"
                         >
+                            <option value="REGIONS">REGION (Global Operating Zone)</option>
                             <option value="DISTRICTS">DISTRICT (Service Area / City)</option>
                             <option value="BRANCHES">WAREHOUSE / BRANCH (Physical Location)</option>
                         </select>
@@ -184,18 +188,19 @@ const RegistrationModal = ({
 };
 
 const OrganizationExplorer = () => {
-    const [activeTab, setActiveTab] = useState<'DISTRICTS' | 'BRANCHES'>('DISTRICTS');
+    const [activeTab, setActiveTab] = useState<'REGIONS' | 'DISTRICTS' | 'BRANCHES'>('DISTRICTS');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const { data: regions, isLoading: regionsLoading } = useGetRegionsQuery();
     const { data: districts, isLoading: districtsLoading } = useGetDistrictsQuery();
     const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
 
     const stats = [
         { name: 'Service Areas (Districts)', value: districts?.length || 0, icon: MapPin, color: 'text-indigo-600', bg: 'bg-indigo-50' },
         { name: 'Warehouses / Branches', value: branches?.length || 0, icon: GitBranch, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { name: 'Total Assets', value: '458', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
+        { name: 'Spare Parts Stock', value: '45,820', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
     ];
 
-    if (districtsLoading || branchesLoading) {
+    if (regionsLoading || districtsLoading || branchesLoading) {
         return (
             <div className="flex items-center justify-center h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
@@ -215,6 +220,7 @@ const OrganizationExplorer = () => {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 type={activeTab}
+                onTypeChange={setActiveTab}
                 districts={districts}
             />
 
@@ -288,7 +294,7 @@ const OrganizationExplorer = () => {
 
             {/* Registry Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {activeTab === 'REGIONS' && regions?.map((r) => (
+                {activeTab === 'REGIONS' && regions?.map((r: any) => (
                     <div key={r.id} className="ent-card p-6 bg-white hover:border-blue-500/30 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="flex items-center justify-between mb-4">
@@ -360,8 +366,8 @@ const OrganizationExplorer = () => {
 
                         <div className="space-y-3 mt-6">
                             <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
-                                <span>Infrastructure Load</span>
-                                <span className="text-slate-600 font-mono">24/450 Assets</span>
+                                <span>Warehouse Capacity</span>
+                                <span className="text-slate-600 font-mono">2,450 / 15,000 Units</span>
                             </div>
                             <div className="w-full bg-slate-50 h-1 rounded-full overflow-hidden">
                                 <div className="h-full bg-emerald-500 w-[15%]" />
@@ -418,7 +424,7 @@ const OrganizationExplorer = () => {
                                 <td>
                                     <div className="flex items-center gap-2">
                                         <Server className="w-3.5 h-3.5 text-slate-400" />
-                                        <span className="text-[11px] font-black text-slate-700 uppercase tracking-widest">Virtualized Nodes</span>
+                                        <span className="text-[11px] font-black text-slate-700 uppercase tracking-widest">Inventory Nodes</span>
                                     </div>
                                 </td>
                                 <td className="text-right px-8">

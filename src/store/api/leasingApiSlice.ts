@@ -36,11 +36,11 @@ export const leasingApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: categoryQuantities,
             }),
-            invalidatesTags: ['Leasing', 'Asset'],
+            invalidatesTags: ['Leasing', 'Stock'],
         }),
         getPendingDispatches: builder.query<any[], void>({
             query: () => '/leasing/dispatch/pending',
-            providesTags: ['Leasing', 'Asset'],
+            providesTags: ['Leasing', 'Stock'],
         }),
         dispatchAsset: builder.mutation<any, { assetId: number; agreementId: number; siteId?: number }>({
             query: (dispatchData) => ({
@@ -48,7 +48,7 @@ export const leasingApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: dispatchData,
             }),
-            invalidatesTags: ['Leasing', 'Asset'],
+            invalidatesTags: ['Leasing', 'Stock'],
         }),
         acknowledgeDispatch: builder.mutation<any, { dispatchId: number; acknowledgedDate: string }>({
             query: (ackData) => ({
@@ -56,7 +56,7 @@ export const leasingApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: ackData,
             }),
-            invalidatesTags: ['Leasing', 'Asset'],
+            invalidatesTags: ['Leasing', 'Stock'],
         }),
         acknowledgeReturn: builder.mutation<any, { assetId: number; condition: number; comments: string }>({
             query: (returnData) => ({
@@ -64,7 +64,7 @@ export const leasingApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: returnData,
             }),
-            invalidatesTags: ['Leasing', 'Asset'],
+            invalidatesTags: ['Leasing', 'Stock'],
         }),
         createServiceTicket: builder.mutation<any, any>({
             query: (ticket) => ({
@@ -80,7 +80,7 @@ export const leasingApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: swapData,
             }),
-            invalidatesTags: ['Leasing', 'Asset'],
+            invalidatesTags: ['Leasing', 'Stock'],
         }),
         generateInvoice: builder.mutation<any, { agreementId: number; month: string }>({
             query: ({ agreementId, month }) => ({

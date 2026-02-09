@@ -32,7 +32,7 @@ export const maintenanceApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: record,
             }),
-            invalidatesTags: ['Maintenance', 'Asset'],
+            invalidatesTags: ['Maintenance', 'Stock'],
         }),
     }),
 });

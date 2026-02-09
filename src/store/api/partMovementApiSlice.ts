@@ -1,42 +1,43 @@
 import { apiSlice } from './apiSlice';
 
-export const movementApiSlice = apiSlice.injectEndpoints({
+export const partMovementApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         requestTransfer: builder.mutation({
             query: (transferData) => ({
-                url: '/movement/request',
+                url: '/part-movements/request',
                 method: 'POST',
                 body: transferData,
             }),
-            invalidatesTags: ['Asset'],
+            invalidatesTags: ['Stock', 'Movement'],
         }),
         approveTransfer: builder.mutation<any, number>({
             query: (id) => ({
-                url: `/movement/${id}/approve`,
+                url: `/part-movements/${id}/approve`,
                 method: 'POST',
             }),
-            invalidatesTags: ['Asset'],
+            invalidatesTags: ['Stock', 'Movement'],
         }),
-        dispatchAsset: builder.mutation<any, number>({
+        dispatchPart: builder.mutation<any, number>({
             query: (id) => ({
-                url: `/movement/${id}/dispatch`,
+                url: `/part-movements/${id}/dispatch`,
                 method: 'POST',
             }),
-            invalidatesTags: ['Asset'],
+            invalidatesTags: ['Stock', 'Movement'],
         }),
         acknowledgeReceipt: builder.mutation<any, number>({
             query: (id) => ({
-                url: `/movement/${id}/acknowledge`,
+                url: `/part-movements/${id}/acknowledge`,
                 method: 'POST',
             }),
-            invalidatesTags: ['Asset'],
+            invalidatesTags: ['Stock', 'Movement'],
         }),
         getPendingMovements: builder.query<any[], void>({
-            query: () => '/movement/pending',
-            providesTags: ['Asset'],
+            query: () => '/part-movements/pending',
+            providesTags: ['Movement'],
         }),
         getMovementHistory: builder.query<any[], number>({
-            query: (assetId) => `/movement/history/${assetId}`,
+            query: (partMasterId) => `/part-movements/history/${partMasterId}`,
+            providesTags: ['Movement'],
         }),
     }),
 });
@@ -44,8 +45,8 @@ export const movementApiSlice = apiSlice.injectEndpoints({
 export const {
     useRequestTransferMutation,
     useApproveTransferMutation,
-    useDispatchAssetMutation,
+    useDispatchPartMutation,
     useAcknowledgeReceiptMutation,
     useGetPendingMovementsQuery,
     useGetMovementHistoryQuery,
-} = movementApiSlice;
+} = partMovementApiSlice;
