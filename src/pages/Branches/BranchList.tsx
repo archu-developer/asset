@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     GitBranch,
     Plus,
@@ -11,185 +12,20 @@ import {
     Globe,
     Zap,
     Filter,
-    Server,
-    X,
-    Loader2
+    Server
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
     useGetRegionsQuery,
     useGetDistrictsQuery,
-    useGetBranchesQuery,
-    useCreateDistrictMutation,
-    useCreateBranchMutation
+    useGetBranchesQuery
 } from '../../store/api/organizationApiSlice';
 
-const RegistrationModal = ({
-    isOpen,
-    onClose,
-    type,
-    onTypeChange,
-    districts
-}: {
-    isOpen: boolean;
-    onClose: () => void;
-    type: 'REGIONS' | 'DISTRICTS' | 'BRANCHES';
-    onTypeChange: (type: 'REGIONS' | 'DISTRICTS' | 'BRANCHES') => void;
-    districts?: any[];
-}) => {
-    const [name, setName] = useState('');
-    const [code, setCode] = useState('');
-    const [location, setLocation] = useState('');
-    const [parentId, setParentId] = useState<string>('');
 
-    const [createDistrict, { isLoading: isCreatingDistrict }] = useCreateDistrictMutation();
-    const [createBranch, { isLoading: isCreatingBranch }] = useCreateBranchMutation();
-
-    const isLoading = isCreatingDistrict || isCreatingBranch;
-
-    if (!isOpen) return null;
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            if (type === 'DISTRICTS') {
-                await createDistrict({ name }).unwrap();
-            } else {
-                await createBranch({
-                    name,
-                    code,
-                    location,
-                    districtId: Number(parentId)
-                }).unwrap();
-            }
-            onClose();
-            setName('');
-            setCode('');
-            setLocation('');
-            setParentId('');
-        } catch (err) {
-            console.error('Failed to create entity:', err);
-        }
-    };
-
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-200">
-                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <div>
-                        <h2 className="text-xl font-black text-slate-900 tracking-tight">Add Location</h2>
-                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Company Structure Setup</p>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-200/50 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="p-8 space-y-6">
-                    {/* Location Type Selector */}
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Select Location Type</label>
-                        <select
-                            value={type}
-                            onChange={(e) => onTypeChange(e.target.value as 'REGIONS' | 'DISTRICTS' | 'BRANCHES')}
-                            className="w-full h-12 px-4 bg-slate-50 border-2 border-blue-500 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none"
-                        >
-                            <option value="REGIONS">REGION (Global Operating Zone)</option>
-                            <option value="DISTRICTS">DISTRICT (Service Area / City)</option>
-                            <option value="BRANCHES">WAREHOUSE / BRANCH (Physical Location)</option>
-                        </select>
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
-                            {type === 'DISTRICTS' ? 'District Name' : 'Branch/Warehouse Name'}
-                        </label>
-                        <input
-                            required
-                            type="text"
-                            placeholder={type === 'DISTRICTS' ? 'Example: Chennai' : 'Example: Chennai Main Warehouse'}
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                        />
-                    </div>
-
-
-                    {type === 'BRANCHES' && (
-                        <>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Branch Code</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="Example: CH-WH-01"
-                                        value={code}
-                                        onChange={(e) => setCode(e.target.value)}
-                                        className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Address</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="Enter full address"
-                                        value={location}
-                                        onChange={(e) => setLocation(e.target.value)}
-                                        className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Select District</label>
-                                <select
-                                    required
-                                    value={parentId}
-                                    onChange={(e) => setParentId(e.target.value)}
-                                    className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none"
-                                >
-                                    <option value="">Assign to District...</option>
-                                    {districts?.map(d => (
-                                        <option key={d.id} value={d.id}>{d.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </>
-                    )}
-
-                    <div className="pt-4 flex gap-3">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="flex-1 h-12 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all"
-                        >
-                            Abort
-                        </button>
-                        <button
-                            disabled={isLoading}
-                            type="submit"
-                            className="flex-3 h-12 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    Synchronizing...
-                                </>
-                            ) : (
-                                'Authorize Registration'
-                            )}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    );
-};
 
 const OrganizationExplorer = () => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'REGIONS' | 'DISTRICTS' | 'BRANCHES'>('DISTRICTS');
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const { data: regions, isLoading: regionsLoading } = useGetRegionsQuery();
     const { data: districts, isLoading: districtsLoading } = useGetDistrictsQuery();
     const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
@@ -216,13 +52,6 @@ const OrganizationExplorer = () => {
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
-            <RegistrationModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                type={activeTab}
-                onTypeChange={setActiveTab}
-                districts={districts}
-            />
 
             {/* Action Hub */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -235,7 +64,7 @@ const OrganizationExplorer = () => {
                 </div>
                 <div className="flex items-center gap-3">
                     <button
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={() => navigate('/branches/create')}
                         className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/10"
                     >
                         <Plus className="w-4 h-4" />
