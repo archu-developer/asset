@@ -16,7 +16,9 @@ import {
     ArrowLeftRight,
     ClipboardCheck,
     Cpu,
-    Landmark
+    Landmark,
+    Wrench,
+    Briefcase
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
@@ -28,16 +30,51 @@ const Layout = () => {
     const dispatch = useDispatch();
     const { user } = useSelector((state: RootState) => state.auth);
 
-    const navigation = [
-        { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-        { name: 'Assets Inventory', href: '/assets', icon: Package },
-        { name: 'Financial Intelligence', href: '/financial', icon: Landmark },
-        { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
-        { name: 'Asset Movement', href: '/movement', icon: ArrowLeftRight },
-        { name: 'Audit & Compliance', href: '/compliance', icon: ClipboardCheck },
-        { name: 'Organization', href: '/branches', icon: GitBranch },
-        { name: 'User Management', href: '/users', icon: Users },
-        { name: 'System Settings', href: '/settings', icon: Settings },
+    const navigationGroups = [
+        {
+            title: null,
+            items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }]
+        },
+        {
+            title: 'COMMERCIAL',
+            items: [
+                { name: 'Leasing Portal', href: '/leasing', icon: Briefcase },
+                { name: 'Organization', href: '/branches', icon: GitBranch },
+            ]
+        },
+        {
+            title: 'OPERATIONS',
+            items: [
+                { name: 'Assets Inventory', href: '/assets', icon: Package },
+                { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
+                { name: 'Asset Movement', href: '/movement', icon: ArrowLeftRight },
+            ]
+        },
+        {
+            title: 'SERVICE',
+            items: [
+                { name: 'Maintenance Hub', href: '/maintenance', icon: Wrench },
+            ]
+        },
+        {
+            title: 'FINANCE',
+            items: [
+                { name: 'Financial Intelligence', href: '/financial', icon: Landmark },
+            ]
+        },
+        {
+            title: 'GOVERNANCE',
+            items: [
+                { name: 'Audit & Compliance', href: '/compliance', icon: ClipboardCheck },
+            ]
+        },
+        {
+            title: 'ADMINISTRATION',
+            items: [
+                { name: 'User Management', href: '/users', icon: Users },
+                { name: 'System Settings', href: '/settings', icon: Settings },
+            ]
+        }
     ];
 
     const handleLogout = () => {
@@ -70,34 +107,45 @@ const Layout = () => {
                 </div>
 
                 {/* Intelligent Navigation */}
-                <nav className="flex-1 py-6 overflow-y-auto px-3 space-y-1.5 custom-scrollbar">
-                    {navigation.map((item) => {
-                        const isActive = location.pathname === item.href;
-                        return (
-                            <Link
-                                key={item.name}
-                                to={item.href}
-                                className={cn(
-                                    "flex items-center group transition-all px-4 py-2.5 rounded-lg text-sm font-bold relative overflow-hidden",
-                                    isActive
-                                        ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
-                                        : "text-slate-400 hover:text-white hover:bg-white/5"
-                                )}
-                                title={!isSidebarOpen ? item.name : ""}
-                            >
-                                <item.icon className={cn(
-                                    "w-5 h-5 shrink-0 transition-transform group-hover:scale-110",
-                                    isActive ? "text-white" : "text-slate-500 group-hover:text-blue-400"
-                                )} />
-                                {isSidebarOpen && (
-                                    <span className="ml-3 truncate tracking-tight">{item.name}</span>
-                                )}
-                                {isActive && (
-                                    <div className="absolute right-0 top-0 bottom-0 w-1 bg-white/30 rounded-l-full" />
-                                )}
-                            </Link>
-                        );
-                    })}
+                <nav className="flex-1 py-6 overflow-y-auto px-3 space-y-6 custom-scrollbar">
+                    {navigationGroups.map((group, idx) => (
+                        <div key={idx} className="space-y-1.5">
+                            {group.title && isSidebarOpen && (
+                                <div className="px-4 mb-2">
+                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] opacity-50">
+                                        {group.title}
+                                    </span>
+                                </div>
+                            )}
+                            {group.items.map((item) => {
+                                const isActive = location.pathname === item.href;
+                                return (
+                                    <Link
+                                        key={item.name}
+                                        to={item.href}
+                                        className={cn(
+                                            "flex items-center group transition-all px-4 py-2.5 rounded-lg text-sm font-bold relative overflow-hidden",
+                                            isActive
+                                                ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
+                                                : "text-slate-400 hover:text-white hover:bg-white/5"
+                                        )}
+                                        title={!isSidebarOpen ? item.name : ""}
+                                    >
+                                        <item.icon className={cn(
+                                            "w-5 h-5 shrink-0 transition-transform group-hover:scale-110",
+                                            isActive ? "text-white" : "text-slate-500 group-hover:text-blue-400"
+                                        )} />
+                                        {isSidebarOpen && (
+                                            <span className="ml-3 truncate tracking-tight">{item.name}</span>
+                                        )}
+                                        {isActive && (
+                                            <div className="absolute right-0 top-0 bottom-0 w-1 bg-white/30 rounded-l-full" />
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ))}
                 </nav>
 
                 {/* Meta Operations */}

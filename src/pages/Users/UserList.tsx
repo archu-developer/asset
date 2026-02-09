@@ -13,14 +13,10 @@ import {
     Filter,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useGetEmployeesQuery } from '../../store/api/organizationApiSlice';
 
 const UserList = () => {
-    const users = [
-        { id: 1, name: 'Admin User', email: 'admin@asset.hq', role: 'Super Admin', branch: 'London HQ', status: 'Active', lastActive: 'Just now', accessLevel: 'Global' },
-        { id: 2, name: 'Sarah Jenkins', email: 's.jenkins@asset.hq', role: 'Branch Manager', branch: 'Singapore', status: 'Active', lastActive: '12m ago', accessLevel: 'Regional' },
-        { id: 3, name: 'David Miller', email: 'd.miller@asset.hq', role: 'Operator', branch: 'San Francisco', status: 'Provisioning', lastActive: 'N/A', accessLevel: 'Local' },
-        { id: 4, name: 'Emma Wilson', email: 'e.wilson@asset.hq', role: 'Operator', branch: 'Frankfurt', status: 'Active', lastActive: '2h ago', accessLevel: 'Local' },
-    ];
+    const { data: employees, isLoading } = useGetEmployeesQuery();
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
@@ -74,7 +70,11 @@ const UserList = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {users.map((user) => (
+                        {isLoading ? (
+                            [1, 2, 3].map(i => <tr key={i} className="animate-pulse h-16 bg-slate-50/50" />)
+                        ) : (employees?.length ?? 0) === 0 ? (
+                            <tr><td colSpan={6} className="p-12 text-center text-slate-400 font-black uppercase tracking-widest uppercase">No Identities Registered</td></tr>
+                        ) : employees?.map((user: any) => (
                             <tr key={user.id} className="hover:bg-blue-50/20 transition-colors group">
                                 <td className="px-8 whitespace-nowrap">
                                     <div className="flex items-center gap-4">
@@ -83,14 +83,14 @@ const UserList = () => {
                                                 <Users className="w-5 h-5" />
                                             </div>
                                             <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center border border-slate-200 shadow-sm">
-                                                <div className={cn("w-2 h-2 rounded-full", user.status === 'Active' ? 'bg-emerald-500' : 'bg-blue-500')} />
+                                                <div className={cn("w-2 h-2 rounded-full", user.isDeleted ? 'bg-red-500' : 'bg-emerald-500')} />
                                             </div>
                                         </div>
                                         <div>
-                                            <p className="font-black text-slate-950 text-[14px] leading-tight">{user.name}</p>
+                                            <p className="font-black text-slate-950 text-[14px] leading-tight">{user.firstName} {user.lastName}</p>
                                             <div className="flex items-center gap-1.5 mt-1">
                                                 <Mail className="w-3 h-3 text-slate-400" />
-                                                <span className="text-[11px] text-slate-500 font-bold">{user.email}</span>
+                                                <span className="text-[11px] text-slate-500 font-bold">{user.email || 'no-email@asset.hq'}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -99,29 +99,29 @@ const UserList = () => {
                                     <div className="flex flex-col">
                                         <div className="flex items-center gap-2">
                                             <Shield className="w-3.5 h-3.5 text-blue-600" />
-                                            <span className="text-[13px] font-black text-slate-900">{user.role}</span>
+                                            <span className="text-[13px] font-black text-slate-900">{user.designation || 'Staff'}</span>
                                         </div>
-                                        <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1 ml-5">{user.accessLevel} Authority</span>
+                                        <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1 ml-5">{user.department?.name || 'Local'} Authority</span>
                                     </div>
                                 </td>
                                 <td>
                                     <div className="flex items-center gap-2 text-slate-600 uppercase font-black text-[10px] tracking-[0.1em]">
-                                        <Globe className="w-3.5 h-3.5 text-slate-400" /> {user.branch}
+                                        <Globe className="w-3.5 h-3.5 text-slate-400" /> {user.branch?.name || 'Global HQ'}
                                     </div>
                                 </td>
                                 <td>
                                     <div className="flex flex-col">
-                                        <span className="text-[12px] font-black text-slate-700">{user.lastActive}</span>
+                                        <span className="text-[12px] font-black text-slate-700">Just now</span>
                                         <span className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Last Activity Trace</span>
                                     </div>
                                 </td>
                                 <td>
                                     <span className={cn(
                                         "ent-badge",
-                                        user.status === 'Active' ? "ent-badge-green" : "ent-badge-blue"
+                                        !user.isDeleted ? "ent-badge-green" : "ent-badge-red"
                                     )}>
                                         <Activity className="w-3.5 h-3.5 mr-1" />
-                                        {user.status}
+                                        {!user.isDeleted ? 'Active' : 'Deactivated'}
                                     </span>
                                 </td>
                                 <td className="text-right px-8">
@@ -159,8 +159,8 @@ const UserList = () => {
                 <div className="ent-card p-6 bg-white border-slate-200">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-6">Provisioning Velocity</h4>
                     <div className="flex items-center justify-between mb-4">
-                        <span className="text-[13px] font-bold">New Identities (24h)</span>
-                        <span className="text-[13px] font-black text-emerald-600">+12 Nodes</span>
+                        <span className="text-[13px] font-bold">Systems Nodes</span>
+                        <span className="text-[13px] font-black text-emerald-600">{employees?.length || 0} Operators</span>
                     </div>
                     <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-emerald-500 h-full w-2/3" />
@@ -170,7 +170,7 @@ const UserList = () => {
                     <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-6">Role Heterogeneity</h4>
                     <div className="flex items-center justify-between mb-4">
                         <span className="text-[13px] font-bold">Unique Permission Sets</span>
-                        <span className="text-[13px] font-black text-indigo-600">42 Profiles</span>
+                        <span className="text-[13px] font-black text-indigo-600">Dynamic</span>
                     </div>
                     <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-indigo-500 h-full w-1/2" />
