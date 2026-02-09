@@ -18,10 +18,17 @@ export const procurementApiSlice = apiSlice.injectEndpoints({
             query: ({ id, comments }) => ({
                 url: `/procurement/${id}/approve`,
                 method: 'POST',
-                body: JSON.stringify(comments),
-                headers: { 'Content-Type': 'application/json' },
+                body: { comments },
             }),
             invalidatesTags: ['Procurement'],
+        }),
+        recordGRN: builder.mutation({
+            query: ({ id, grnNumber, serialNumbers }) => ({
+                url: `/procurement/${id}/grn`,
+                method: 'POST',
+                body: { grnNumber, serialNumbers },
+            }),
+            invalidatesTags: ['Procurement', 'Asset'],
         }),
     }),
 });
@@ -30,4 +37,5 @@ export const {
     useGetProcurementRequestsQuery,
     useCreateProcurementRequestMutation,
     useApproveProcurementRequestMutation,
+    useRecordGRNMutation,
 } = procurementApiSlice;

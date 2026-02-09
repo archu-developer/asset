@@ -33,6 +33,10 @@ export const assetApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Asset'],
         }),
+        getAssetHistory: builder.query<any[], number>({
+            query: (id) => `/assets/${id}/history`,
+            providesTags: (_result, _error, id) => [{ type: 'Asset', id: `HISTORY-${id}` }],
+        }),
     }),
 });
 
@@ -42,4 +46,5 @@ export const {
     useCreateAssetMutation,
     useUpdateAssetMutation,
     useDeleteAssetMutation,
+    useGetAssetHistoryQuery,
 } = assetApiSlice;

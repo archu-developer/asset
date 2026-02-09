@@ -13,9 +13,17 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetFinancialDashboardQuery } from '../store/api/financialApiSlice';
+import {
+    useGetAlertsQuery,
+    useResolveAlertMutation,
+    useRunScannersMutation
+} from '../store/api/intelligenceApiSlice';
 
 const Dashboard = () => {
     const { data: financialData, isLoading } = useGetFinancialDashboardQuery();
+    const { data: alertsData, isLoading: isAlertsLoading } = useGetAlertsQuery();
+    const [runScanners] = useRunScannersMutation();
+    const [resolveAlert] = useResolveAlertMutation();
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
@@ -24,14 +32,8 @@ const Dashboard = () => {
     const kpis = [
         { label: 'Total Asset Valuation', value: isLoading ? '...' : formatCurrency(financialData?.totalAssetValue), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
         { label: 'Active Utilization', value: '94.2%', change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-        { label: 'Maintenance Risk', value: 'Low', change: '-2%', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+        { label: 'Asset Hoarding Risk', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'HOARDING').length || 0).toString(), change: 'Alerts', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
         { label: 'Total Investment', value: isLoading ? '...' : formatCurrency(financialData?.totalInvestment), change: '+15', trend: 'up', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
-    ];
-
-    const alerts = [
-        { id: 'AL-882', severity: 'critical', type: 'Calibration Required', asset: 'SRV-740-HQ', branch: 'London HQ', time: '2h ago' },
-        { id: 'AL-883', severity: 'warning', type: 'Warranty Risk', asset: 'LPT-MAC-042', branch: 'Singapore', time: '5h ago' },
-        { id: 'AL-884', severity: 'warning', type: 'Idle Detection', asset: 'MOB-IPH-131', branch: 'New York', time: '1d ago' },
     ];
 
     const recentEvents = [
@@ -40,13 +42,20 @@ const Dashboard = () => {
         { type: 'Compliance', desc: 'Audit Cycle AUD-Q1 Finalized', date: '09:30', actor: 'Admin' },
     ];
 
-    const handleSync = () => {
-        console.log('Synchronizing system intelligence...');
-        // Add visual feedback or trigger refresh logic here
+    const handleSync = async () => {
+        try {
+            await runScanners().unwrap();
+        } catch (err) {
+            console.error('Failed to run scanners:', err);
+        }
     };
 
-    const handleResolve = (id: string) => {
-        console.log(`Resolving alert: ${id}`);
+    const handleResolve = async (id: number) => {
+        try {
+            await resolveAlert(id).unwrap();
+        } catch (err) {
+            console.error('Failed to resolve alert:', err);
+        }
     };
 
     return (
@@ -183,7 +192,7 @@ const Dashboard = () => {
                                 <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-white">Critical Integrity Ledger</h2>
                             </div>
                             <div className="flex gap-2">
-                                <span className="bg-orange-500/10 text-orange-500 text-[10px] px-2 py-0.5 rounded-sm border border-orange-500/20 font-black">3 DISCREPANCIES</span>
+                                <span className="bg-orange-500/10 text-orange-500 text-[10px] px-2 py-0.5 rounded-sm border border-orange-500/20 font-black">{alertsData?.length || 0} DISCREPANCIES</span>
                             </div>
                         </div>
                         <table className="ent-table">
@@ -192,20 +201,28 @@ const Dashboard = () => {
                                     <th>Signature</th>
                                     <th>Violation / Metric</th>
                                     <th>Source Node</th>
-                                    <th>Delta Time</th>
+                                    <th>Severity</th>
                                     <th className="text-right">Execution</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
-                                {alerts.map((alert) => (
+                                {alertsData?.map((alert: any) => (
                                     <tr key={alert.id} className="group">
-                                        <td className="font-mono text-[12px] font-black text-blue-600">{alert.id}</td>
+                                        <td className="font-mono text-[12px] font-black text-blue-600">AL-{alert.id}</td>
                                         <td>
-                                            <p className="text-[13px] font-bold text-slate-900 uppercase leading-none">{alert.type}</p>
-                                            <p className="text-[11px] text-slate-500 mt-1">Asset: {alert.asset}</p>
+                                            <p className="text-[13px] font-bold text-slate-900 uppercase leading-none">{alert.title}</p>
+                                            <p className="text-[11px] text-slate-500 mt-1">{alert.message}</p>
                                         </td>
-                                        <td className="text-[12px] font-black text-slate-600 uppercase">{alert.branch}</td>
-                                        <td className="text-[12px] text-slate-500 font-medium">{alert.time} ago</td>
+                                        <td className="text-[12px] font-black text-slate-600 uppercase">System Node</td>
+                                        <td className="text-[12px] text-slate-500 font-medium">
+                                            <span className={cn(
+                                                "px-2 py-0.5 rounded text-[10px] font-black uppercase",
+                                                alert.severity === 'Critical' ? "bg-red-500 text-white" :
+                                                    alert.severity === 'High' ? "bg-orange-500 text-white" : "bg-blue-500 text-white"
+                                            )}>
+                                                {alert.severity}
+                                            </span>
+                                        </td>
                                         <td className="text-right">
                                             <button
                                                 onClick={() => handleResolve(alert.id)}
@@ -216,6 +233,13 @@ const Dashboard = () => {
                                         </td>
                                     </tr>
                                 ))}
+                                {(!alertsData || alertsData.length === 0) && (
+                                    <tr>
+                                        <td colSpan={5} className="text-center py-12 text-slate-400 font-bold uppercase text-[10px] tracking-widest">
+                                            Integrity Shield Active - No Discrepancies Detected
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
