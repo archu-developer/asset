@@ -30,6 +30,30 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
             query: () => '/organization/hierarchy',
             providesTags: ['Organization'],
         }),
+        createRegion: builder.mutation<any, { name: string }>({
+            query: (data) => ({
+                url: '/organization/regions',
+                method: 'POST',
+                body: data,
+            }),
+            invalidatesTags: ['Organization'],
+        }),
+        createDistrict: builder.mutation<any, { name: string; regionId?: number }>({
+            query: (data) => ({
+                url: '/organization/districts',
+                method: 'POST',
+                body: data,
+            }),
+            invalidatesTags: ['Organization'],
+        }),
+        createBranch: builder.mutation<any, { name: string; code: string; location: string; districtId: number }>({
+            query: (data) => ({
+                url: '/organization/branches',
+                method: 'POST',
+                body: data,
+            }),
+            invalidatesTags: ['Organization'],
+        }),
     }),
 });
 
@@ -41,4 +65,7 @@ export const {
     useGetCostCentersQuery,
     useGetEmployeesQuery,
     useGetHierarchyQuery,
+    useCreateRegionMutation,
+    useCreateDistrictMutation,
+    useCreateBranchMutation,
 } = organizationApiSlice;
