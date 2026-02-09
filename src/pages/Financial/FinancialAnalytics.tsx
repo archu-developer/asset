@@ -7,11 +7,11 @@ import {
     Activity,
     Landmark
 } from 'lucide-react';
-import { useGetFinancialDashboardQuery } from '../../store/api/financialApiSlice';
+import { useGetInventoryFinancialDashboardQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import { cn } from '../../utils/cn';
 
 const FinancialAnalytics = () => {
-    const { data: dashboard, isLoading } = useGetFinancialDashboardQuery(undefined);
+    const { data: dashboard, isLoading } = useGetInventoryFinancialDashboardQuery(undefined);
 
     if (isLoading) {
         return (
@@ -36,7 +36,7 @@ const FinancialAnalytics = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Financial Intelligence</h1>
                     <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Landmark className="w-3.5 h-3.5 text-blue-600" />
-                        Asset Valuation / CAPEX & OPEX Analytics
+                        Inventory Valuation / Sourcing & Ops Analytics
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -54,7 +54,7 @@ const FinancialAnalytics = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="ent-card p-6 border-l-4 border-l-blue-600">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Asset Portfolio</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Spare Parts Inventory</span>
                         <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                             <DollarSign className="w-4 h-4" />
                         </span>
@@ -67,7 +67,7 @@ const FinancialAnalytics = () => {
 
                 <div className="ent-card p-6 border-l-4 border-l-purple-600">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Investment (CAPEX)</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Sourcing (YTD)</span>
                         <span className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
                             <BarChart3 className="w-4 h-4" />
                         </span>
@@ -80,7 +80,7 @@ const FinancialAnalytics = () => {
 
                 <div className="ent-card p-6 border-l-4 border-l-amber-500">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Acc. Depreciation</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Valuation Adjustments</span>
                         <span className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
                             <TrendingDown className="w-4 h-4" />
                         </span>
@@ -111,8 +111,8 @@ const FinancialAnalytics = () => {
                     <div className="ent-card p-8 bg-white/60 relative overflow-hidden group">
                         <div className="flex items-center justify-between mb-8 relative z-10">
                             <div>
-                                <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Depreciation Forecast</h3>
-                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">5-Year Value Projection</p>
+                                <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Stock Aging Forecast</h3>
+                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">5-Year Inventory Value Projection</p>
                             </div>
                             <div className="flex gap-4">
                                 <div className="flex items-center gap-2">
@@ -146,17 +146,17 @@ const FinancialAnalytics = () => {
                     {/* Top Valued Assets Table */}
                     <div className="ent-table-container">
                         <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">High-Value Asset Registry</h3>
+                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">High-Value Part Registry</h3>
                             <button className="text-[10px] font-bold text-blue-600 uppercase hover:text-blue-700">View All Valuation Reports</button>
                         </div>
                         <table className="ent-table">
                             <thead>
                                 <tr>
-                                    <th>Asset Signature</th>
+                                    <th>Part Signature</th>
                                     <th>Description</th>
                                     <th>Acquisition Cost</th>
-                                    <th>Depreciation</th>
-                                    <th className="text-right">Current Book Value</th>
+                                    <th>Adjustment</th>
+                                    <th className="text-right">Current Value</th>
                                 </tr>
                             </thead>
                             <tbody>

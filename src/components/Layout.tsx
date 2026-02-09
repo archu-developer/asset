@@ -36,24 +36,24 @@ const Layout = () => {
             items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }]
         },
         {
-            title: 'COMMERCIAL',
+            title: 'RETAIL & SALES',
             items: [
-                { name: 'Leasing Portal', href: '/leasing', icon: Briefcase },
+                { name: 'Sales Counter', href: '/sales', icon: Briefcase },
                 { name: 'Organization', href: '/branches', icon: GitBranch },
             ]
         },
         {
             title: 'OPERATIONS',
             items: [
-                { name: 'Assets Inventory', href: '/assets', icon: Package },
+                { name: 'Stock Inventory', href: '/inventory', icon: Package },
                 { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
-                { name: 'Asset Movement', href: '/movement', icon: ArrowLeftRight },
+                { name: 'Logistics', href: '/movement', icon: ArrowLeftRight },
             ]
         },
         {
-            title: 'SERVICE',
+            title: 'SERVICE CENTER',
             items: [
-                { name: 'Maintenance Hub', href: '/maintenance', icon: Wrench },
+                { name: 'Service Jobs', href: '/service-jobs', icon: Wrench },
             ]
         },
         {

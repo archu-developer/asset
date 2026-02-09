@@ -46,7 +46,7 @@ const SettingsPage = () => {
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Primary API Gateway</label>
                                 <div className="relative">
                                     <Cpu className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    <input type="text" className="ent-input pl-11 h-12 bg-white/80 border-slate-200 focus:border-blue-500 font-bold" defaultValue="https://api.asset.hq/v1" />
+                                    <input type="text" className="ent-input pl-11 h-12 bg-white/80 border-slate-200 focus:border-blue-500 font-bold" defaultValue="https://api.bajaj.hq/v1" />
                                 </div>
                             </div>
                             <div className="space-y-2">
