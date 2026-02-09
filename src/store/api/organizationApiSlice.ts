@@ -46,7 +46,18 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Organization'],
         }),
-        createBranch: builder.mutation<any, { name: string; code: string; location: string; districtId: number }>({
+        createBranch: builder.mutation<any, {
+            name: string;
+            code: string;
+            location: string;
+            districtId: number;
+            contactPerson?: string;
+            phoneNumber?: string;
+            email?: string;
+            secondaryContact?: string;
+            organizationType?: string;
+            notes?: string;
+        }>({
             query: (data) => ({
                 url: '/organization/branches',
                 method: 'POST',

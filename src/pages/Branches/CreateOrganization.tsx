@@ -1,0 +1,435 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+    Building2,
+    Phone,
+    Mail,
+    User,
+    FileText,
+    ArrowLeft,
+    Save,
+    Loader2,
+    CheckCircle2,
+    AlertCircle
+} from 'lucide-react';
+import { cn } from '../../utils/cn';
+import {
+    useCreateBranchMutation
+} from '../../store/api/organizationApiSlice';
+
+// Tamil Nadu Districts
+const TAMIL_NADU_DISTRICTS = [
+    'Ariyalur', 'Chengalpattu', 'Chennai', 'Coimbatore', 'Cuddalore',
+    'Dharmapuri', 'Dindigul', 'Erode', 'Kallakurichi', 'Kanchipuram',
+    'Kanyakumari', 'Karur', 'Krishnagiri', 'Madurai', 'Mayiladuthurai',
+    'Nagapattinam', 'Namakkal', 'Nilgiris', 'Perambalur', 'Pudukkottai',
+    'Ramanathapuram', 'Ranipet', 'Salem', 'Sivaganga', 'Tenkasi',
+    'Thanjavur', 'Theni', 'Thoothukudi', 'Tiruchirappalli', 'Tirunelveli',
+    'Tirupathur', 'Tiruppur', 'Tiruvallur', 'Tiruvannamalai', 'Tiruvarur',
+    'Vellore', 'Viluppuram', 'Virudhunagar'
+];
+
+const ORGANIZATION_TYPES = [
+    'Warehouse',
+    'Branch Office',
+    'Service Center',
+    'Distribution Center',
+    'Regional Office',
+    'Sales Office'
+];
+
+const CreateOrganization = () => {
+    const navigate = useNavigate();
+    const [createBranch, { isLoading }] = useCreateBranchMutation();
+
+    const [formData, setFormData] = useState({
+        name: '',
+        code: '',
+        districtId: '',
+        location: '',
+        contactPerson: '',
+        phoneNumber: '',
+        email: '',
+        secondaryContact: '',
+        organizationType: 'Warehouse',
+        notes: ''
+    });
+
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [showSuccess, setShowSuccess] = useState(false);
+
+    const validateForm = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (!formData.name.trim()) {
+            newErrors.name = 'Organization name is required';
+        }
+
+        if (!formData.code.trim()) {
+            newErrors.code = 'Organization code is required';
+        }
+
+        if (!formData.districtId) {
+            newErrors.districtId = 'Please select a district';
+        }
+
+        if (!formData.location.trim()) {
+            newErrors.location = 'Location/Address is required';
+        }
+
+        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+            newErrors.email = 'Invalid email format';
+        }
+
+        if (formData.phoneNumber && !/^\+?[\d\s-()]{10,15}$/.test(formData.phoneNumber)) {
+            newErrors.phoneNumber = 'Invalid phone number format (10-15 digits allowed)';
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!validateForm()) {
+            return;
+        }
+
+        try {
+            await createBranch({
+                name: formData.name,
+                code: formData.code,
+                location: formData.location,
+                districtId: formData.districtId, // Send as district name string
+                contactPerson: formData.contactPerson || undefined,
+                phoneNumber: formData.phoneNumber || undefined,
+                email: formData.email || undefined,
+                secondaryContact: formData.secondaryContact || undefined,
+                organizationType: formData.organizationType || undefined,
+                notes: formData.notes || undefined
+            } as any).unwrap();
+
+            setShowSuccess(true);
+            setTimeout(() => {
+                navigate('/branches');
+            }, 1500);
+        } catch (err: any) {
+            console.error('Failed to create organization:', err);
+            setErrors({ submit: err?.data?.message || 'Failed to create organization. Please try again.' });
+        }
+    };
+
+    const handleChange = (field: string, value: string) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+        // Clear error for this field
+        if (errors[field]) {
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                delete newErrors[field];
+                return newErrors;
+            });
+        }
+    };
+
+    if (showSuccess) {
+        return (
+            <div className="min-h-[60vh] flex items-center justify-center">
+                <div className="text-center space-y-4 animate-in zoom-in-95 duration-300">
+                    <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-2xl shadow-emerald-500/30">
+                        <CheckCircle2 className="w-10 h-10 text-white" />
+                    </div>
+                    <h2 className="text-2xl font-black text-slate-900">Organization Created Successfully!</h2>
+                    <p className="text-sm text-slate-500 font-bold">Redirecting to organization list...</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-8 animate-fade-in pb-12">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                    <button
+                        onClick={() => navigate('/branches')}
+                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600 hover:text-slate-900"
+                    >
+                        <ArrowLeft className="w-5 h-5" />
+                    </button>
+                    <div>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create New Organization</h1>
+                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-blue-600" />
+                            District-Based Organization Setup
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="max-w-5xl">
+                <div className="ent-card p-8 bg-white space-y-8">
+                    {/* Error Alert */}
+                    {errors.submit && (
+                        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                            <p className="text-sm font-bold text-red-900">{errors.submit}</p>
+                        </div>
+                    )}
+
+                    {/* Basic Information */}
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+                                <Building2 className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Basic Information</h2>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Organization Name */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Organization Name *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={(e) => handleChange('name', e.target.value)}
+                                    placeholder="e.g., Chennai Main Warehouse"
+                                    className={cn(
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
+                                        errors.name ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                    )}
+                                />
+                                {errors.name && (
+                                    <p className="text-xs font-bold text-red-600 ml-1">{errors.name}</p>
+                                )}
+                            </div>
+
+                            {/* Organization Code */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Organization Code *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.code}
+                                    onChange={(e) => handleChange('code', e.target.value)}
+                                    placeholder="e.g., CH-WH-01"
+                                    className={cn(
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
+                                        errors.code ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                    )}
+                                />
+                                {errors.code && (
+                                    <p className="text-xs font-bold text-red-600 ml-1">{errors.code}</p>
+                                )}
+                            </div>
+
+                            {/* District Selection */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    District *
+                                </label>
+                                <select
+                                    value={formData.districtId}
+                                    onChange={(e) => handleChange('districtId', e.target.value)}
+                                    className={cn(
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none appearance-none",
+                                        errors.districtId ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                    )}
+                                >
+                                    <option value="">Select District...</option>
+                                    {TAMIL_NADU_DISTRICTS.map((district, index) => (
+                                        <option key={index} value={district}>{district}</option>
+                                    ))}
+                                </select>
+                                {errors.districtId && (
+                                    <p className="text-xs font-bold text-red-600 ml-1">{errors.districtId}</p>
+                                )}
+                            </div>
+
+                            {/* Organization Type */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Organization Type
+                                </label>
+                                <select
+                                    value={formData.organizationType}
+                                    onChange={(e) => handleChange('organizationType', e.target.value)}
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none"
+                                >
+                                    {ORGANIZATION_TYPES.map(type => (
+                                        <option key={type} value={type}>{type}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Full Address */}
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                Full Address / Location *
+                            </label>
+                            <textarea
+                                value={formData.location}
+                                onChange={(e) => handleChange('location', e.target.value)}
+                                placeholder="Enter complete address with landmarks"
+                                rows={3}
+                                className={cn(
+                                    "w-full px-4 py-3 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none resize-none",
+                                    errors.location ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                )}
+                            />
+                            {errors.location && (
+                                <p className="text-xs font-bold text-red-600 ml-1">{errors.location}</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Contact Information */}
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
+                                <User className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Contact Information</h2>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Primary Contact Person */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Primary Contact Person
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.contactPerson}
+                                    onChange={(e) => handleChange('contactPerson', e.target.value)}
+                                    placeholder="e.g., John Doe"
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
+                                />
+                            </div>
+
+                            {/* Phone Number */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Phone Number
+                                </label>
+                                <div className="relative">
+                                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <input
+                                        type="tel"
+                                        value={formData.phoneNumber}
+                                        onChange={(e) => handleChange('phoneNumber', e.target.value)}
+                                        placeholder="+91 98765 43210"
+                                        maxLength={15}
+                                        className={cn(
+                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
+                                            errors.phoneNumber ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                        )}
+                                    />
+                                </div>
+                                {errors.phoneNumber && (
+                                    <p className="text-xs font-bold text-red-600 ml-1">{errors.phoneNumber}</p>
+                                )}
+                            </div>
+
+                            {/* Email */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Email Address
+                                </label>
+                                <div className="relative">
+                                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <input
+                                        type="email"
+                                        value={formData.email}
+                                        onChange={(e) => handleChange('email', e.target.value)}
+                                        placeholder="contact@example.com"
+                                        className={cn(
+                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
+                                            errors.email ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                        )}
+                                    />
+                                </div>
+                                {errors.email && (
+                                    <p className="text-xs font-bold text-red-600 ml-1">{errors.email}</p>
+                                )}
+                            </div>
+
+                            {/* Secondary Contact */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                    Secondary Contact
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.secondaryContact}
+                                    onChange={(e) => handleChange('secondaryContact', e.target.value)}
+                                    placeholder="Alternative contact person"
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Additional Notes */}
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center">
+                                <FileText className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Additional Information</h2>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                Notes / Remarks
+                            </label>
+                            <textarea
+                                value={formData.notes}
+                                onChange={(e) => handleChange('notes', e.target.value)}
+                                placeholder="Any additional information or special instructions..."
+                                rows={4}
+                                className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none resize-none"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="pt-6 flex gap-4">
+                        <button
+                            type="button"
+                            onClick={() => navigate('/branches')}
+                            className="flex-1 h-12 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="flex-3 h-12 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Creating Organization...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="w-4 h-4" />
+                                    Create Organization
+                                </>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    );
+};
+
+export default CreateOrganization;

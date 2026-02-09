@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Layout from './components/Layout';
 import Inventory from './pages/Inventory/InventoryCatalog';
 import Branches from './pages/Branches/BranchList';
+import CreateOrganization from './pages/Branches/CreateOrganization';
 import Users from './pages/Users/UserList';
 import Settings from './pages/Settings/SettingsPage';
 import Procurement from './pages/Procurement/ProcurementPage';
@@ -38,6 +39,7 @@ function AppRoutes() {
         <Route path="movement" element={<Movement />} />
         <Route path="compliance" element={<Compliance />} />
         <Route path="branches" element={<Branches />} />
+        <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
         <Route path="financial" element={<FinancialHub />} />
