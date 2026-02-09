@@ -4,7 +4,7 @@ import type { RootState } from './store';
 import LogIn from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Layout from './components/Layout';
-import Assets from './pages/Assets/AssetsList';
+import Inventory from './pages/Inventory/InventoryCatalog';
 import Branches from './pages/Branches/BranchList';
 import Users from './pages/Users/UserList';
 import Settings from './pages/Settings/SettingsPage';
@@ -12,8 +12,8 @@ import Procurement from './pages/Procurement/ProcurementPage';
 import Movement from './pages/Movement/MovementPage';
 import Compliance from './pages/Compliance/CompliancePage';
 import FinancialHub from './pages/Financial/FinancialHub';
-import Maintenance from './pages/Maintenance/MaintenancePage';
-import LeasingHub from './pages/Leasing/LeasingHub';
+import ServiceJobs from './pages/SalesService/ServiceJobsPage';
+import SalesHub from './pages/SalesService/SalesHub';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -33,7 +33,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route path="assets" element={<Assets />} />
+        <Route path="inventory" element={<Inventory />} />
         <Route path="procurement" element={<Procurement />} />
         <Route path="movement" element={<Movement />} />
         <Route path="compliance" element={<Compliance />} />
@@ -41,8 +41,8 @@ function AppRoutes() {
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
         <Route path="financial" element={<FinancialHub />} />
-        <Route path="maintenance" element={<Maintenance />} />
-        <Route path="leasing" element={<LeasingHub />} />
+        <Route path="service-jobs" element={<ServiceJobs />} />
+        <Route path="sales" element={<SalesHub />} />
       </Route>
     </Routes>
   );

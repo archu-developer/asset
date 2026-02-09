@@ -12,28 +12,28 @@ import {
     Clock
 } from 'lucide-react';
 import { cn } from '../utils/cn';
-import { useGetFinancialDashboardQuery } from '../store/api/financialApiSlice';
+import { useGetInventoryFinancialDashboardQuery } from '../store/api/inventoryFinancialsApiSlice';
 import {
-    useGetAlertsQuery,
-    useResolveAlertMutation,
+    useGetInventoryAlertsQuery,
+    useResolveInventoryAlertMutation,
     useRunScannersMutation
-} from '../store/api/intelligenceApiSlice';
+} from '../store/api/inventoryIntelligenceApiSlice';
 
 const Dashboard = () => {
-    const { data: financialData, isLoading } = useGetFinancialDashboardQuery();
-    const { data: alertsData, isLoading: isAlertsLoading } = useGetAlertsQuery();
+    const { data: financialData, isLoading } = useGetInventoryFinancialDashboardQuery();
+    const { data: alertsData, isLoading: isAlertsLoading } = useGetInventoryAlertsQuery();
     const [runScanners] = useRunScannersMutation();
-    const [resolveAlert] = useResolveAlertMutation();
+    const [resolveAlert] = useResolveInventoryAlertMutation();
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
     };
 
     const kpis = [
-        { label: 'Total Asset Valuation', value: isLoading ? '...' : formatCurrency(financialData?.totalAssetValue), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-        { label: 'Active Utilization', value: '94.2%', change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-        { label: 'Asset Hoarding Risk', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'HOARDING').length || 0).toString(), change: 'Alerts', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-        { label: 'Total Investment', value: isLoading ? '...' : formatCurrency(financialData?.totalInvestment), change: '+15', trend: 'up', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
+        { label: 'Network Valuation', value: isLoading ? '...' : formatCurrency(financialData?.networkValuation), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+        { label: 'Total Units', value: isLoading ? '...' : (financialData?.totalUnitsInStock || 0).toLocaleString(), change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+        { label: 'Low Stock Alerts', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'LOW_STOCK').length || 0).toString(), change: 'Alerts', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+        { label: 'Dead Stock units', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'DEAD_STOCK').length || 0).toString(), change: 'Slow Move', trend: 'neutral', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
     ];
 
     const recentEvents = [
@@ -72,10 +72,10 @@ const Dashboard = () => {
                         <span className="text-[10px] font-black text-blue-600 uppercase tracking-[0.3em]">Operational Core</span>
                     </div>
                     <h1 className="text-4xl font-black tracking-tight text-slate-950">
-                        System Intelligence <span className="text-blue-600">Command</span>
+                        Inventory Intelligence <span className="text-blue-600">Command</span>
                     </h1>
                     <p className="text-[14px] text-slate-500 font-medium mt-2 max-w-xl leading-relaxed italic border-l-2 border-blue-500 pl-4">
-                        Cross-regional asset lifecycle orchestration and high-fidelity operational health monitoring for enterprise infrastructure nodes.
+                        Cross-regional spare parts lifecycle orchestration and high-fidelity operational health monitoring for Bajaj global distribution nodes.
                     </p>
                 </div>
 
@@ -157,9 +157,9 @@ const Dashboard = () => {
                         <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-6">
                                 {[
-                                    { name: 'Compute / Datacenters', val: 82, color: 'bg-blue-600 shadow-blue-500/20' },
-                                    { name: 'Endpoints / Mobile Nodes', val: 95, color: 'bg-emerald-500 shadow-emerald-500/20' },
-                                    { name: 'High-Valuation Assets', val: 64, color: 'bg-indigo-500 shadow-indigo-500/20' },
+                                    { name: 'Engine Components', val: 82, color: 'bg-blue-600 shadow-blue-500/20' },
+                                    { name: 'Wheel & Drive Train', val: 95, color: 'bg-emerald-500 shadow-emerald-500/20' },
+                                    { name: 'High-Valuation Units', val: 64, color: 'bg-indigo-500 shadow-indigo-500/20' },
                                 ].map((cat) => (
                                     <div key={cat.name} className="space-y-2">
                                         <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-tight">
@@ -288,14 +288,14 @@ const Dashboard = () => {
 
                     {/* Quick Launch Panel */}
                     <div className="ent-card p-6 bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-xl shadow-blue-500/20">
-                        <h3 className="text-[11px] font-black uppercase tracking-[0.3em] opacity-80 mb-6">Asset Discovery Node</h3>
+                        <h3 className="text-[11px] font-black uppercase tracking-[0.3em] opacity-80 mb-6">Inventory Sync Node</h3>
                         <div className="space-y-4">
                             <p className="text-[13px] font-medium leading-relaxed opacity-90">
-                                Scan the local network to discover unassigned enterprise nodes and initialize lifecycle tracking.
+                                Synchronize with regional warehouses to ensure inventory accuracy and optimize stock distributed across global branches.
                             </p>
                             <button className="w-full bg-white text-blue-700 font-black uppercase text-[11px] h-12 rounded-lg hover:bg-slate-50 transition-all flex items-center justify-center gap-2 group">
                                 <Zap className="w-4 h-4 fill-blue-700" />
-                                Execute Discovery Sweep
+                                Execute Inventory Sync
                             </button>
                         </div>
                     </div>

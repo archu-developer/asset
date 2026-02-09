@@ -38,17 +38,17 @@ const Login = () => {
                             <Cpu className="text-white w-8 h-8" />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-extrabold text-white tracking-tight font-display">ASSET HQ</h2>
-                            <p className="text-blue-400 font-bold uppercase tracking-[0.2em] text-xs mt-1">Enterprise Asset Management</p>
+                            <h2 className="text-3xl font-extrabold text-white tracking-tight font-display">SPARE HQ</h2>
+                            <p className="text-blue-400 font-bold uppercase tracking-[0.2em] text-xs mt-1">Global Spare Parts Orchestration</p>
                         </div>
                     </div>
 
                     <div className="space-y-8">
                         <h1 className="text-5xl font-bold text-white leading-[1.1] font-display">
-                            Intelligent Control Over Your <span className="text-blue-500">Infrastructure.</span>
+                            Intelligent Control Over Your <span className="text-blue-500">Supply Chain.</span>
                         </h1>
                         <p className="text-slate-400 text-lg leading-relaxed font-medium">
-                            The industry standard for tracking, managing, and optimizing enterprise-wide technology assets. Built for scale, security, and absolute precision.
+                            The industry standard for orchestrating, distributing, and optimizing global spare parts inventory. Built for scale, security, and absolute precision.
                         </p>
                     </div>
 
@@ -56,7 +56,7 @@ const Login = () => {
                         <div className="space-y-2">
                             <Globe2 className="w-6 h-6 text-blue-500" />
                             <p className="text-white font-bold">Global Scale</p>
-                            <p className="text-slate-500 text-sm">Managing assets across 40+ countries.</p>
+                            <p className="text-slate-500 text-sm">Managing stock across 40+ countries.</p>
                         </div>
                         <div className="space-y-2">
                             <Shield className="w-6 h-6 text-blue-500" />
@@ -67,7 +67,7 @@ const Login = () => {
                 </div>
 
                 <div className="absolute bottom-12 left-12 right-12 flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-widest">
-                    <span>© 2026 ASSET HQ SOLUTIONS</span>
+                    <span>© 2026 BAJAJ SPARE HQ SOLUTIONS</span>
                     <div className="flex gap-6">
                         <a href="#" className="hover:text-blue-400 transition-colors">Privacy</a>
                         <a href="#" className="hover:text-blue-400 transition-colors">Terms</a>
@@ -82,7 +82,7 @@ const Login = () => {
                         <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg">
                             <Cpu className="text-white w-6 h-6" />
                         </div>
-                        <span className="font-bold text-xl tracking-tight font-display">ASSET HQ</span>
+                        <span className="font-bold text-xl tracking-tight font-display">SPARE HQ</span>
                     </div>
 
                     <div className="space-y-2">

@@ -23,12 +23,12 @@ export const procurementApiSlice = apiSlice.injectEndpoints({
             invalidatesTags: ['Procurement'],
         }),
         recordGRN: builder.mutation({
-            query: ({ id, grnNumber, serialNumbers }) => ({
+            query: ({ id, grnNumber }) => ({
                 url: `/procurement/${id}/grn`,
                 method: 'POST',
-                body: { grnNumber, serialNumbers },
+                body: { grnNumber },
             }),
-            invalidatesTags: ['Procurement', 'Asset'],
+            invalidatesTags: ['Procurement', 'Stock'],
         }),
     }),
 });
