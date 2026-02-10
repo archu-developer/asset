@@ -50,7 +50,7 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
             name: string;
             code: string;
             location: string;
-            districtId: number;
+            districtId: string;
             contactPerson?: string;
             phoneNumber?: string;
             email?: string;
@@ -62,6 +62,21 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
                 url: '/organization/branches',
                 method: 'POST',
                 body: data,
+            }),
+            invalidatesTags: ['Organization'],
+        }),
+        updateBranch: builder.mutation<any, { id: number; data: any }>({
+            query: ({ id, data }) => ({
+                url: `/organization/branches/${id}`,
+                method: 'PUT',
+                body: data,
+            }),
+            invalidatesTags: ['Organization'],
+        }),
+        deleteBranch: builder.mutation<any, number>({
+            query: (id) => ({
+                url: `/organization/branches/${id}`,
+                method: 'DELETE',
             }),
             invalidatesTags: ['Organization'],
         }),
@@ -79,4 +94,6 @@ export const {
     useCreateRegionMutation,
     useCreateDistrictMutation,
     useCreateBranchMutation,
+    useUpdateBranchMutation,
+    useDeleteBranchMutation,
 } = organizationApiSlice;

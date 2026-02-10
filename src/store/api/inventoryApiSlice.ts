@@ -14,11 +14,30 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             query: () => '/inventory/stock/all',
             providesTags: ['Stock'],
         }),
+        getPartById: builder.query<any, number>({
+            query: (id) => `/inventory/catalog/${id}`,
+            providesTags: (_result, _error, id) => [{ type: 'PartMaster', id }],
+        }),
         createPartMaster: builder.mutation({
             query: (newPart) => ({
                 url: '/inventory/catalog',
                 method: 'POST',
                 body: newPart,
+            }),
+            invalidatesTags: ['PartMaster'],
+        }),
+        updatePartMaster: builder.mutation({
+            query: ({ id, ...patch }) => ({
+                url: `/inventory/catalog/${id}`,
+                method: 'PUT',
+                body: { id, ...patch },
+            }),
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'PartMaster', id }, 'PartMaster'],
+        }),
+        deletePartMaster: builder.mutation({
+            query: (id) => ({
+                url: `/inventory/catalog/${id}`,
+                method: 'DELETE',
             }),
             invalidatesTags: ['PartMaster'],
         }),
@@ -36,6 +55,9 @@ export const {
     useGetPartCatalogQuery,
     useGetBranchStockQuery,
     useGetAllStockQuery,
+    useGetPartByIdQuery,
     useCreatePartMasterMutation,
+    useUpdatePartMasterMutation,
+    useDeletePartMasterMutation,
     useGetInventoryHistoryQuery,
 } = inventoryApiSlice;

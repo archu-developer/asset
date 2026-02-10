@@ -2,7 +2,7 @@ import {
     TrendingUp,
     TrendingDown,
     Activity,
-    DollarSign,
+    IndianRupee,
     Layers,
     ChevronRight,
     ShieldAlert,
@@ -26,11 +26,11 @@ const Dashboard = () => {
     const [resolveAlert] = useResolveInventoryAlertMutation();
 
     const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
     };
 
     const kpis = [
-        { label: 'Network Valuation', value: isLoading ? '...' : formatCurrency(financialData?.networkValuation), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+        { label: 'Network Valuation', value: isLoading ? '...' : formatCurrency(financialData?.networkValuation), change: '+12%', trend: 'up', icon: IndianRupee, color: 'text-blue-500', bg: 'bg-blue-500/10' },
         { label: 'Total Units', value: isLoading ? '...' : (financialData?.totalUnitsInStock || 0).toLocaleString(), change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
         { label: 'Low Stock Alerts', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'LOW_STOCK').length || 0).toString(), change: 'Alerts', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
         { label: 'Dead Stock units', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'DEAD_STOCK').length || 0).toString(), change: 'Slow Move', trend: 'neutral', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },

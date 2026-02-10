@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Plus,
     Filter,
     Search,
-    Download,
     Package,
     Settings,
     Shield,
@@ -13,28 +13,22 @@ import {
     Activity,
     Wrench,
     Disc,
-    DollarSign,
-    Loader2,
-    CheckCircle2
+    Edit,
+    Trash2,
+    IndianRupee
 } from 'lucide-react';
-import { useGetPartCatalogQuery, useGetInventoryHistoryQuery, useCreatePartMasterMutation } from '../../store/api/inventoryApiSlice';
+import {
+    useGetPartCatalogQuery,
+    useGetInventoryHistoryQuery,
+    useDeletePartMasterMutation
+} from '../../store/api/inventoryApiSlice';
 import { useGetInventoryValuationQuery, useGetPartProfitMarginQuery } from '../../store/api/inventoryFinancialsApiSlice';
 
 const InventoryCatalog = () => {
+    const navigate = useNavigate();
     const { data: parts, isLoading } = useGetPartCatalogQuery();
-    const [selectedPart, setSelectedPart] = React.useState<any>(null);
-    const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
-    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [createPartMaster, { isLoading: isCreating }] = useCreatePartMasterMutation();
-
-    const [newPart, setNewPart] = useState({
-        partNumber: '',
-        partName: '',
-        category: '',
-        compatibleModel: '',
-        weightedAverageCost: '',
-        baseSellingPrice: ''
-    });
+    const [selectedPart, setSelectedPart] = useState<any>(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
     const { data: history } = useGetInventoryHistoryQuery({ partMasterId: selectedPart?.id }, {
         skip: !selectedPart || !isDrawerOpen
@@ -48,38 +42,28 @@ const InventoryCatalog = () => {
         skip: !selectedPart || !isDrawerOpen
     });
 
-    const getPartIcon = (category: string) => {
-        const cat = category?.toLowerCase() || '';
+    const [deletePartMaster] = useDeletePartMasterMutation();
+
+    const handleDelete = async (id: number) => {
+        if (window.confirm('Are you sure you want to delete this part master? This will remove it from the catalog.')) {
+            try {
+                await deletePartMaster(id).unwrap();
+            } catch (err) {
+                console.error('Failed to delete part:', err);
+                alert('Failed to delete part. It might be in use by stock or invoices.');
+            }
+        }
+    };
+
+    const getPartIcon = (category: any) => {
+        const cat = category?.name?.toLowerCase() || '';
         if (cat.includes('engine')) return <Settings className="w-5 h-5" />;
         if (cat.includes('wheel') || cat.includes('tire')) return <Disc className="w-5 h-5" />;
         if (cat.includes('brake')) return <Wrench className="w-5 h-5" />;
         return <Package className="w-5 h-5" />;
     };
 
-    const handleCreatePart = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            await createPartMaster({
-                partNumber: newPart.partNumber,
-                partName: newPart.partName,
-                category: newPart.category,
-                compatibleModel: newPart.compatibleModel,
-                weightedAverageCost: parseFloat(newPart.weightedAverageCost) || 0,
-                baseSellingPrice: parseFloat(newPart.baseSellingPrice) || 0
-            }).unwrap();
-            setIsCreateModalOpen(false);
-            setNewPart({
-                partNumber: '',
-                partName: '',
-                category: '',
-                compatibleModel: '',
-                weightedAverageCost: '',
-                baseSellingPrice: ''
-            });
-        } catch (err) {
-            console.error('Failed to create part:', err);
-        }
-    };
+
 
     const handlePartClick = (part: any) => {
         setSelectedPart(part);
@@ -98,11 +82,7 @@ const InventoryCatalog = () => {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="btn-secondary h-11 px-5 group">
-                        <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                        Export Master Data
-                    </button>
-                    <button onClick={() => setIsCreateModalOpen(true)} className="btn-primary h-11 shadow-blue-500/20 px-6 group">
+                    <button onClick={() => navigate('/inventory/define')} className="btn-primary h-11 shadow-blue-500/20 px-6 group">
                         <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
                         Define New Part
                     </button>
@@ -157,16 +137,16 @@ const InventoryCatalog = () => {
                                             </div>
                                             <div>
                                                 <p className="font-black text-slate-950 text-[14px] leading-tight">{part.partName}</p>
-                                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-tight mt-1">Compatible: {part.compatibleModel}</p>
+                                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-tight mt-1">Compatible: {part.compatibleModels}</p>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider">{part.category}</span>
+                                        <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider">{part.category?.name}</span>
                                     </td>
                                     <td>
                                         <div className="flex flex-col">
-                                            <span className="text-[14px] font-black text-slate-900 tabular-nums">${part.weightedAverageCost?.toLocaleString() || '0.00'}</span>
+                                            <span className="text-[14px] font-black text-slate-900 tabular-nums">₹{part.weightedAverageCost?.toLocaleString() || '0.00'}</span>
                                             <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest flex items-center gap-1">
                                                 <Activity className="w-2.5 h-2.5" /> WAC
                                             </span>
@@ -174,14 +154,34 @@ const InventoryCatalog = () => {
                                     </td>
                                     <td>
                                         <div className="flex flex-col">
-                                            <span className="text-[14px] font-black text-slate-900 tabular-nums">${part.baseSellingPrice?.toLocaleString() || '0.00'}</span>
+                                            <span className="text-[14px] font-black text-slate-900 tabular-nums">₹{part.sellingPrice?.toLocaleString() || '0.00'}</span>
                                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">MSRP</span>
                                         </div>
                                     </td>
                                     <td className="text-right px-8">
-                                        <button className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
-                                            <ChevronRight className="w-5 h-5 text-slate-400" />
-                                        </button>
+                                        <div className="flex justify-end items-center gap-2">
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); navigate(`/inventory/edit/${part.id}`); }}
+                                                className="p-2 hover:bg-blue-50 text-blue-600 rounded-lg transition-colors"
+                                                title="Edit Part"
+                                            >
+                                                <Edit className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); handleDelete(part.id); }}
+                                                className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
+                                                title="Delete Part"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => { setSelectedPart(part); setIsDrawerOpen(true); }}
+                                                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                                title="View AI Intelligence"
+                                            >
+                                                <ChevronRight className="w-5 h-5 text-slate-400" />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -190,134 +190,7 @@ const InventoryCatalog = () => {
                 </table>
             </div>
 
-            {/* Create Part Modal */}
-            {isCreateModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-200">
-                        <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                            <div>
-                                <h2 className="text-xl font-black text-slate-900 tracking-tight">Define New Part</h2>
-                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Master Parts Catalog</p>
-                            </div>
-                            <button onClick={() => setIsCreateModalOpen(false)} className="p-2 hover:bg-slate-200/50 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
 
-                        <form onSubmit={handleCreatePart} className="p-8 space-y-6">
-                            <div className="grid grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Part Number *</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="e.g., BJ-ENG-001"
-                                        value={newPart.partNumber}
-                                        onChange={(e) => setNewPart({ ...newPart, partNumber: e.target.value })}
-                                        className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Part Name *</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="e.g., Engine Oil Filter"
-                                        value={newPart.partName}
-                                        onChange={(e) => setNewPart({ ...newPart, partName: e.target.value })}
-                                        className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Category *</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="e.g., Engine Parts"
-                                        value={newPart.category}
-                                        onChange={(e) => setNewPart({ ...newPart, category: e.target.value })}
-                                        className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Compatible Model *</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="e.g., Pulsar 150"
-                                        value={newPart.compatibleModel}
-                                        onChange={(e) => setNewPart({ ...newPart, compatibleModel: e.target.value })}
-                                        className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">WAC (Avg Cost) *</label>
-                                    <div className="relative">
-                                        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <input
-                                            required
-                                            type="number"
-                                            step="0.01"
-                                            placeholder="0.00"
-                                            value={newPart.weightedAverageCost}
-                                            onChange={(e) => setNewPart({ ...newPart, weightedAverageCost: e.target.value })}
-                                            className="w-full h-12 pl-11 pr-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
-                                    <div className="relative">
-                                        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <input
-                                            required
-                                            type="number"
-                                            step="0.01"
-                                            placeholder="0.00"
-                                            value={newPart.baseSellingPrice}
-                                            onChange={(e) => setNewPart({ ...newPart, baseSellingPrice: e.target.value })}
-                                            className="w-full h-12 pl-11 pr-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="pt-4 flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsCreateModalOpen(false)}
-                                    className="flex-1 h-12 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    disabled={isCreating}
-                                    type="submit"
-                                    className="flex-3 h-12 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
-                                >
-                                    {isCreating ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                            Creating Part...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <CheckCircle2 className="w-4 h-4" />
-                                            Create Part Master
-                                        </>
-                                    )}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
 
             {/* Part Intelligence Drawer */}
             {isDrawerOpen && (
@@ -354,13 +227,13 @@ const InventoryCatalog = () => {
                                 {/* Financial Intelligence */}
                                 <section>
                                     <div className="flex items-center gap-2 mb-6">
-                                        <DollarSign className="w-4 h-4 text-emerald-600" />
+                                        <IndianRupee className="w-4 h-4 text-emerald-600" />
                                         <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Financial Intelligence</h3>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="ent-card p-6 bg-emerald-50/50 border-emerald-100">
                                             <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Network Valuation (Total)</p>
-                                            <p className="text-2xl font-black text-slate-950 tabular-nums">${valuation?.inventoryValue?.toLocaleString() || '0.00'}</p>
+                                            <p className="text-2xl font-black text-slate-950 tabular-nums">₹{valuation?.inventoryValue?.toLocaleString() || '0.00'}</p>
                                             <p className="text-[10px] text-slate-500 mt-2 font-bold italic">Based on WAC x Global Quantity</p>
                                         </div>
                                         <div className="ent-card p-6 bg-blue-50/50 border-blue-100">

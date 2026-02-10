@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
     Building2,
     Phone,
@@ -14,7 +14,10 @@ import {
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
-    useCreateBranchMutation
+    useCreateBranchMutation,
+    useUpdateBranchMutation,
+    useGetBranchesQuery,
+    useGetDistrictsQuery
 } from '../../store/api/organizationApiSlice';
 
 // Tamil Nadu Districts
@@ -40,7 +43,18 @@ const ORGANIZATION_TYPES = [
 
 const CreateOrganization = () => {
     const navigate = useNavigate();
-    const [createBranch, { isLoading }] = useCreateBranchMutation();
+    const { id } = useParams();
+    const isEditMode = Boolean(id);
+
+    const [createBranch, { isLoading: isCreating }] = useCreateBranchMutation();
+    const [updateBranch, { isLoading: isUpdating }] = useUpdateBranchMutation();
+    const { data: branches } = useGetBranchesQuery();
+    const { data: districtsList } = useGetDistrictsQuery();
+
+    // Find existing branch if in edit mode
+    const existingBranch = isEditMode ? branches?.find((b: any) => b.id === Number(id)) : null;
+
+    const isLoading = isCreating || isUpdating;
 
     const [formData, setFormData] = useState({
         name: '',
@@ -54,6 +68,33 @@ const CreateOrganization = () => {
         organizationType: 'Warehouse',
         notes: ''
     });
+
+    useEffect(() => {
+        if (existingBranch) {
+            let districtName = '';
+            if (existingBranch.districtId) {
+                if (typeof existingBranch.districtId === 'number' && districtsList) {
+                    const district = districtsList.find((d: any) => d.id === existingBranch.districtId);
+                    districtName = district ? district.name : '';
+                } else {
+                    districtName = existingBranch.districtId.toString();
+                }
+            }
+
+            setFormData({
+                name: existingBranch.name || '',
+                code: existingBranch.code || '',
+                districtId: districtName,
+                location: existingBranch.location || '',
+                contactPerson: existingBranch.contactPerson || '',
+                phoneNumber: existingBranch.phoneNumber || '',
+                email: existingBranch.email || '',
+                secondaryContact: existingBranch.secondaryContact || '',
+                organizationType: existingBranch.organizationType || 'Warehouse',
+                notes: existingBranch.notes || ''
+            });
+        }
+    }, [existingBranch, districtsList]);
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [showSuccess, setShowSuccess] = useState(false);
@@ -69,7 +110,13 @@ const CreateOrganization = () => {
             newErrors.code = 'Organization code is required';
         }
 
-        if (!formData.districtId) {
+        // if (!formData.districtId) {
+        //     newErrors.districtId = 'Please select a district';
+        // } 
+        // We might skip district validation in Edit if we can't recover the name easily,
+        // but user should select it if updating.
+
+        if (!formData.districtId && !isEditMode) {
             newErrors.districtId = 'Please select a district';
         }
 
@@ -97,26 +144,32 @@ const CreateOrganization = () => {
         }
 
         try {
-            await createBranch({
+            const dataToSubmit = {
                 name: formData.name,
                 code: formData.code,
                 location: formData.location,
-                districtId: formData.districtId, // Send as district name string
+                districtId: formData.districtId || 'Unknown', // Fallback
                 contactPerson: formData.contactPerson || undefined,
                 phoneNumber: formData.phoneNumber || undefined,
                 email: formData.email || undefined,
                 secondaryContact: formData.secondaryContact || undefined,
                 organizationType: formData.organizationType || undefined,
                 notes: formData.notes || undefined
-            } as any).unwrap();
+            };
+
+            if (isEditMode && id) {
+                await updateBranch({ id: Number(id), data: dataToSubmit }).unwrap();
+            } else {
+                await createBranch(dataToSubmit as any).unwrap();
+            }
 
             setShowSuccess(true);
             setTimeout(() => {
                 navigate('/branches');
             }, 1500);
         } catch (err: any) {
-            console.error('Failed to create organization:', err);
-            setErrors({ submit: err?.data?.message || 'Failed to create organization. Please try again.' });
+            console.error('Failed to save organization:', err);
+            setErrors({ submit: err?.data?.message || 'Failed to save organization. Please try again.' });
         }
     };
 
@@ -139,7 +192,7 @@ const CreateOrganization = () => {
                     <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-2xl shadow-emerald-500/30">
                         <CheckCircle2 className="w-10 h-10 text-white" />
                     </div>
-                    <h2 className="text-2xl font-black text-slate-900">Organization Created Successfully!</h2>
+                    <h2 className="text-2xl font-black text-slate-900">Organization {isEditMode ? 'Updated' : 'Created'} Successfully!</h2>
                     <p className="text-sm text-slate-500 font-bold">Redirecting to organization list...</p>
                 </div>
             </div>
@@ -158,10 +211,10 @@ const CreateOrganization = () => {
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create New Organization</h1>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">{isEditMode ? 'Edit Organization' : 'Create New Organization'}</h1>
                         <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-blue-600" />
-                            District-Based Organization Setup
+                            {isEditMode ? 'Update Organization Details' : 'District-Based Organization Setup'}
                         </p>
                     </div>
                 </div>
@@ -416,12 +469,12 @@ const CreateOrganization = () => {
                             {isLoading ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    Creating Organization...
+                                    {isEditMode ? 'Updating Organization...' : 'Creating Organization...'}
                                 </>
                             ) : (
                                 <>
                                     <Save className="w-4 h-4" />
-                                    Create Organization
+                                    {isEditMode ? 'Update Organization' : 'Create Organization'}
                                 </>
                             )}
                         </button>

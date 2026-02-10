@@ -39,7 +39,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
         setLines([...lines, {
             partMasterId: Number(selectedPartId),
             quantity: quantity,
-            unitPrice: part.baseSellingPrice
+            unitPrice: part.sellingPrice
         }]);
         setSelectedPartId('');
         setQuantity(1);
@@ -154,7 +154,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     >
                                         <option value="">Select Part from Catalog...</option>
                                         {parts?.map((p: any) => (
-                                            <option key={p.id} value={p.id}>{p.partName} - ${p.baseSellingPrice} (Ref: {p.partNumber})</option>
+                                            <option key={p.id} value={p.id}>{p.partName} - ${p.sellingPrice} (Ref: {p.partNumber})</option>
                                         ))}
                                     </select>
                                 </div>

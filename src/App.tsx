@@ -7,14 +7,18 @@ import Layout from './components/Layout';
 import Inventory from './pages/Inventory/InventoryCatalog';
 import Branches from './pages/Branches/BranchList';
 import CreateOrganization from './pages/Branches/CreateOrganization';
+import BranchDetails from './pages/Branches/BranchDetails';
 import Users from './pages/Users/UserList';
 import Settings from './pages/Settings/SettingsPage';
 import Procurement from './pages/Procurement/ProcurementPage';
+import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
 import Movement from './pages/Movement/MovementPage';
 import Compliance from './pages/Compliance/CompliancePage';
 import FinancialHub from './pages/Financial/FinancialHub';
 import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
+import DefinePartPage from './pages/Inventory/DefinePartPage';
+import EditPartPage from './pages/Inventory/EditPartPage';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -35,11 +39,16 @@ function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="inventory" element={<Inventory />} />
+        <Route path="inventory/define" element={<DefinePartPage />} />
+        <Route path="inventory/edit/:id" element={<EditPartPage />} />
         <Route path="procurement" element={<Procurement />} />
+        <Route path="procurement/new" element={<CreateRequisitionPage />} />
         <Route path="movement" element={<Movement />} />
         <Route path="compliance" element={<Compliance />} />
         <Route path="branches" element={<Branches />} />
         <Route path="branches/create" element={<CreateOrganization />} />
+        <Route path="branches/view/:id" element={<BranchDetails />} />
+        <Route path="branches/edit/:id" element={<CreateOrganization />} />
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
         <Route path="financial" element={<FinancialHub />} />

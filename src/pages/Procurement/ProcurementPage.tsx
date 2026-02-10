@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
     ShoppingCart,
     Plus,
@@ -11,44 +11,25 @@ import {
     Package
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useNavigate } from 'react-router-dom';
 import {
     useGetProcurementRequestsQuery,
-    useCreateProcurementRequestMutation,
     useApproveProcurementRequestMutation,
     useRecordGRNMutation
 } from '../../store/api/procurementApiSlice';
-import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 
 const ProcurementPage = () => {
+    const navigate = useNavigate();
     const { data: requests, isLoading } = useGetProcurementRequestsQuery();
-    const { data: parts } = useGetPartCatalogQuery();
-    const [createRequest] = useCreateProcurementRequestMutation();
     const [approveRequest] = useApproveProcurementRequestMutation();
     const [recordGRN] = useRecordGRNMutation();
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [newItem, setNewItem] = useState({ partMasterId: '' as number | '', itemDescription: '', quantity: 1, estimatedCost: 0, departmentId: 1 });
     const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
     const [isGRNModalOpen, setIsGRNModalOpen] = useState(false);
     const [grnData, setGRNData] = useState({ grnNumber: '' });
 
-    const handleCreate = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            const part = parts?.find(p => p.id === newItem.partMasterId);
-            await createRequest({
-                ...newItem,
-                partMasterId: newItem.partMasterId || null,
-                itemDescription: newItem.itemDescription || part?.partName || 'Unknown Item',
-                requestNumber: `REQ-${Date.now().toString().slice(-6)}`
-            }).unwrap();
-            setIsModalOpen(false);
-            setNewItem({ partMasterId: '', itemDescription: '', quantity: 1, estimatedCost: 0, departmentId: 1 });
-        } catch (err) {
-            console.error('Failed to create request:', err);
-        }
-    };
+
 
     const handleApprove = async (id: number) => {
         try {
@@ -86,7 +67,7 @@ const ProcurementPage = () => {
                     </p>
                 </div>
                 <button
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={() => navigate('/procurement/new')}
                     className="btn-primary h-11 px-6 shadow-blue-500/20 group"
                 >
                     <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
@@ -200,63 +181,7 @@ const ProcurementPage = () => {
                 </div>
             </div>
 
-            {/* Requisition Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="w-full max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95">
-                        <div className="px-8 py-6 bg-[#020617] text-white">
-                            <h3 className="text-lg font-black uppercase tracking-widest">Sourcing Protocol</h3>
-                            <p className="text-[10px] text-blue-400 font-bold uppercase mt-1">Initiate Stock Acquisition Flow</p>
-                        </div>
-                        <form onSubmit={handleCreate} className="p-8 space-y-6">
-                            <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Catalog Reference</label>
-                                <select
-                                    className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500"
-                                    value={newItem.partMasterId}
-                                    onChange={(e) => setNewItem({ ...newItem, partMasterId: Number(e.target.value) || '' })}
-                                >
-                                    <option value="">Select from Catalog (Optional)</option>
-                                    {parts?.map(p => <option key={p.id} value={p.id}>{p.partName} ({p.partNumber})</option>)}
-                                </select>
-                            </div>
-                            {!newItem.partMasterId && (
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Description</label>
-                                    <input
-                                        required
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
-                                        placeholder="Enter item description..."
-                                        value={newItem.itemDescription}
-                                        onChange={e => setNewItem({ ...newItem, itemDescription: e.target.value })}
-                                    />
-                                </div>
-                            )}
-                            <div className="grid grid-cols-2 gap-6">
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Quantity</label>
-                                    <input
-                                        type="number" required min="1"
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
-                                        value={newItem.quantity}
-                                        onChange={e => setNewItem({ ...newItem, quantity: parseInt(e.target.value) })}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Est. Unit Cost ($)</label>
-                                    <input
-                                        type="number" required min="0" step="0.01"
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
-                                        value={newItem.estimatedCost}
-                                        onChange={e => setNewItem({ ...newItem, estimatedCost: parseFloat(e.target.value) })}
-                                    />
-                                </div>
-                            </div>
-                            <button type="submit" className="w-full h-14 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-slate-900/10 hover:bg-blue-600 transition-all">Authorize Requisition</button>
-                        </form>
-                    </div>
-                </div>
-            )}
+
 
             {/* GRN Modal */}
             {isGRNModalOpen && (

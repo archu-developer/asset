@@ -174,7 +174,7 @@ const ServiceJobsPage = () => {
                                         <div className="flex items-center justify-end gap-2">
                                             {job.status === 0 && (
                                                 <button
-                                                    onClick={() => resolveJob({ jobCardId: job.id, resolutionDetails: 'Technician assigned' })}
+                                                    onClick={() => resolveJob({ jobId: job.id, resolutionDetails: 'Technician assigned' })}
                                                     className="p-2 hover:bg-white hover:text-blue-600 rounded-lg transition-all border border-transparent hover:border-blue-100"
                                                 >
                                                     <Wrench className="w-4 h-4" />

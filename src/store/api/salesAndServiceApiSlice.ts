@@ -70,19 +70,19 @@ export const salesAndServiceApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['ServiceJob'],
         }),
-        consumeParts: builder.mutation<any, { jobCardId: number; partQuantities: Record<number, number> }>({
-            query: ({ jobCardId, partQuantities }) => ({
-                url: `/sales-service/job-cards/${jobCardId}/consume`,
+        consumeParts: builder.mutation<any, { jobId: number; partQuantities: Record<number, number> }>({
+            query: ({ jobId, partQuantities }) => ({
+                url: `/sales-service/job-cards/${jobId}/consume`,
                 method: 'POST',
                 body: partQuantities,
             }),
             invalidatesTags: ['ServiceJob', 'Stock'],
         }),
-        resolveJob: builder.mutation<any, { jobCardId: number; resolutionDetails: string }>({
-            query: ({ jobCardId, resolutionDetails }) => ({
+        resolveJob: builder.mutation<any, { jobId: number; resolutionDetails: string }>({
+            query: ({ jobId, resolutionDetails }) => ({
                 url: '/sales-service/resolve-job',
                 method: 'POST',
-                body: { jobCardId, resolutionDetails },
+                body: { jobId, resolutionDetails },
             }),
             invalidatesTags: ['ServiceJob'],
         }),

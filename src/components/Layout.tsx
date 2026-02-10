@@ -99,8 +99,8 @@ const Layout = () => {
                         </div>
                         {isSidebarOpen && (
                             <div className="flex flex-col">
-                                <span className="font-black text-sm tracking-tighter uppercase whitespace-nowrap">Asset Registry</span>
-                                <span className="text-[9px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">Command v2.1</span>
+                                <span className="font-black text-sm tracking-tighter uppercase whitespace-nowrap">Bajaj ERP</span>
+                                <span className="text-[9px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">Command v3.0</span>
                             </div>
                         )}
                     </div>
@@ -183,7 +183,7 @@ const Layout = () => {
                             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                             <input
                                 type="text"
-                                placeholder="Universal Asset Discovery..."
+                                placeholder="Universal Spare Part Search..."
                                 className="w-full pl-11 pr-4 py-2 bg-slate-100/50 border border-slate-200 rounded-xl text-[13px] 
                                          focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-bold placeholder:text-slate-400"
                             />

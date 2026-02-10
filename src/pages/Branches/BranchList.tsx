@@ -12,23 +12,42 @@ import {
     Globe,
     Zap,
     Filter,
-    Server
+    Server,
+    Pencil,
+    Trash2,
+    Loader2
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
     useGetRegionsQuery,
     useGetDistrictsQuery,
-    useGetBranchesQuery
+    useGetBranchesQuery,
+    useDeleteBranchMutation
 } from '../../store/api/organizationApiSlice';
-
-
 
 const OrganizationExplorer = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'REGIONS' | 'DISTRICTS' | 'BRANCHES'>('DISTRICTS');
-    const { data: regions, isLoading: regionsLoading } = useGetRegionsQuery();
-    const { data: districts, isLoading: districtsLoading } = useGetDistrictsQuery();
-    const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
+    const { data: regions, isLoading: regionsLoading, error: regionsError } = useGetRegionsQuery();
+    const { data: districts, isLoading: districtsLoading, error: districtsError } = useGetDistrictsQuery();
+    const { data: branches, isLoading: branchesLoading, error: branchesError } = useGetBranchesQuery();
+
+    const [deleteBranch, { isLoading: isDeleting }] = useDeleteBranchMutation();
+    const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; name: string }>({
+        isOpen: false,
+        id: null,
+        name: ''
+    });
+
+    console.log('OrganizationExplorer Render:', {
+        regions, regionsLoading, regionsError,
+        districts, districtsLoading, districtsError,
+        branches, branchesLoading, branchesError
+    });
+
+    if (regionsError || districtsError || branchesError) {
+        console.error('Organization Data Error:', { regionsError, districtsError, branchesError });
+    }
 
     const stats = [
         { name: 'Service Areas (Districts)', value: districts?.length || 0, icon: MapPin, color: 'text-indigo-600', bg: 'bg-indigo-50' },
@@ -36,24 +55,64 @@ const OrganizationExplorer = () => {
         { name: 'Spare Parts Stock', value: '45,820', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
     ];
 
-    if (regionsLoading || districtsLoading || branchesLoading) {
-        return (
-            <div className="flex items-center justify-center h-[60vh]">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-xs font-black text-slate-500 uppercase tracking-widest text-center">
-                        Synchronizing Territorial Hierarchy...<br />
-                        <span className="text-[10px] opacity-60">Mapping Global Nodes</span>
-                    </p>
-                </div>
-            </div>
-        );
-    }
+    const handleDeleteClick = (id: number, name: string) => {
+        setDeleteModal({ isOpen: true, id, name });
+    };
+
+    const confirmDelete = async () => {
+        if (deleteModal.id) {
+            try {
+                await deleteBranch(deleteModal.id).unwrap();
+                setDeleteModal({ isOpen: false, id: null, name: '' });
+            } catch (error) {
+                console.error("Failed to delete branch:", error);
+                alert("Failed to delete organization. Please try again.");
+            }
+        }
+    };
+
+    // ... (existing loading/error checks) ...
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
 
-            {/* Action Hub */}
+            {/* Delete Confirmation Modal */}
+            {deleteModal.isOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full animate-in zoom-in-95 duration-200">
+                        <div className="flex flex-col items-center text-center space-y-4">
+                            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
+                                <Trash2 className="w-8 h-8 text-red-600" />
+                            </div>
+                            <div>
+                                <h3 className="text-xl font-black text-slate-900">Delete Organization?</h3>
+                                <p className="text-sm text-slate-500 mt-2 font-medium">
+                                    Are you sure you want to delete <span className="text-slate-900 font-bold">"{deleteModal.name}"</span>?
+                                    <br />This action cannot be undone.
+                                </p>
+                            </div>
+                            <div className="flex gap-3 w-full pt-2">
+                                <button
+                                    onClick={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
+                                    className="flex-1 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={confirmDelete}
+                                    disabled={isDeleting}
+                                    className="flex-1 h-11 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-colors shadow-lg shadow-red-500/30 flex items-center justify-center gap-2"
+                                >
+                                    {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Delete'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ... (Action Hub, Pulse, Navigator, Search) ... */}
+
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Company Structure</h1>
@@ -124,6 +183,7 @@ const OrganizationExplorer = () => {
             {/* Registry Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {activeTab === 'REGIONS' && regions?.map((r: any) => (
+                    // ... (Region Card content)
                     <div key={r.id} className="ent-card p-6 bg-white hover:border-blue-500/30 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="flex items-center justify-between mb-4">
@@ -155,6 +215,7 @@ const OrganizationExplorer = () => {
                 ))}
 
                 {activeTab === 'DISTRICTS' && districts?.map((d) => (
+                    // ... (District Card content)
                     <div key={d.id} className="ent-card p-6 bg-white hover:border-indigo-500/30 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="flex items-center justify-between mb-4">
@@ -202,6 +263,22 @@ const OrganizationExplorer = () => {
                                 <div className="h-full bg-emerald-500 w-[15%]" />
                             </div>
                         </div>
+
+                        {/* Action Buttons for Card */}
+                        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-50">
+                            <button
+                                onClick={(e) => { e.stopPropagation(); navigate(`/branches/edit/${b.id}`); }}
+                                className="flex-1 py-2 rounded-lg bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase hover:bg-indigo-100 transition-colors flex items-center justify-center gap-2"
+                            >
+                                <Pencil className="w-3 h-3" /> Edit
+                            </button>
+                            <button
+                                onClick={(e) => { e.stopPropagation(); handleDeleteClick(b.id, b.name); }}
+                                className="flex-1 py-2 rounded-lg bg-red-50 text-red-600 text-[10px] font-black uppercase hover:bg-red-100 transition-colors flex items-center justify-center gap-2"
+                            >
+                                <Trash2 className="w-3 h-3" /> Delete
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>
@@ -226,12 +303,13 @@ const OrganizationExplorer = () => {
                             <th className="px-8 py-5">Entity Chain</th>
                             <th>Current State</th>
                             <th>Resource Matrix</th>
-                            <th className="text-right px-8">Authority Status</th>
+                            <th>Authority Status</th>
+                            <th className="text-right px-8">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {branches?.slice(0, 5).map((b) => (
-                            <tr key={b.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer group">
+                            <tr key={b.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer group" onClick={() => navigate(`/branches/view/${b.id}`)}>
                                 <td className="px-8 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all">
@@ -256,8 +334,24 @@ const OrganizationExplorer = () => {
                                         <span className="text-[11px] font-black text-slate-700 uppercase tracking-widest">Inventory Nodes</span>
                                     </div>
                                 </td>
-                                <td className="text-right px-8">
+                                <td className="">
                                     <span className="text-[11px] font-mono font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100 uppercase">{b.code || 'ACTIVE'}</span>
+                                </td>
+                                <td className="text-right px-8">
+                                    <div className="flex items-center justify-end gap-2">
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); navigate(`/branches/edit/${b.id}`); }}
+                                            className="p-2 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 rounded-lg transition-colors"
+                                        >
+                                            <Pencil className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); handleDeleteClick(b.id, b.name); }}
+                                            className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}

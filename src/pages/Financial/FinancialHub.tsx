@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-    DollarSign,
+    ArrowRight,
+    Package,
+    IndianRupee,
     TrendingDown,
     Trash2,
     BarChart3,
-    Calculator,
-    ArrowRight,
-    Package
+    Calculator
 } from 'lucide-react';
 import {
     useGetInventoryFinancialDashboardQuery,
@@ -43,7 +43,7 @@ const FinancialHub = () => {
             <div>
                 <h1 className="text-3xl font-black text-slate-900 tracking-tight">Financial Intelligence</h1>
                 <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-                    <DollarSign className="w-3.5 h-3.5 text-blue-600" />
+                    <IndianRupee className="w-3.5 h-3.5 text-blue-600" />
                     Asset Valuation / Loss Mitigation / Fiscal Reporting
                 </p>
             </div>
@@ -56,7 +56,7 @@ const FinancialHub = () => {
                         <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-8">Asset Liquidity Index</h4>
                         <div className="flex items-end justify-between relative z-10">
                             <div>
-                                <p className="text-5xl font-black tracking-tighter">${(dashboard?.totalCapitalEngaged || 14200000).toLocaleString()}</p>
+                                <p className="text-5xl font-black tracking-tighter">₹{(dashboard?.totalCapitalEngaged || 14200000).toLocaleString()}</p>
                                 <p className="text-[11px] font-bold text-emerald-400 uppercase mt-4 flex items-center gap-2">
                                     <TrendingDown className="w-4 h-4 rotate-180" /> +3.2% Fiscal Delta
                                 </p>
@@ -69,7 +69,7 @@ const FinancialHub = () => {
                         <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-8">Weighted Avg Cost (Avg)</h4>
                         <div className="flex items-end justify-between">
                             <div>
-                                <p className="text-4xl font-black tracking-tighter text-slate-900">$842.15</p>
+                                <p className="text-4xl font-black tracking-tighter text-slate-900">₹842.15</p>
                                 <p className="text-[11px] font-bold text-blue-600 uppercase mt-4 flex items-center gap-2">
                                     <Calculator className="w-4 h-4" /> Market Index Linked
                                 </p>
@@ -122,8 +122,8 @@ const FinancialHub = () => {
                             <tr key={part.id} className="hover:bg-slate-50 transition-colors">
                                 <td className="font-black text-slate-900 uppercase text-xs">{part.partName}</td>
                                 <td className="font-mono text-[11px] font-black text-blue-600">{part.totalQuantity} Units</td>
-                                <td className="font-mono text-[11px] text-slate-500">${part.weightedAverageCost?.toFixed(2)}</td>
-                                <td className="font-mono text-[11px] font-black text-slate-900">${(part.totalQuantity * part.weightedAverageCost).toLocaleString()}</td>
+                                <td className="font-mono text-[11px] text-slate-500">₹{part.weightedAverageCost?.toFixed(2)}</td>
+                                <td className="font-mono text-[11px] font-black text-slate-900">₹{(part.totalQuantity * part.weightedAverageCost).toLocaleString()}</td>
                                 <td className="text-right px-8">
                                     <button className="p-2 hover:bg-white rounded-lg transition-all border border-transparent hover:border-slate-200">
                                         <ArrowRight className="w-4 h-4 text-slate-400" />
