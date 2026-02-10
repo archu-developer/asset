@@ -8,8 +8,6 @@ import {
     Users,
     LogOut,
     ChevronLeft,
-    Bell,
-    Search,
     User,
     Settings,
     ShoppingCart,
@@ -179,40 +177,13 @@ const Layout = () => {
                 {/* Premium Control Header */}
                 <header className="h-16 bg-white/80 backdrop-blur-xl border-b border-slate-200 flex items-center justify-between px-8 shrink-0 z-30 shadow-sm shadow-slate-200/50">
                     <div className="flex items-center flex-1 max-w-2xl gap-6">
-                        <div className="relative w-full group max-w-sm">
-                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
-                            <input
-                                type="text"
-                                placeholder="Universal Spare Part Search..."
-                                className="w-full pl-11 pr-4 py-2 bg-slate-100/50 border border-slate-200 rounded-xl text-[13px] 
-                                         focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-bold placeholder:text-slate-400"
-                            />
-                        </div>
+
                         <div className="h-8 w-px bg-slate-200"></div>
-                        <div className="flex items-center gap-3">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Context:</span>
-                            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 cursor-pointer hover:border-blue-300 transition-colors">
-                                <Globe2 className="w-3.5 h-3.5 text-blue-600" />
-                                <select className="bg-transparent border-none text-[12px] font-black text-slate-700 focus:ring-0 p-0 m-0 uppercase tracking-tighter">
-                                    <option>System Default (Global)</option>
-                                    <option>North America Hub</option>
-                                    <option>EMEA Protocol Node</option>
-                                    <option>APAC Operations</option>
-                                </select>
-                            </div>
-                        </div>
+
                     </div>
 
                     <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2">
-                            <button className="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-blue-600 rounded-xl transition-all relative">
-                                <Bell className="w-5 h-5" />
-                                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white shadow-sm shadow-red-500/40"></span>
-                            </button>
-                            <button className="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-blue-600 rounded-xl transition-all">
-                                <Settings className="w-5 h-5" />
-                            </button>
-                        </div>
+
                         <div className="h-8 w-px bg-slate-200"></div>
                         <div className="flex items-center gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">

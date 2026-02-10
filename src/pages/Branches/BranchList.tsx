@@ -149,7 +149,7 @@ const OrganizationExplorer = () => {
 
             {/* Hierarchy Navigator */}
             <div className="ent-card p-1.5 bg-slate-100/50 border-slate-200/60 flex items-center gap-2 max-w-fit">
-                {['REGIONS', 'DISTRICTS', 'BRANCHES'].map((tab) => (
+                {['DISTRICTS', 'BRANCHES'].map((tab) => (
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab as any)}

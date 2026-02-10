@@ -21,8 +21,7 @@ const CreateRequisitionPage = () => {
         partMasterId: '' as number | '',
         itemDescription: '',
         quantity: 1,
-        estimatedCost: 0,
-        departmentId: 1
+        estimatedCost: 0
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -32,8 +31,7 @@ const CreateRequisitionPage = () => {
             await createRequest({
                 ...form,
                 partMasterId: form.partMasterId || null,
-                itemDescription: form.itemDescription || part?.partName || 'Unknown Item',
-                requestNumber: `REQ-${Date.now().toString().slice(-6)}`
+                itemDescription: form.itemDescription || part?.partName || 'Unknown Item'
             }).unwrap();
             navigate('/procurement');
         } catch (err) {
