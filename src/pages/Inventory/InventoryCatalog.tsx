@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import {
     Plus,
     Filter,
@@ -9,17 +10,46 @@ import {
     Edit,
     ChevronRight,
     Disc,
-    Wrench
+    Wrench,
+    Trash2
 } from 'lucide-react';
 import {
-    useGetPartCatalogQuery
+    useGetPartCatalogQuery,
+    useDeletePartMasterMutation
 } from '../../store/api/inventoryApiSlice';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 const InventoryCatalog = () => {
     const navigate = useNavigate();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
     const { data: parts, isLoading } = useGetPartCatalogQuery();
+    const [deletePartMaster] = useDeletePartMasterMutation();
 
+    const filteredParts = useMemo(() => {
+        if (!parts) return [];
+        if (!searchTerm) return parts;
 
+        const term = searchTerm.toLowerCase();
+        return parts.filter((part: any) =>
+            part.partNumber?.toLowerCase().includes(term) ||
+            part.partName?.toLowerCase().includes(term) ||
+            part.category?.name?.toLowerCase().includes(term) ||
+            part.compatibleModels?.toLowerCase().includes(term)
+        );
+    }, [parts, searchTerm]);
+
+    const handleDelete = async () => {
+        if (!deleteId) return;
+        try {
+            await deletePartMaster(deleteId).unwrap();
+            setDeleteId(null);
+        } catch (err) {
+            console.error('Failed to delete part:', err);
+            alert('Failed to delete part. It might be in use by stock or invoices.');
+        }
+    };
 
     const getPartIcon = (category: any) => {
         const cat = category?.name?.toLowerCase() || '';
@@ -54,8 +84,10 @@ const InventoryCatalog = () => {
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                         type="text"
-                        placeholder="Search Catalog..."
+                        placeholder="Search by Number, Name, or Category..."
                         className="ent-input pl-11 h-12 bg-white border-transparent focus:border-blue-500 shadow-sm"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="flex items-center gap-2 md:border-l border-slate-200 md:pl-4 w-full md:w-auto">
@@ -84,7 +116,7 @@ const InventoryCatalog = () => {
                             {isLoading ? (
                                 <tr><td colSpan={7} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Synchronizing Global Catalog...</td></tr>
                             ) : (
-                                parts?.map((part: any) => (
+                                filteredParts?.map((part: any) => (
                                     <tr key={part.id} onClick={() => navigate(`/inventory/view/${part.id}`)} className="group cursor-pointer">
                                         <td>
                                             <span className="font-mono text-[11px] font-black text-blue-700 bg-blue-50 px-2 py-1 rounded-md border border-blue-100 uppercase tabular-nums">
@@ -135,6 +167,12 @@ const InventoryCatalog = () => {
                                                     <Edit className="w-4 h-4" />
                                                 </button>
                                                 <button
+                                                    onClick={(e) => { e.stopPropagation(); setDeleteId(part.id); }}
+                                                    className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                                <button
                                                     onClick={(e) => { e.stopPropagation(); navigate(`/inventory/view/${part.id}`); }}
                                                     className="p-2 hover:bg-slate-100 rounded-lg transition-colors md:flex hidden"
                                                 >
@@ -149,6 +187,15 @@ const InventoryCatalog = () => {
                     </table>
                 </div>
             </div>
+
+            <ConfirmationModal
+                isOpen={deleteId !== null}
+                onClose={() => setDeleteId(null)}
+                onConfirm={handleDelete}
+                title="Decommission Part"
+                message="Are you sure you want to delete this part master? This action is irreversible and will remove all associated stock data."
+                confirmText="Delete Part"
+            />
         </div>
     );
 };

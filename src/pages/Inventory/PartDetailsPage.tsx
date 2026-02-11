@@ -15,6 +15,8 @@ import {
     useDeletePartMasterMutation
 } from '../../store/api/inventoryApiSlice';
 import { useGetInventoryValuationQuery, useGetPartProfitMarginQuery } from '../../store/api/inventoryFinancialsApiSlice';
+import { useState } from 'react';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 const PartDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -26,16 +28,17 @@ const PartDetailsPage = () => {
     const { data: valuation } = useGetInventoryValuationQuery(partId);
     const { data: margin } = useGetPartProfitMarginQuery(partId);
     const [deletePartMaster] = useDeletePartMasterMutation();
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const handleDelete = async () => {
-        if (window.confirm('Are you sure you want to delete this part master? This will remove it from the catalog.')) {
-            try {
-                await deletePartMaster(partId).unwrap();
-                navigate('/inventory');
-            } catch (err) {
-                console.error('Failed to delete part:', err);
-                alert('Failed to delete part. It might be in use by stock or invoices.');
-            }
+        try {
+            await deletePartMaster(partId).unwrap();
+            navigate('/inventory');
+        } catch (err) {
+            console.error('Failed to delete part:', err);
+            alert('Failed to delete part. It might be in use by stock or invoices.');
+        } finally {
+            setIsDeleteModalOpen(false);
         }
     };
 
@@ -73,7 +76,7 @@ const PartDetailsPage = () => {
                         <Edit className="w-4 h-4" /> Edit Master
                     </button>
                     <button
-                        onClick={handleDelete}
+                        onClick={() => setIsDeleteModalOpen(true)}
                         className="flex items-center gap-2 h-11 px-6 bg-white border border-red-200 rounded-xl text-xs font-black text-red-600 uppercase tracking-widest hover:bg-red-50 transition-colors"
                     >
                         <Trash2 className="w-4 h-4" /> Decommission
@@ -175,6 +178,15 @@ const PartDetailsPage = () => {
                     </section>
                 </div>
             </div>
+
+            <ConfirmationModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDelete}
+                title="Decommission Part"
+                message={`Are you sure you want to decommission "${part?.partName}"? This will remove it from the global catalog and all associated stock records.`}
+                confirmText="Permanently Delete"
+            />
         </div>
     );
 };
