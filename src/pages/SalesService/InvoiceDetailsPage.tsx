@@ -16,7 +16,10 @@ import { cn } from '../../utils/cn';
 const InvoiceDetailsPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { data: invoice, isLoading, error } = useGetInvoiceQuery(Number(id));
+    const { data: invoice, isLoading, error } = useGetInvoiceQuery(Number(id), {
+        refetchOnFocus: true,
+        refetchOnReconnect: true
+    });
 
     if (isLoading) {
         return (
@@ -118,7 +121,7 @@ const InvoiceDetailsPage: React.FC = () => {
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                     <span className="text-[11px] font-black text-slate-400 uppercase">Invoice Date</span>
-                                    <span className="text-sm font-black text-slate-700">{new Date(invoice.invoiceDate).toLocaleDateString()}</span>
+                                    <span className="text-sm font-black text-slate-700">{new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                     <span className="text-[11px] font-black text-slate-400 uppercase">Fulfillment</span>
