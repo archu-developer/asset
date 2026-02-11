@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { X, FileText, Plus, Trash2, Building2 } from 'lucide-react';
-import { useCreateInvoiceMutation, useGetCustomersQuery } from '../../../store/api/salesAndServiceApiSlice';
-import { useGetPartCatalogQuery } from '../../../store/api/inventoryApiSlice';
+import React, { useState, useMemo } from 'react';
+import { X, FileText, Plus, Trash2, Building2, Loader2, AlertCircle } from 'lucide-react';
+import { useCreateInvoiceMutation, useGetCustomersQuery, useFinalizeInvoiceMutation } from '../../../store/api/salesAndServiceApiSlice';
+import { useGetPartCatalogQuery, useGetBranchStockQuery } from '../../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../../store/api/organizationApiSlice';
 
 interface NewInvoiceModalProps {
@@ -16,7 +16,8 @@ interface InvoiceLineItem {
 }
 
 const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) => {
-    const [createInvoice, { isLoading }] = useCreateInvoiceMutation();
+    const [createInvoice, { isLoading: isCreating }] = useCreateInvoiceMutation();
+    const [finalizeInvoice, { isLoading: isFinalizing }] = useFinalizeInvoiceMutation();
     const { data: customers } = useGetCustomersQuery();
     const { data: parts } = useGetPartCatalogQuery();
     const { data: branches } = useGetBranchesQuery();
@@ -25,22 +26,65 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
     const [branchId, setBranchId] = useState<number | ''>('');
     const [lines, setLines] = useState<InvoiceLineItem[]>([]);
 
+    // Fetch stock for the selected branch
+    const { data: branchStock, isLoading: isStockLoading } = useGetBranchStockQuery(Number(branchId), {
+        skip: !branchId
+    });
+
     // Temporary state for adding a new line
     const [selectedPartId, setSelectedPartId] = useState<number | ''>('');
     const [quantity, setQuantity] = useState<number>(1);
+    const [error, setError] = useState<string | null>(null);
+
+    const isLoading = isCreating || isFinalizing;
+
+    // Helper to find available stock for a selected part
+    const availableStock = useMemo(() => {
+        if (!selectedPartId || !branchStock) return 0;
+        const stockItem = branchStock.find((s: any) =>
+            (s.partMasterId ?? s.PartMasterId) === Number(selectedPartId)
+        );
+        return stockItem ? (stockItem.availableQuantity ?? stockItem.AvailableQuantity ?? 0) : 0;
+    }, [selectedPartId, branchStock]);
 
     if (!isOpen) return null;
 
     const handleAddLine = () => {
+        setError(null);
         if (!selectedPartId || quantity <= 0) return;
+
         const part = parts?.find(p => p.id === Number(selectedPartId));
         if (!part) return;
 
-        setLines([...lines, {
-            partMasterId: Number(selectedPartId),
-            quantity: quantity,
-            unitPrice: part.baseSellingPrice
-        }]);
+        // Check if quantity exceeds available stock
+        if (quantity > availableStock) {
+            setError(`Insufficient stock. Only ${availableStock} available.`);
+            return;
+        }
+
+        // Check if already in lines and total exceeds available stock
+        const existingLine = lines.find(l => l.partMasterId === Number(selectedPartId));
+        const totalRequested = (existingLine ? existingLine.quantity : 0) + quantity;
+
+        if (totalRequested > availableStock) {
+            setError(`Total requested (${totalRequested}) exceeds available stock (${availableStock}).`);
+            return;
+        }
+
+        if (existingLine) {
+            setLines(lines.map(l =>
+                l.partMasterId === Number(selectedPartId)
+                    ? { ...l, quantity: l.quantity + quantity }
+                    : l
+            ));
+        } else {
+            setLines([...lines, {
+                partMasterId: Number(selectedPartId),
+                quantity: quantity,
+                unitPrice: part.sellingPrice
+            }]);
+        }
+
         setSelectedPartId('');
         setQuantity(1);
     };
@@ -57,6 +101,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
         if (!customerId || !branchId || lines.length === 0) return;
 
         try {
@@ -74,14 +119,22 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                 }))
             };
 
-            await createInvoice(invoiceData).unwrap();
+            const result = await createInvoice(invoiceData).unwrap();
+
+            // Immediately finalize to reduce stock
+            if (result && result.id) {
+                await finalizeInvoice(result.id).unwrap();
+            }
+
             onClose();
             // Reset form
             setCustomerId('');
             setBranchId('');
             setLines([]);
-        } catch (error) {
-            console.error('Failed to create invoice:', error);
+            setError(null);
+        } catch (err: any) {
+            console.error('Failed to create/finalize invoice:', err);
+            setError(err.data?.message || 'Transaction failed. Please check stock availability.');
         }
     };
 
@@ -109,7 +162,10 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <select
                                         value={branchId}
-                                        onChange={(e) => setBranchId(Number(e.target.value))}
+                                        onChange={(e) => {
+                                            setBranchId(Number(e.target.value));
+                                            setLines([]); // Clear lines if branch changes to re-validate stock
+                                        }}
                                         className="w-full pl-11 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-blue-500 transition-all appearance-none"
                                         required
                                     >
@@ -141,20 +197,39 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                             </div>
                         </div>
 
+                        {/* Error Alert */}
+                        {error && (
+                            <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-red-600 animate-in shake duration-300">
+                                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                                <p className="text-xs font-black uppercase tracking-widest">{error}</p>
+                            </div>
+                        )}
+
                         {/* Line Items Builder */}
                         <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-                            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-4">Stock Selection</label>
+                            <div className="flex items-center justify-between mb-4">
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block">Stock Selection</label>
+                                {selectedPartId && (
+                                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${availableStock > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                                        Available in Branch: {isStockLoading ? '...' : availableStock}
+                                    </span>
+                                )}
+                            </div>
                             <div className="flex gap-4 items-end mb-4">
                                 <div className="flex-1 space-y-1">
                                     <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Master Part</label>
                                     <select
                                         value={selectedPartId}
-                                        onChange={(e) => setSelectedPartId(Number(e.target.value))}
+                                        onChange={(e) => {
+                                            setSelectedPartId(Number(e.target.value));
+                                            setError(null);
+                                        }}
                                         className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                                        disabled={!branchId}
                                     >
-                                        <option value="">Select Part from Catalog...</option>
+                                        <option value="">{branchId ? 'Select Part from Catalog...' : 'Select branch first...'}</option>
                                         {parts?.map((p: any) => (
-                                            <option key={p.id} value={p.id}>{p.partName} - ${p.baseSellingPrice} (Ref: {p.partNumber})</option>
+                                            <option key={p.id} value={p.id}>{p.partName} - ₹{p.sellingPrice} (Ref: {p.partNumber})</option>
                                         ))}
                                     </select>
                                 </div>
@@ -164,14 +239,19 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                         type="number"
                                         min="1"
                                         value={quantity}
-                                        onChange={(e) => setQuantity(Number(e.target.value))}
+                                        onChange={(e) => {
+                                            setQuantity(Number(e.target.value));
+                                            setError(null);
+                                        }}
                                         className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                                        disabled={!selectedPartId}
                                     />
                                 </div>
                                 <button
                                     type="button"
                                     onClick={handleAddLine}
-                                    className="h-[46px] px-6 bg-blue-600 text-white rounded-xl font-black text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 active:scale-95"
+                                    className="h-[46px] px-6 bg-blue-600 text-white rounded-xl font-black text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 active:scale-95 disabled:opacity-50"
+                                    disabled={!selectedPartId || quantity <= 0}
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
@@ -203,9 +283,9 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                                             <p className="font-black text-slate-900 tracking-tight">{part?.partName || 'Unknown Part'}</p>
                                                             <p className="text-[10px] font-bold text-blue-600 uppercase">{part?.partNumber}</p>
                                                         </td>
-                                                        <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">${line.unitPrice.toFixed(2)}</td>
+                                                        <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">₹{line.unitPrice.toFixed(2)}</td>
                                                         <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">{line.quantity}</td>
-                                                        <td className="px-6 py-4 text-right font-black text-slate-950 tabular-nums">${(line.quantity * line.unitPrice).toFixed(2)}</td>
+                                                        <td className="px-6 py-4 text-right font-black text-slate-950 tabular-nums">₹{(line.quantity * line.unitPrice).toFixed(2)}</td>
                                                         <td className="px-6 py-4 text-center">
                                                             <button
                                                                 onClick={() => handleRemoveLine(idx)}
@@ -223,7 +303,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                         <tfoot className="bg-slate-50 border-t-2 border-slate-100">
                                             <tr>
                                                 <td colSpan={3} className="px-6 py-4 text-right text-slate-400 font-black uppercase text-[10px] tracking-widest">Total Valuation</td>
-                                                <td className="px-6 py-4 text-right text-emerald-600 text-xl font-black tabular-nums">${calculateTotal().toFixed(2)}</td>
+                                                <td className="px-6 py-4 text-right text-emerald-600 text-xl font-black tabular-nums">₹{calculateTotal().toFixed(2)}</td>
                                                 <td></td>
                                             </tr>
                                         </tfoot>
@@ -241,7 +321,12 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                         disabled={isLoading || lines.length === 0 || !customerId || !branchId}
                         className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group"
                     >
-                        {isLoading ? 'Processing Retail Protocol...' : (
+                        {isLoading ? (
+                            <div className="flex items-center gap-3">
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <span>Finalizing Protocol...</span>
+                            </div>
+                        ) : (
                             <>
                                 <FileText className="w-5 h-5 group-hover:scale-110 transition-transform" />
                                 Confirmed & Finalize Checkout

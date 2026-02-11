@@ -85,19 +85,14 @@ const SettingsPage = () => {
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Universal Currency</label>
                                 <select className="ent-input h-12 bg-white/80 border-slate-200 focus:border-blue-500 font-bold appearance-none">
-                                    <option>USD ($) - Federal Reserve</option>
-                                    <option>EUR (€) - European Central</option>
-                                    <option>GBP (£) - Bank of England</option>
-                                    <option>SGD ($) - Monetary Authority</option>
+                                    <option>INR (₹) - Reserve Bank of India</option>
+
                                 </select>
                             </div>
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Timezone Node</label>
                                 <select className="ent-input h-12 bg-white/80 border-slate-200 focus:border-blue-500 font-bold appearance-none">
                                     <option>UTC (Coordinated Universal Time)</option>
-                                    <option>GMT +0:00 (London Node)</option>
-                                    <option>SGT +8:00 (Singapore Hub)</option>
-                                    <option>PST -8:00 (Pacific Edge)</option>
                                 </select>
                             </div>
                         </div>
