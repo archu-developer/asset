@@ -130,7 +130,11 @@ const SalesHub: React.FC = () => {
                                     <div className="p-12 text-center text-slate-400 font-bold">No recent sales transactions.</div>
                                 ) : (
                                     invoices?.map((invoice: any) => (
-                                        <div key={invoice.id} className="p-6 hover:bg-slate-50 transition-colors group cursor-pointer">
+                                        <div
+                                            key={invoice.id}
+                                            onClick={() => navigate(`/sales/view/${invoice.id}`)}
+                                            className="p-6 hover:bg-slate-50 transition-colors group cursor-pointer"
+                                        >
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex items-center gap-4">
                                                     <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center font-black text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
