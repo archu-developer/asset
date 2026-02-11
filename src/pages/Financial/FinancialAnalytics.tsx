@@ -1,6 +1,6 @@
 import {
     TrendingDown,
-    DollarSign,
+    IndianRupee,
     BarChart3,
     ArrowUpRight,
     Download,
@@ -25,7 +25,7 @@ const FinancialAnalytics = () => {
     }
 
     const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(amount || 0);
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(amount || 0);
     };
 
     return (
@@ -56,7 +56,7 @@ const FinancialAnalytics = () => {
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Spare Parts Inventory</span>
                         <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                            <DollarSign className="w-4 h-4" />
+                            <IndianRupee className="w-4 h-4" />
                         </span>
                     </div>
                     <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.totalAssetValue)}</p>

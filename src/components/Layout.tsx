@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -8,8 +8,6 @@ import {
     Users,
     LogOut,
     ChevronLeft,
-    Bell,
-    Search,
     User,
     Settings,
     ShoppingCart,
@@ -18,17 +16,38 @@ import {
     Cpu,
     Landmark,
     Wrench,
-    Briefcase
+    Briefcase,
+    Menu
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
 import { cn } from '../utils/cn';
 
 const Layout = () => {
-    const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const location = useLocation();
     const dispatch = useDispatch();
     const { user } = useSelector((state: RootState) => state.auth);
+
+    // Auto-close sidebar on smaller screens
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth < 1024) {
+                setIsSidebarOpen(false);
+            } else {
+                setIsSidebarOpen(true);
+            }
+        };
+        window.addEventListener('resize', handleResize);
+        handleResize();
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    // Close mobile menu on route change
+    useEffect(() => {
+        setIsMobileMenuOpen(false);
+    }, [location.pathname]);
 
     const navigationGroups = [
         {
@@ -84,23 +103,32 @@ const Layout = () => {
 
     return (
         <div className="flex h-screen bg-[#f1f5f9] overflow-hidden font-sans antialiased text-slate-900">
+            {/* Mobile Overlay */}
+            {isMobileMenuOpen && (
+                <div
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[50] lg:hidden animate-in fade-in duration-300"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                />
+            )}
+
             {/* High-End Sidebar */}
             <aside
                 className={cn(
-                    "flex flex-col bg-[#020617] text-white transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-40 shrink-0 border-r border-white/5 shadow-2xl",
-                    isSidebarOpen ? "w-[260px]" : "w-[80px]"
+                    "fixed inset-y-0 left-0 bg-[#020617] text-white transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[60] shrink-0 border-r border-white/5 shadow-2xl lg:static flex flex-col",
+                    isSidebarOpen || isMobileMenuOpen ? "w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
+                    isMobileMenuOpen && "translate-x-0 w-[280px]"
                 )}
             >
                 {/* Branding Layer */}
-                <div className="h-16 flex items-center px-6 border-b border-white/5 bg-white/5 backdrop-blur-md">
+                <div className="h-16 flex items-center px-6 border-b border-white/5 bg-white/5 backdrop-blur-md shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 transform group-hover:scale-105 transition-transform">
                             <Cpu className="w-5 h-5 text-white" />
                         </div>
-                        {isSidebarOpen && (
+                        {(isSidebarOpen || isMobileMenuOpen) && (
                             <div className="flex flex-col">
-                                <span className="font-black text-sm tracking-tighter uppercase whitespace-nowrap">Asset Registry</span>
-                                <span className="text-[9px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">Command v2.1</span>
+                                <span className="font-black text-sm tracking-tighter uppercase whitespace-nowrap">Bajaj ERP</span>
+                                <span className="text-[9px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">Command v3.0</span>
                             </div>
                         )}
                     </div>
@@ -110,7 +138,7 @@ const Layout = () => {
                 <nav className="flex-1 py-6 overflow-y-auto px-3 space-y-6 custom-scrollbar">
                     {navigationGroups.map((group, idx) => (
                         <div key={idx} className="space-y-1.5">
-                            {group.title && isSidebarOpen && (
+                            {group.title && (isSidebarOpen || isMobileMenuOpen) && (
                                 <div className="px-4 mb-2">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] opacity-50">
                                         {group.title}
@@ -129,13 +157,13 @@ const Layout = () => {
                                                 ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
                                                 : "text-slate-400 hover:text-white hover:bg-white/5"
                                         )}
-                                        title={!isSidebarOpen ? item.name : ""}
+                                        title={!isSidebarOpen && !isMobileMenuOpen ? item.name : ""}
                                     >
                                         <item.icon className={cn(
                                             "w-5 h-5 shrink-0 transition-transform group-hover:scale-110",
                                             isActive ? "text-white" : "text-slate-500 group-hover:text-blue-400"
                                         )} />
-                                        {isSidebarOpen && (
+                                        {(isSidebarOpen || isMobileMenuOpen) && (
                                             <span className="ml-3 truncate tracking-tight">{item.name}</span>
                                         )}
                                         {isActive && (
@@ -149,22 +177,22 @@ const Layout = () => {
                 </nav>
 
                 {/* Meta Operations */}
-                <div className="p-4 bg-white/5 border-t border-white/5">
+                <div className="p-4 bg-white/5 border-t border-white/5 shrink-0">
                     <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="w-full flex items-center gap-3 text-slate-500 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/5 group"
+                        className="hidden lg:flex w-full items-center gap-3 text-slate-500 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/5 group"
                     >
                         <ChevronLeft className={cn("w-5 h-5 transition-transform duration-500", !isSidebarOpen && "rotate-180")} />
-                        {isSidebarOpen && <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white">Minimize Node</span>}
+                        {isSidebarOpen && <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white text-left">Minimize Node</span>}
                     </button>
-                    {isSidebarOpen && (
-                        <div className="mt-4 p-3 bg-red-500/10 rounded-xl border border-red-500/10">
+                    {(isSidebarOpen || isMobileMenuOpen) && (
+                        <div className="mt-4 p-3 bg-red-500/10 rounded-xl border border-red-500/10 mb-2">
                             <button
                                 onClick={handleLogout}
                                 className="w-full flex items-center gap-3 text-red-400 hover:text-red-300 transition-all font-bold"
                             >
                                 <LogOut className="w-5 h-5" />
-                                <span className="text-[12px] uppercase tracking-[0.1em]">Terminate Session</span>
+                                <span className="text-[12px] uppercase tracking-[0.1em]">Terminate</span>
                             </button>
                         </div>
                     )}
@@ -174,52 +202,28 @@ const Layout = () => {
             {/* Viewport Core */}
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
                 {/* Visual Accent Overlay */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 z-50 opacity-80" />
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 z-[70] opacity-80" />
 
                 {/* Premium Control Header */}
-                <header className="h-16 bg-white/80 backdrop-blur-xl border-b border-slate-200 flex items-center justify-between px-8 shrink-0 z-30 shadow-sm shadow-slate-200/50">
-                    <div className="flex items-center flex-1 max-w-2xl gap-6">
-                        <div className="relative w-full group max-w-sm">
-                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
-                            <input
-                                type="text"
-                                placeholder="Universal Asset Discovery..."
-                                className="w-full pl-11 pr-4 py-2 bg-slate-100/50 border border-slate-200 rounded-xl text-[13px] 
-                                         focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-bold placeholder:text-slate-400"
-                            />
-                        </div>
-                        <div className="h-8 w-px bg-slate-200"></div>
-                        <div className="flex items-center gap-3">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Context:</span>
-                            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 cursor-pointer hover:border-blue-300 transition-colors">
-                                <Globe2 className="w-3.5 h-3.5 text-blue-600" />
-                                <select className="bg-transparent border-none text-[12px] font-black text-slate-700 focus:ring-0 p-0 m-0 uppercase tracking-tighter">
-                                    <option>System Default (Global)</option>
-                                    <option>North America Hub</option>
-                                    <option>EMEA Protocol Node</option>
-                                    <option>APAC Operations</option>
-                                </select>
-                            </div>
-                        </div>
+                <header className="h-16 bg-white/80 backdrop-blur-xl border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm shadow-slate-200/50">
+                    <div className="flex items-center gap-4">
+                        <button
+                            className="lg:hidden p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                            onClick={() => setIsMobileMenuOpen(true)}
+                        >
+                            <Menu className="w-6 h-6 text-slate-600" />
+                        </button>
+                        <div className="hidden sm:block h-8 w-px bg-slate-200"></div>
+                        <h2 className="font-black text-slate-900 tracking-tight hidden md:block">Inventory Command Hub</h2>
                     </div>
 
-                    <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2">
-                            <button className="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-blue-600 rounded-xl transition-all relative">
-                                <Bell className="w-5 h-5" />
-                                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white shadow-sm shadow-red-500/40"></span>
-                            </button>
-                            <button className="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-blue-600 rounded-xl transition-all">
-                                <Settings className="w-5 h-5" />
-                            </button>
-                        </div>
-                        <div className="h-8 w-px bg-slate-200"></div>
-                        <div className="flex items-center gap-4 pl-2 group cursor-pointer">
+                    <div className="flex items-center gap-3 md:gap-6">
+                        <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
-                                <p className="text-[13px] font-black text-slate-900 leading-tight group-hover:text-blue-600 transition-colors">{user?.name || 'Root Admin'}</p>
-                                <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mt-0.5">Global Controller</p>
+                                <p className="text-[13px] font-black text-slate-900 leading-tight group-hover:text-blue-600 transition-colors uppercase">{user?.name || 'Administrator'}</p>
+                                <p className="text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
                             </div>
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center border-2 border-white shadow-xl shadow-blue-500/20 transform group-hover:scale-110 transition-transform">
+                            <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
                                 <User className="w-5 h-5 text-white" />
                             </div>
                         </div>
@@ -227,7 +231,7 @@ const Layout = () => {
                 </header>
 
                 {/* Primary Interaction Layer */}
-                <main className="flex-1 overflow-y-auto p-10 relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed opacity-100">
+                <main className="flex-1 overflow-y-auto p-4 md:p-10 relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed opacity-100">
                     <div className="max-w-[1600px] mx-auto min-h-full">
                         <Outlet />
                     </div>
@@ -236,12 +240,5 @@ const Layout = () => {
         </div>
     );
 };
-
-// Internal icon for Context
-const Globe2 = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-        <circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />
-    </svg>
-);
 
 export default Layout;

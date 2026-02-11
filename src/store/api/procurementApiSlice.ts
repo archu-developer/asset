@@ -20,7 +20,7 @@ export const procurementApiSlice = apiSlice.injectEndpoints({
                 method: 'POST',
                 body: { comments },
             }),
-            invalidatesTags: ['Procurement'],
+            invalidatesTags: ['Procurement', 'Stock'],
         }),
         recordGRN: builder.mutation({
             query: ({ id, grnNumber }) => ({
@@ -30,6 +30,14 @@ export const procurementApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Procurement', 'Stock'],
         }),
+        declineProcurementRequest: builder.mutation({
+            query: ({ id, reason }) => ({
+                url: `/procurement/${id}/decline`,
+                method: 'POST',
+                body: { reason },
+            }),
+            invalidatesTags: ['Procurement'],
+        }),
     }),
 });
 
@@ -38,4 +46,5 @@ export const {
     useCreateProcurementRequestMutation,
     useApproveProcurementRequestMutation,
     useRecordGRNMutation,
+    useDeclineProcurementRequestMutation,
 } = procurementApiSlice;

@@ -1,0 +1,190 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+    Building2,
+    Phone,
+    Mail,
+    User,
+    FileText,
+    ArrowLeft,
+    MapPin,
+    Pencil,
+    Globe,
+    Shield
+} from 'lucide-react';
+import { useGetBranchesQuery, useGetDistrictsQuery } from '../../store/api/organizationApiSlice';
+
+const BranchDetails = () => {
+    const navigate = useNavigate();
+    const { id } = useParams();
+    const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
+    const { data: districtsList } = useGetDistrictsQuery();
+
+    const branch = branches?.find((b: any) => b.id === Number(id));
+    const districtName = districtsList?.find((d: any) => d.id === branch?.districtId)?.name || branch?.districtId;
+
+    if (branchesLoading) {
+        return (
+            <div className="flex items-center justify-center h-[60vh]">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                </div>
+            </div>
+        );
+    }
+
+    if (!branch) {
+        return (
+            <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
+                <p className="text-slate-500 font-bold">Organization not found.</p>
+                <button
+                    onClick={() => navigate('/branches')}
+                    className="px-6 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all"
+                >
+                    Back to List
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-8 animate-fade-in pb-12">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                    <button
+                        onClick={() => navigate('/branches')}
+                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600 hover:text-slate-900"
+                    >
+                        <ArrowLeft className="w-5 h-5" />
+                    </button>
+                    <div>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">{branch.name}</h1>
+                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-blue-600" />
+                            Organization Details View
+                        </p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => navigate(`/branches/edit/${id}`)}
+                    className="flex items-center gap-2 px-6 h-11 bg-indigo-600 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/20"
+                >
+                    <Pencil className="w-4 h-4" />
+                    Edit Organization
+                </button>
+            </div>
+
+            <div className="max-w-5xl space-y-8">
+                {/* ID Card / Quick Stats */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="ent-card p-6 bg-white flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+                            <Building2 className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</p>
+                            <p className="text-sm font-black text-slate-900">{branch.organizationType || 'Warehouse'}</p>
+                        </div>
+                    </div>
+                    <div className="ent-card p-6 bg-white flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                            <Globe className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">District</p>
+                            <p className="text-sm font-black text-slate-900">{districtName}</p>
+                        </div>
+                    </div>
+                    <div className="ent-card p-6 bg-white flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <Shield className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</p>
+                            <p className="text-sm font-black text-emerald-600">ACTIVE</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Basic Info Card */}
+                    <div className="ent-card p-8 bg-white space-y-6">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
+                                <FileText className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">General Information</h2>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Code</label>
+                                <p className="text-base font-bold text-slate-900 font-mono mt-1">{branch.code}</p>
+                            </div>
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Location / Address</label>
+                                <div className="flex gap-2 mt-1">
+                                    <MapPin className="w-5 h-5 text-slate-400 flex-shrink-0 mt-0.5" />
+                                    <p className="text-sm font-medium text-slate-700 leading-relaxed">{branch.location}</p>
+                                </div>
+                            </div>
+                            {branch.notes && (
+                                <div className="pt-4 border-t border-slate-50">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Notes</label>
+                                    <p className="text-sm text-slate-600 mt-2 bg-slate-50 p-4 rounded-xl">{branch.notes}</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Contact Info Card */}
+                    <div className="ent-card p-8 bg-white space-y-6">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
+                                <User className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Contact Details</h2>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                                    <User className="w-5 h-5 text-slate-500" />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Primary Contact</label>
+                                    <p className="text-base font-bold text-slate-900 mt-0.5">{branch.contactPerson || 'N/A'}</p>
+                                    {branch.secondaryContact && (
+                                        <p className="text-xs text-slate-500 mt-1">Alt: {branch.secondaryContact}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                                    <Phone className="w-5 h-5 text-slate-500" />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Phone Number</label>
+                                    <p className="text-base font-bold text-slate-900 mt-0.5 font-mono">{branch.phoneNumber || 'N/A'}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                                    <Mail className="w-5 h-5 text-slate-500" />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email Address</label>
+                                    <p className="text-base font-bold text-slate-900 mt-0.5">{branch.email || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default BranchDetails;

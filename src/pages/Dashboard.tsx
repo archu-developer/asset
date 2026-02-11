@@ -2,14 +2,15 @@ import {
     TrendingUp,
     TrendingDown,
     Activity,
-    DollarSign,
+    IndianRupee,
     Layers,
     ChevronRight,
     ShieldAlert,
     RefreshCcw,
     LayoutDashboard,
     Zap,
-    Clock
+    Clock,
+    BarChart3
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery } from '../store/api/inventoryFinancialsApiSlice';
@@ -19,21 +20,112 @@ import {
     useRunScannersMutation
 } from '../store/api/inventoryIntelligenceApiSlice';
 
+const RevenueChart = ({ data }: { data: any[] }) => {
+    if (!data || data.length === 0) return (
+        <div className="h-64 flex items-center justify-center text-slate-400 font-bold text-xs uppercase tracking-widest">
+            No Revenue Data Available
+        </div>
+    );
+
+    const maxVal = Math.max(...data.map(d => d.revenue)) || 100; // Avoid div by 0
+
+    // Generate path points
+    const points = data.map((d, i) => {
+        const x = (i / (data.length - 1)) * 100;
+        const y = 100 - (d.revenue / maxVal) * 80; // 20% padding at top, 0 at bottom = 100
+        return `${x},${y}`;
+    }).join(' ');
+
+    return (
+        <div className="relative h-64 w-full pt-4">
+            <div className="absolute inset-0 flex items-end justify-between px-2 pb-6 opacity-10">
+                {[0, 1, 2, 3, 4].map(i => (
+                    <div key={i} className="h-full w-px bg-slate-900 mx-auto" />
+                ))}
+            </div>
+            <svg className="w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="revGradient" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
+                        <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                    </linearGradient>
+                </defs>
+                <polygon points={`0,100 ${points} 100,100`} fill="url(#revGradient)" />
+                <polyline points={points} fill="none" stroke="#2563eb" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+
+                {data.map((d, i) => {
+                    const x = (i / (data.length - 1)) * 100;
+                    const y = 100 - (d.revenue / maxVal) * 80;
+                    return (
+                        <circle key={i} cx={x} cy={y} r="0.5" className="fill-blue-600 stroke-white" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                    );
+                })}
+            </svg>
+            <div className="absolute bottom-0 inset-x-0 flex justify-between text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                {data.map((d: any, i: number) => (
+                    <span key={i}>{d.date}</span>
+                ))}
+            </div>
+        </div>
+    );
+};
+
 const Dashboard = () => {
-    const { data: financialData, isLoading } = useGetInventoryFinancialDashboardQuery();
-    const { data: alertsData, isLoading: isAlertsLoading } = useGetInventoryAlertsQuery();
+    const { data: financialData, isLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
+        pollingInterval: 15000,
+        refetchOnFocus: true,
+        refetchOnReconnect: true,
+        refetchOnMountOrArgChange: true,
+    });
+    const { data: alertsData } = useGetInventoryAlertsQuery(undefined, {
+        pollingInterval: 30000 // Poll alerts every 30s
+    });
     const [runScanners] = useRunScannersMutation();
     const [resolveAlert] = useResolveInventoryAlertMutation();
 
     const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
     };
 
     const kpis = [
-        { label: 'Network Valuation', value: isLoading ? '...' : formatCurrency(financialData?.networkValuation), change: '+12%', trend: 'up', icon: DollarSign, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-        { label: 'Total Units', value: isLoading ? '...' : (financialData?.totalUnitsInStock || 0).toLocaleString(), change: '+0.4%', trend: 'up', icon: Activity, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-        { label: 'Low Stock Alerts', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'LOW_STOCK').length || 0).toString(), change: 'Alerts', trend: 'down', icon: ShieldAlert, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-        { label: 'Dead Stock units', value: isAlertsLoading ? '...' : (alertsData?.filter((a: any) => a.alertType === 'DEAD_STOCK').length || 0).toString(), change: 'Slow Move', trend: 'neutral', icon: Layers, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
+        // Changed Network Evaluation to Total Earned (Total Revenue)
+        {
+            label: 'Total Revenue',
+            value: isLoading ? '...' : formatCurrency(financialData?.totalRevenue),
+            change: '+--',
+            trend: 'up',
+            icon: IndianRupee,
+            color: 'text-blue-500',
+            bg: 'bg-blue-500/10'
+        },
+        // Changed to Sold Units and Total Stock
+        {
+            label: 'Sold Units',
+            value: isLoading ? '...' : (financialData?.totalUnitsSold || 0).toLocaleString(),
+            change: 'Sold',
+            trend: 'up',
+            icon: TrendingUp,
+            color: 'text-emerald-500',
+            bg: 'bg-emerald-500/10'
+        },
+        {
+            label: 'Stock On Hand',
+            value: isLoading ? '...' : (financialData?.totalUnitsInStock || 0).toLocaleString(),
+            change: 'Available',
+            trend: 'neutral',
+            icon: Layers,
+            color: 'text-indigo-500',
+            bg: 'bg-indigo-500/10'
+        },
+        {
+            label: 'Low Stock Alerts',
+            value: isLoading ? '...' : (financialData?.lowStockCount || 0).toLocaleString(),
+            change: 'Low Stock',
+            trend: 'down',
+            icon: ShieldAlert,
+            color: 'text-orange-500',
+            bg: 'bg-orange-500/10'
+        },
     ];
 
     const recentEvents = [
@@ -61,7 +153,7 @@ const Dashboard = () => {
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             {/* Premium Glass Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 ent-card relative overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 md:p-8 ent-card relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2" />
 
                 <div className="relative z-10">
@@ -108,35 +200,17 @@ const Dashboard = () => {
                             </div>
                             <div className={cn(
                                 "flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-black",
-                                kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" : "bg-orange-50 text-orange-600"
+                                kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" :
+                                    kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-600"
                             )}>
-                                {kpi.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                                {kpi.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> :
+                                    kpi.trend === 'down' ? <TrendingDown className="w-3.5 h-3.5" /> : <Activity className="w-3.5 h-3.5" />}
                                 {kpi.change}
                             </div>
                         </div>
                         <div className="mt-6">
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
-                            <div className="flex items-end justify-between">
-                                <h3 className="text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
-                                <svg className="w-20 h-10 overflow-visible" viewBox="0 0 100 40">
-                                    <path
-                                        d="M0 35 L20 25 L40 30 L60 10 L80 20 L1000 5"
-                                        fill="none"
-                                        stroke={kpi.trend === 'up' ? '#10b981' : '#f59e0b'}
-                                        strokeWidth="4"
-                                        strokeLinecap="round"
-                                        className="opacity-20 translate-y-1"
-                                    />
-                                    <path
-                                        d="M0 35 L20 25 L40 30 L60 10 L80 20 L100 5"
-                                        fill="none"
-                                        stroke={kpi.trend === 'up' ? '#10b981' : '#f59e0b'}
-                                        strokeWidth="3"
-                                        strokeLinecap="round"
-                                        style={{ strokeDasharray: 400, animation: 'pathAnim 3s linear infinite' }}
-                                    />
-                                </svg>
-                            </div>
+                            <h3 className="text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
                         </div>
                     </div>
                 ))}
@@ -145,42 +219,23 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Visual Analytics Hub */}
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Utilization Heatmap */}
+                    {/* Revenue Analytics (Replaced Heatmap) */}
                     <div className="ent-card overflow-hidden">
                         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
                             <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                                <Zap className="w-4 h-4 text-blue-600" />
-                                Operational Utilization Heatmap
+                                <BarChart3 className="w-4 h-4 text-blue-600" />
+                                Revenue Performance Graph
                             </h3>
-                            <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Download Dataset</button>
+                            <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Last 7 Days</button>
                         </div>
-                        <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div className="space-y-6">
-                                {[
-                                    { name: 'Engine Components', val: 82, color: 'bg-blue-600 shadow-blue-500/20' },
-                                    { name: 'Wheel & Drive Train', val: 95, color: 'bg-emerald-500 shadow-emerald-500/20' },
-                                    { name: 'High-Valuation Units', val: 64, color: 'bg-indigo-500 shadow-indigo-500/20' },
-                                ].map((cat) => (
-                                    <div key={cat.name} className="space-y-2">
-                                        <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-tight">
-                                            <span className="text-slate-500">{cat.name}</span>
-                                            <span className="text-slate-950">{cat.val}%</span>
-                                        </div>
-                                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden p-0.5">
-                                            <div className={cn("h-full rounded-full transition-all duration-1000", cat.color)} style={{ width: `${cat.val}%` }}></div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="flex flex-col items-center justify-center p-6 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                                <div className="text-center">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Composite Efficiency</p>
-                                    <p className="text-5xl font-black text-slate-950">91.4<span className="text-xl text-blue-600">%</span></p>
-                                    <div className="flex items-center gap-2 mt-4 text-[11px] font-bold text-emerald-600">
-                                        <TrendingUp className="w-3.5 h-3.5" /> Higher than last cycle
-                                    </div>
+                        <div className="p-8">
+                            {(!financialData || isLoading) ? (
+                                <div className="h-64 flex items-center justify-center">
+                                    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
                                 </div>
-                            </div>
+                            ) : (
+                                <RevenueChart data={financialData?.revenueChart || []} />
+                            )}
                         </div>
                     </div>
 

@@ -25,6 +25,7 @@ export const inventoryFinancialsApiSlice = apiSlice.injectEndpoints({
         getInventoryFinancialDashboard: builder.query<any, void>({
             query: () => '/inventory-financials/dashboard-summary',
             providesTags: ['Financial'],
+            keepUnusedDataFor: 0, // Don't cache unused data
         }),
     }),
 });
