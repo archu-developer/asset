@@ -11,7 +11,6 @@ import {
     Shield,
     Globe,
     Zap,
-    Filter,
     Server,
     Pencil,
     Trash2,
@@ -33,6 +32,7 @@ const OrganizationExplorer = () => {
     const { data: branches, isLoading: branchesLoading, error: branchesError } = useGetBranchesQuery();
 
     const [deleteBranch, { isLoading: isDeleting }] = useDeleteBranchMutation();
+    const [searchTerm, setSearchTerm] = useState('');
     const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; name: string }>({
         isOpen: false,
         id: null,
@@ -71,7 +71,16 @@ const OrganizationExplorer = () => {
         }
     };
 
-    // ... (existing loading/error checks) ...
+    const filteredDistricts = districts?.filter(d =>
+        d.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        `DST-${d.id}`.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const filteredBranches = branches?.filter(b =>
+        b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (b.code && b.code.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (b.location && b.location.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
@@ -173,11 +182,10 @@ const OrganizationExplorer = () => {
                         type="text"
                         placeholder={`Search ${activeTab.toLowerCase()} by name, code or authority...`}
                         className="ent-input pl-11 h-12 bg-white border-transparent focus:border-blue-500 shadow-sm"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <button className="flex items-center gap-2 h-12 px-5 bg-white border border-slate-200 rounded-lg text-xs font-black text-slate-600 uppercase tracking-widest hover:border-blue-500 transition-colors">
-                    <Filter className="w-3.5 h-3.5" /> Optimize View
-                </button>
             </div>
 
             {/* Registry Grid */}
@@ -214,7 +222,7 @@ const OrganizationExplorer = () => {
                     </div>
                 ))}
 
-                {activeTab === 'DISTRICTS' && districts?.map((d) => (
+                {activeTab === 'DISTRICTS' && filteredDistricts?.map((d) => (
                     // ... (District Card content)
                     <div key={d.id} className="ent-card p-6 bg-white hover:border-indigo-500/30 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -240,7 +248,7 @@ const OrganizationExplorer = () => {
                     </div>
                 ))}
 
-                {activeTab === 'BRANCHES' && branches?.map((b) => (
+                {activeTab === 'BRANCHES' && filteredBranches?.map((b) => (
                     <div key={b.id} className="ent-card p-6 bg-white hover:border-emerald-500/30 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="flex items-center justify-between mb-4">
@@ -308,7 +316,7 @@ const OrganizationExplorer = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {branches?.slice(0, 5).map((b) => (
+                        {((activeTab === 'BRANCHES' ? filteredBranches : branches) || []).slice(0, 5).map((b) => (
                             <tr key={b.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer group" onClick={() => navigate(`/branches/view/${b.id}`)}>
                                 <td className="px-8 py-4">
                                     <div className="flex items-center gap-3">
