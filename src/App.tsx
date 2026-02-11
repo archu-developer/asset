@@ -17,8 +17,10 @@ import Compliance from './pages/Compliance/CompliancePage';
 import FinancialHub from './pages/Financial/FinancialHub';
 import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
+import NewInvoicePage from './pages/SalesService/NewInvoicePage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
 import EditPartPage from './pages/Inventory/EditPartPage';
+import PartDetailsPage from './pages/Inventory/PartDetailsPage';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -39,6 +41,7 @@ function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="inventory" element={<Inventory />} />
+        <Route path="inventory/view/:id" element={<PartDetailsPage />} />
         <Route path="inventory/define" element={<DefinePartPage />} />
         <Route path="inventory/edit/:id" element={<EditPartPage />} />
         <Route path="procurement" element={<Procurement />} />
@@ -54,6 +57,7 @@ function AppRoutes() {
         <Route path="financial" element={<FinancialHub />} />
         <Route path="service-jobs" element={<ServiceJobs />} />
         <Route path="sales" element={<SalesHub />} />
+        <Route path="sales/new-invoice" element={<NewInvoicePage />} />
       </Route>
     </Routes>
   );

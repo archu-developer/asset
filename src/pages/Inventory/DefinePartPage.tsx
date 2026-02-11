@@ -20,7 +20,8 @@ const DefinePartPage = () => {
         category: '',
         compatibleModel: '',
         weightedAverageCost: '',
-        baseSellingPrice: ''
+        baseSellingPrice: '',
+        initialQuantity: ''
     });
 
     const handleCreatePart = async (e: React.FormEvent) => {
@@ -32,7 +33,8 @@ const DefinePartPage = () => {
                 categoryName: newPart.category,
                 compatibleModels: newPart.compatibleModel,
                 weightedAverageCost: parseFloat(newPart.weightedAverageCost) || 0,
-                sellingPrice: parseFloat(newPart.baseSellingPrice) || 0
+                sellingPrice: parseFloat(newPart.baseSellingPrice) || 0,
+                initialQuantity: parseInt(newPart.initialQuantity) || 0
             }).unwrap();
             navigate('/inventory');
         } catch (err) {
@@ -124,7 +126,7 @@ const DefinePartPage = () => {
                         </div>
 
                         <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100">
-                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Financial Configuration</h3>
+                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Inventory & Financial Configuration</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">WAC (Avg Cost) *</label>
@@ -154,6 +156,25 @@ const DefinePartPage = () => {
                                             onChange={(e) => setNewPart({ ...newPart, baseSellingPrice: e.target.value })}
                                             className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none shadow-sm"
                                         />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mt-8 pt-8 border-t border-slate-200/50">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Initial Stock Quantity</label>
+                                        <div className="relative">
+                                            <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input
+                                                type="number"
+                                                placeholder="0"
+                                                value={newPart.initialQuantity}
+                                                onChange={(e) => setNewPart({ ...newPart, initialQuantity: e.target.value })}
+                                                className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none shadow-sm"
+                                            />
+                                        </div>
+                                        <p className="text-[10px] text-slate-400 italic px-1">Sets the opening balance in the default branch.</p>
                                     </div>
                                 </div>
                             </div>

@@ -154,7 +154,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     >
                                         <option value="">Select Part from Catalog...</option>
                                         {parts?.map((p: any) => (
-                                            <option key={p.id} value={p.id}>{p.partName} - ${p.sellingPrice} (Ref: {p.partNumber})</option>
+                                            <option key={p.id} value={p.id}>{p.partName} - ₹{p.sellingPrice} (Ref: {p.partNumber})</option>
                                         ))}
                                     </select>
                                 </div>
@@ -203,9 +203,9 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                                             <p className="font-black text-slate-900 tracking-tight">{part?.partName || 'Unknown Part'}</p>
                                                             <p className="text-[10px] font-bold text-blue-600 uppercase">{part?.partNumber}</p>
                                                         </td>
-                                                        <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">${line.unitPrice.toFixed(2)}</td>
+                                                        <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">₹{line.unitPrice.toFixed(2)}</td>
                                                         <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">{line.quantity}</td>
-                                                        <td className="px-6 py-4 text-right font-black text-slate-950 tabular-nums">${(line.quantity * line.unitPrice).toFixed(2)}</td>
+                                                        <td className="px-6 py-4 text-right font-black text-slate-950 tabular-nums">₹{(line.quantity * line.unitPrice).toFixed(2)}</td>
                                                         <td className="px-6 py-4 text-center">
                                                             <button
                                                                 onClick={() => handleRemoveLine(idx)}
@@ -223,7 +223,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                         <tfoot className="bg-slate-50 border-t-2 border-slate-100">
                                             <tr>
                                                 <td colSpan={3} className="px-6 py-4 text-right text-slate-400 font-black uppercase text-[10px] tracking-widest">Total Valuation</td>
-                                                <td className="px-6 py-4 text-right text-emerald-600 text-xl font-black tabular-nums">${calculateTotal().toFixed(2)}</td>
+                                                <td className="px-6 py-4 text-right text-emerald-600 text-xl font-black tabular-nums">₹{calculateTotal().toFixed(2)}</td>
                                                 <td></td>
                                             </tr>
                                         </tfoot>

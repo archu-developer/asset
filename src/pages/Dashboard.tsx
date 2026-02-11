@@ -61,7 +61,7 @@ const Dashboard = () => {
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             {/* Premium Glass Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 ent-card relative overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 md:p-8 ent-card relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2" />
 
                 <div className="relative z-10">

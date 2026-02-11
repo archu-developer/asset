@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Users,
     FileText,
@@ -10,7 +11,8 @@ import {
     Clock,
     LayoutDashboard,
     ShoppingCart,
-    CreditCard
+    CreditCard,
+    IndianRupee
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
@@ -18,13 +20,12 @@ import {
     useGetInvoicesQuery
 } from '../../store/api/salesAndServiceApiSlice';
 import NewCustomerModal from './components/NewCustomerModal';
-import NewInvoiceModal from './components/NewInvoiceModal';
 
 const SalesHub: React.FC = () => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'customers' | 'service' | 'financial'>('overview');
 
     const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
-    const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
 
     const { data: customers, isLoading: customersLoading } = useGetCustomersQuery();
     const { data: invoices, isLoading: invoicesLoading } = useGetInvoicesQuery();
@@ -33,7 +34,7 @@ const SalesHub: React.FC = () => {
         { label: 'Open Invoices', value: invoices?.filter((i: any) => i.status === 'Unpaid').length || 0, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
         { label: 'Parts Sold (MTD)', value: '1,240', icon: ShoppingCart, color: 'text-emerald-600', bg: 'bg-emerald-50' },
         { label: 'Customer Base', value: customers?.length || 0, icon: Users, color: 'text-purple-600', bg: 'bg-purple-50' },
-        { label: 'Revenue (MTD)', value: '$45.2k', icon: TrendingUp, color: 'text-orange-600', bg: 'bg-orange-50' },
+        { label: 'Revenue (MTD)', value: '₹45.2k', icon: IndianRupee, color: 'text-orange-600', bg: 'bg-orange-50' },
     ];
 
     return (
@@ -54,7 +55,7 @@ const SalesHub: React.FC = () => {
                         Configure View
                     </button>
                     <button
-                        onClick={() => setIsInvoiceModalOpen(true)}
+                        onClick={() => navigate('/sales/new-invoice')}
                         className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-black hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
                     >
                         <Plus className="w-4 h-4" />
@@ -149,7 +150,7 @@ const SalesHub: React.FC = () => {
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="text-sm font-black text-slate-900">${invoice.totalAmount?.toLocaleString()}</div>
+                                                    <div className="text-sm font-black text-slate-900">₹{invoice.totalAmount?.toLocaleString()}</div>
                                                     <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{invoice.status}</div>
                                                 </div>
                                             </div>
@@ -170,7 +171,7 @@ const SalesHub: React.FC = () => {
                             </h3>
                             <div className="space-y-4">
                                 <button
-                                    onClick={() => setIsInvoiceModalOpen(true)}
+                                    onClick={() => navigate('/sales/new-invoice')}
                                     className="w-full p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl flex items-center justify-between group transition-all"
                                 >
                                     <div className="flex items-center gap-4 text-left">
@@ -232,7 +233,6 @@ const SalesHub: React.FC = () => {
             )}
 
             {/* Modals */}
-            <NewInvoiceModal isOpen={isInvoiceModalOpen} onClose={() => setIsInvoiceModalOpen(false)} />
             <NewCustomerModal isOpen={isCustomerModalOpen} onClose={() => setIsCustomerModalOpen(false)} />
 
         </div>

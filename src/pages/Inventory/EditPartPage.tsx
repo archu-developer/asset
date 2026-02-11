@@ -24,7 +24,8 @@ const EditPartPage = () => {
         compatibleModel: '',
         weightedAverageCost: '',
         baseSellingPrice: '',
-        description: ''
+        description: '',
+        initialQuantity: '0'
     });
 
     useEffect(() => {
@@ -32,11 +33,12 @@ const EditPartPage = () => {
             setForm({
                 partNumber: part.partNumber || '',
                 partName: part.partName || '',
-                category: part.category?.name || '',
-                compatibleModel: part.compatibleModels || '',
-                weightedAverageCost: part.weightedAverageCost?.toString() || '',
-                baseSellingPrice: part.sellingPrice?.toString() || '',
-                description: part.description || ''
+                category: (part.category?.name || part.Category?.Name || ''),
+                compatibleModel: (part.compatibleModels || part.CompatibleModels || ''),
+                weightedAverageCost: (part.weightedAverageCost?.toString() || part.WeightedAverageCost?.toString() || '0'),
+                baseSellingPrice: (part.sellingPrice?.toString() || part.SellingPrice?.toString() || '0'),
+                description: (part.description || part.Description || ''),
+                initialQuantity: ((part.branchStocks || part.BranchStocks)?.reduce((acc: number, s: any) => acc + (s.availableQuantity ?? s.AvailableQuantity ?? 0), 0) || 0).toString()
             });
         }
     }, [part]);
@@ -52,7 +54,8 @@ const EditPartPage = () => {
                 compatibleModels: form.compatibleModel,
                 weightedAverageCost: parseFloat(form.weightedAverageCost) || 0,
                 sellingPrice: parseFloat(form.baseSellingPrice) || 0,
-                description: form.description
+                description: form.description,
+                initialQuantity: parseInt(form.initialQuantity) || 0
             }).unwrap();
             navigate('/inventory');
         } catch (err) {
@@ -195,6 +198,25 @@ const EditPartPage = () => {
                                             className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none shadow-sm"
                                         />
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-blue-50/50 rounded-[2rem] p-8 border border-blue-100">
+                            <h3 className="text-[11px] font-black text-blue-400 uppercase tracking-[0.2em] mb-6">Inventory Status</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Current Stock Quantity</label>
+                                    <div className="relative">
+                                        <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600" />
+                                        <input
+                                            type="number"
+                                            value={form.initialQuantity}
+                                            onChange={(e) => setForm({ ...form, initialQuantity: e.target.value })}
+                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none shadow-sm"
+                                        />
+                                    </div>
+                                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider ml-1 mt-1.5">Note: Updating this will create a Stock Adjustment transaction.</p>
                                 </div>
                             </div>
                         </div>

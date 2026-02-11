@@ -5,7 +5,7 @@ import {
     CheckCircle2,
     Loader2,
     Package,
-    DollarSign,
+    IndianRupee,
     Target
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -119,7 +119,7 @@ const CreateRequisitionPage = () => {
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Estimated Unit Cost (₹) *</label>
                                     <div className="relative">
-                                        <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-600" />
+                                        <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-600" />
                                         <input
                                             required
                                             type="number"

@@ -7,7 +7,7 @@ import {
     FileCheck,
     ChevronRight,
     Building2,
-    DollarSign,
+    IndianRupee,
     Package
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -81,7 +81,7 @@ const ProcurementPage = () => {
                     {[
                         { label: 'Awaiting Approval', value: requests?.filter((r: any) => r.status === 'PENDING').length || 0, icon: Clock, color: 'text-orange-500' },
                         { label: 'Approved (MTD)', value: requests?.filter((r: any) => r.status === 'APPROVED').length || 0, icon: CheckCircle2, color: 'text-emerald-500' },
-                        { label: 'Active Spend', value: '$' + (requests?.reduce((acc: number, r: any) => acc + (r.status !== 'REJECTED' ? r.estimatedCost : 0), 0) || 0).toLocaleString(), icon: DollarSign, color: 'text-blue-500' },
+                        { label: 'Active Spend', value: '₹' + (requests?.reduce((acc: number, r: any) => acc + (r.status !== 'REJECTED' ? r.estimatedCost : 0), 0) || 0).toLocaleString(), icon: IndianRupee, color: 'text-blue-500' },
                         { label: 'Vendor Density', value: 'High', icon: Building2, color: 'text-indigo-500' },
                     ].map((stat, i) => (
                         <div key={i} className="ent-card p-6 flex items-center justify-between bg-white border-slate-200/60 shadow-sm">
@@ -119,7 +119,7 @@ const ProcurementPage = () => {
                                             <p className="text-[13px] font-black text-slate-800 uppercase leading-tight">{req.itemDescription}</p>
                                             <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-1">Units: {req.quantity} • Internal Requisition</p>
                                         </td>
-                                        <td className="font-mono font-black text-slate-700 font-mono text-[11px] tabular-nums">${req.estimatedCost?.toLocaleString()}</td>
+                                        <td className="font-mono font-black text-slate-700 font-mono text-[11px] tabular-nums">₹{req.estimatedCost?.toLocaleString()}</td>
                                         <td>
                                             <span className={cn(
                                                 "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border",
@@ -148,7 +148,7 @@ const ProcurementPage = () => {
                                 <h3 className="text-xl font-black uppercase tracking-tight mb-2">{selectedRequest.itemDescription}</h3>
                                 <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4">
                                     <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /> REQ #{selectedRequest.id}</span>
-                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> TOTAL: ${selectedRequest.estimatedCost}</span>
+                                    <span className="flex items-center gap-1.5"><IndianRupee className="w-3.5 h-3.5" /> TOTAL: ₹{selectedRequest.estimatedCost}</span>
                                 </div>
                             </div>
                             <div className="p-6 space-y-6">
