@@ -172,20 +172,6 @@ const EditPartPage = () => {
                             <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Financial Intelligence Adjustments</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">WAC (Avg Cost) *</label>
-                                    <div className="relative">
-                                        <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-600" />
-                                        <input
-                                            required
-                                            type="number"
-                                            step="0.01"
-                                            value={form.weightedAverageCost}
-                                            onChange={(e) => setForm({ ...form, weightedAverageCost: e.target.value })}
-                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none shadow-sm"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
                                     <div className="relative">
                                         <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600" />

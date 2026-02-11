@@ -4,7 +4,7 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getPartCatalog: builder.query<any[], void>({
             query: () => '/inventory/catalog',
-            providesTags: ['PartMaster'],
+            providesTags: ['PartMaster', 'Stock'],
         }),
         getBranchStock: builder.query<any[], number>({
             query: (branchId) => `/inventory/stock/${branchId}`,

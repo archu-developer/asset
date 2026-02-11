@@ -14,7 +14,7 @@ import {
     useGetInventoryHistoryQuery,
     useDeletePartMasterMutation
 } from '../../store/api/inventoryApiSlice';
-import { useGetInventoryValuationQuery, useGetPartProfitMarginQuery } from '../../store/api/inventoryFinancialsApiSlice';
+import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import { useState } from 'react';
 import ConfirmationModal from '../../components/ConfirmationModal';
 
@@ -26,7 +26,6 @@ const PartDetailsPage = () => {
     const { data: part, isLoading: isPartLoading } = useGetPartByIdQuery(partId);
     const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ partMasterId: partId });
     const { data: valuation } = useGetInventoryValuationQuery(partId);
-    const { data: margin } = useGetPartProfitMarginQuery(partId);
     const [deletePartMaster] = useDeletePartMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -112,12 +111,7 @@ const PartDetailsPage = () => {
                             <div className="ent-card p-8 bg-emerald-50/50 border-emerald-100">
                                 <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Network Valuation (Total)</p>
                                 <p className="text-3xl font-black text-slate-950 tabular-nums">₹{valuation?.inventoryValue?.toLocaleString() || '0.00'}</p>
-                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">Based on WAC x Global Quantity</p>
-                            </div>
-                            <div className="ent-card p-8 bg-blue-50/50 border-blue-100">
-                                <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-2">Current Profit Margin</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">{margin?.profitMarginPercentage || '0'}%</p>
-                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">Spread between WAC & MSRP</p>
+                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">Total retail asset value based on Global Quantity</p>
                             </div>
                         </div>
                     </section>

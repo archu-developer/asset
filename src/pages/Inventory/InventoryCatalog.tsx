@@ -107,14 +107,13 @@ const InventoryCatalog = () => {
                                 <th className="min-w-[250px]">Description & Model</th>
                                 <th className="hidden lg:table-cell">Category</th>
                                 <th>Current Stock</th>
-                                <th className="hidden sm:table-cell">WAC (Avg Cost)</th>
                                 <th className="hidden sm:table-cell">MSRP (Selling)</th>
                                 <th className="text-right px-8">Insights</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
-                                <tr><td colSpan={7} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Synchronizing Global Catalog...</td></tr>
+                                <tr><td colSpan={6} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Synchronizing Global Catalog...</td></tr>
                             ) : (
                                 filteredParts?.map((part: any) => (
                                     <tr key={part.id} onClick={() => navigate(`/inventory/view/${part.id}`)} className="group cursor-pointer">
@@ -146,11 +145,6 @@ const InventoryCatalog = () => {
                                                     {(part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0}
                                                 </span>
                                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Units</span>
-                                            </div>
-                                        </td>
-                                        <td className="hidden sm:table-cell">
-                                            <div className="flex flex-col">
-                                                <span className="text-[14px] font-black text-slate-900 tabular-nums">₹{part.weightedAverageCost?.toLocaleString() || '0.00'}</span>
                                             </div>
                                         </td>
                                         <td className="hidden sm:table-cell">
