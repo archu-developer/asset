@@ -33,6 +33,7 @@ const OrganizationExplorer = () => {
 
     const [deleteBranch, { isLoading: isDeleting }] = useDeleteBranchMutation();
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedDistrictId, setSelectedDistrictId] = useState<number | null>(null);
     const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; name: string }>({
         isOpen: false,
         id: null,
@@ -76,11 +77,17 @@ const OrganizationExplorer = () => {
         `DST-${d.id}`.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const filteredBranches = branches?.filter(b =>
-        b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (b.code && b.code.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (b.location && b.location.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    const filteredBranches = branches?.filter(b => {
+        const matchesSearch = b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (b.code && b.code.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (b.location && b.location.toLowerCase().includes(searchTerm.toLowerCase()));
+
+        const matchesDistrict = selectedDistrictId ? b.districtId === selectedDistrictId : true;
+
+        return matchesSearch && matchesDistrict;
+    });
+
+    const selectedDistrictName = districts?.find(d => d.id === selectedDistrictId)?.name;
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
@@ -186,6 +193,19 @@ const OrganizationExplorer = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
+                {selectedDistrictId && (
+                    <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-xl animate-in slide-in-from-left-2 transition-all">
+                        <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest leading-none">
+                            Filtering by: {selectedDistrictName || `DST-${selectedDistrictId}`}
+                        </span>
+                        <button
+                            onClick={() => setSelectedDistrictId(null)}
+                            className="p-1 hover:bg-indigo-100 rounded-md text-indigo-400 hover:text-indigo-600 transition-colors"
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                )}
             </div>
 
             {/* Registry Grid */}
@@ -224,7 +244,15 @@ const OrganizationExplorer = () => {
 
                 {activeTab === 'DISTRICTS' && filteredDistricts?.map((d) => (
                     // ... (District Card content)
-                    <div key={d.id} className="ent-card p-6 bg-white hover:border-indigo-500/30 transition-all group relative overflow-hidden">
+                    <div
+                        key={d.id}
+                        onClick={() => {
+                            setSelectedDistrictId(d.id);
+                            setActiveTab('BRANCHES');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="ent-card p-6 bg-white hover:border-indigo-500/30 transition-all group relative overflow-hidden cursor-pointer"
+                    >
                         <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg">

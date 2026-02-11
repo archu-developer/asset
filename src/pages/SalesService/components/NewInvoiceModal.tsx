@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, FileText, Plus, Trash2, Building2 } from 'lucide-react';
-import { useCreateInvoiceMutation, useGetCustomersQuery } from '../../../store/api/salesAndServiceApiSlice';
+import { X, FileText, Plus, Trash2, Building2, Loader2 } from 'lucide-react';
+import { useCreateInvoiceMutation, useGetCustomersQuery, useFinalizeInvoiceMutation } from '../../../store/api/salesAndServiceApiSlice';
 import { useGetPartCatalogQuery } from '../../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../../store/api/organizationApiSlice';
 
@@ -16,7 +16,8 @@ interface InvoiceLineItem {
 }
 
 const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) => {
-    const [createInvoice, { isLoading }] = useCreateInvoiceMutation();
+    const [createInvoice, { isLoading: isCreating }] = useCreateInvoiceMutation();
+    const [finalizeInvoice, { isLoading: isFinalizing }] = useFinalizeInvoiceMutation();
     const { data: customers } = useGetCustomersQuery();
     const { data: parts } = useGetPartCatalogQuery();
     const { data: branches } = useGetBranchesQuery();
@@ -28,6 +29,8 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
     // Temporary state for adding a new line
     const [selectedPartId, setSelectedPartId] = useState<number | ''>('');
     const [quantity, setQuantity] = useState<number>(1);
+
+    const isLoading = isCreating || isFinalizing;
 
     if (!isOpen) return null;
 
@@ -74,14 +77,20 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                 }))
             };
 
-            await createInvoice(invoiceData).unwrap();
+            const result = await createInvoice(invoiceData).unwrap();
+
+            // Immediately finalize to reduce stock
+            if (result && result.id) {
+                await finalizeInvoice(result.id).unwrap();
+            }
+
             onClose();
             // Reset form
             setCustomerId('');
             setBranchId('');
             setLines([]);
         } catch (error) {
-            console.error('Failed to create invoice:', error);
+            console.error('Failed to create/finalize invoice:', error);
         }
     };
 
@@ -241,7 +250,12 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                         disabled={isLoading || lines.length === 0 || !customerId || !branchId}
                         className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group"
                     >
-                        {isLoading ? 'Processing Retail Protocol...' : (
+                        {isLoading ? (
+                            <div className="flex items-center gap-3">
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <span>Finalizing Protocol...</span>
+                            </div>
+                        ) : (
                             <>
                                 <FileText className="w-5 h-5 group-hover:scale-110 transition-transform" />
                                 Confirmed & Finalize Checkout
