@@ -77,7 +77,7 @@ const CreateRequisitionPage = () => {
                                         value={form.partMasterId}
                                         onChange={(e) => setForm({ ...form, partMasterId: Number(e.target.value) || '' })}
                                     >
-                                        <option value="">Manual Entry (Ad-hoc Part)</option>
+                                        <option value="">Manual Entry (Add New Part)</option>
                                         {parts?.map(p => <option key={p.id} value={p.id}>{p.partName} ({p.partNumber})</option>)}
                                     </select>
                                 </div>

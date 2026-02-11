@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import {
     Plus,
-    Filter,
     Search,
     Package,
     Settings,
@@ -29,14 +28,22 @@ const InventoryCatalog = () => {
 
     const filteredParts = useMemo(() => {
         if (!parts) return [];
-        if (!searchTerm) return parts;
 
-        const term = searchTerm.toLowerCase();
-        return parts.filter((part: any) =>
-            part.partNumber?.toLowerCase().includes(term) ||
-            part.partName?.toLowerCase().includes(term) ||
-            part.category?.name?.toLowerCase().includes(term) ||
-            part.compatibleModels?.toLowerCase().includes(term)
+        let result = [...parts];
+
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            result = result.filter((part: any) =>
+                part.partNumber?.toLowerCase().includes(term) ||
+                part.partName?.toLowerCase().includes(term) ||
+                part.category?.name?.toLowerCase().includes(term) ||
+                part.compatibleModels?.toLowerCase().includes(term)
+            );
+        }
+
+        // Default Sort: Alphabetical by Part Name
+        return result.sort((a: any, b: any) =>
+            (a.partName || '').localeCompare(b.partName || '')
         );
     }, [parts, searchTerm]);
 
@@ -90,11 +97,7 @@ const InventoryCatalog = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <div className="flex items-center gap-2 md:border-l border-slate-200 md:pl-4 w-full md:w-auto">
-                    <button className="flex items-center gap-2 h-12 px-4 bg-white border border-slate-200 rounded-lg text-xs font-black text-slate-600 uppercase tracking-widest hover:border-blue-500 transition-colors w-full">
-                        <Filter className="w-3.5 h-3.5" /> Filter Repository
-                    </button>
-                </div>
+
             </div>
 
             {/* List */}

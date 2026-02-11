@@ -41,8 +41,10 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
     // Helper to find available stock for a selected part
     const availableStock = useMemo(() => {
         if (!selectedPartId || !branchStock) return 0;
-        const stockItem = branchStock.find((s: any) => s.partMasterId === Number(selectedPartId));
-        return stockItem ? stockItem.availableQuantity : 0;
+        const stockItem = branchStock.find((s: any) =>
+            (s.partMasterId ?? s.PartMasterId) === Number(selectedPartId)
+        );
+        return stockItem ? (stockItem.availableQuantity ?? stockItem.AvailableQuantity ?? 0) : 0;
     }, [selectedPartId, branchStock]);
 
     if (!isOpen) return null;
