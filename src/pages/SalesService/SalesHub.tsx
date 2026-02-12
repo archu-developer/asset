@@ -5,7 +5,6 @@ import {
     FileText,
     TrendingUp,
     Plus,
-    Filter,
     ArrowUpRight,
     Calendar,
     Clock,
@@ -50,10 +49,6 @@ const SalesHub: React.FC = () => {
                     <p className="text-slate-500 font-bold mt-1 max-w-xl">Manage transferring stocks to subsidiary branches and tracking movement.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm">
-                        <Filter className="w-4 h-4" />
-                        Configure View
-                    </button>
                     <button
                         onClick={() => navigate('/sales/new-invoice')}
                         className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-black hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"

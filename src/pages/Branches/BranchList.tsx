@@ -291,10 +291,6 @@ const OrganizationExplorer = () => {
                         </div>
 
                         <div className="space-y-3 mt-6">
-                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
-                                <span>Warehouse Capacity</span>
-                                <span className="text-slate-600 font-mono">2,450 / 15,000 Units</span>
-                            </div>
                             <div className="w-full bg-slate-50 h-1 rounded-full overflow-hidden">
                                 <div className="h-full bg-emerald-500 w-[15%]" />
                             </div>
