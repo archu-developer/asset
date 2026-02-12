@@ -16,7 +16,6 @@ import {
     Cpu,
     Landmark,
     Wrench,
-    Briefcase,
     Menu
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
@@ -57,7 +56,7 @@ const Layout = () => {
         {
             title: 'RETAIL & SALES',
             items: [
-                { name: 'Sales Counter', href: '/sales', icon: Briefcase },
+                { name: 'Stock Transfer', href: '/sales', icon: ArrowLeftRight },
                 { name: 'Organization', href: '/branches', icon: GitBranch },
             ]
         },

@@ -26,7 +26,7 @@ const InvoiceDetailsPage: React.FC = () => {
             <div className="flex items-center justify-center min-h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-slate-500 font-bold italic">Retrieving invoice data...</p>
+                    <p className="text-slate-500 font-bold italic">Retrieving transfer data...</p>
                 </div>
             </div>
         );
@@ -39,14 +39,14 @@ const InvoiceDetailsPage: React.FC = () => {
                     <AlertCircle className="w-10 h-10 text-red-600" />
                 </div>
                 <div className="text-center">
-                    <h2 className="text-2xl font-black text-slate-900">Invoice Not Found</h2>
+                    <h2 className="text-2xl font-black text-slate-900">Transfer Not Found</h2>
                     <p className="text-slate-500 font-bold mt-2 text-sm uppercase tracking-widest">Protocol Search Failure</p>
                 </div>
                 <button
                     onClick={() => navigate('/sales')}
                     className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black hover:bg-slate-800 transition-all"
                 >
-                    Return to Sales Hub
+                    Return to Transfer Center
                 </button>
             </div>
         );
@@ -82,7 +82,7 @@ const InvoiceDetailsPage: React.FC = () => {
                         </div>
                         <p className="text-slate-500 font-bold flex items-center gap-2 uppercase text-[10px] tracking-widest">
                             <Clock className="w-3 h-3 text-blue-600" />
-                            Retail Transaction Ledger Entry
+                            Stock Transfer Record
                         </p>
                     </div>
                 </div>
@@ -102,12 +102,12 @@ const InvoiceDetailsPage: React.FC = () => {
                         <div className="space-y-4">
                             <h3 className="font-black text-slate-900 uppercase text-xs tracking-widest flex items-center gap-2 opacity-60">
                                 <Users className="w-4 h-4" />
-                                Customer Details
+                                Destination Info
                             </h3>
                             <div className="bg-slate-50 p-5 rounded-3xl border border-slate-100">
                                 <p className="font-black text-slate-900 text-lg tracking-tight">{invoice.customer?.name}</p>
                                 <p className="text-xs font-bold text-slate-500 mt-1 uppercase tracking-widest">
-                                    Client ID: {invoice.customerId}
+                                    Recipient ID: {invoice.customerId}
                                 </p>
                             </div>
                         </div>
@@ -116,15 +116,15 @@ const InvoiceDetailsPage: React.FC = () => {
                         <div className="space-y-4">
                             <h3 className="font-black text-slate-900 uppercase text-xs tracking-widest flex items-center gap-2 opacity-60">
                                 <Calendar className="w-4 h-4" />
-                                Transaction Timeline
+                                Transfer Timeline
                             </h3>
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span className="text-[11px] font-black text-slate-400 uppercase">Invoice Date</span>
+                                    <span className="text-[11px] font-black text-slate-400 uppercase">Transfer Date</span>
                                     <span className="text-sm font-black text-slate-700">{new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span className="text-[11px] font-black text-slate-400 uppercase">Fulfillment</span>
+                                    <span className="text-[11px] font-black text-slate-400 uppercase">Dispatch Source</span>
                                     <span className="text-sm font-black text-slate-700 flex items-center gap-2">
                                         <Building2 className="w-3.5 h-3.5" />
                                         {invoice.branch?.name || 'Main Hub'}
@@ -136,11 +136,11 @@ const InvoiceDetailsPage: React.FC = () => {
                         {/* Settlement Status */}
                         <div className="pt-6 border-t border-slate-100">
                             <div className="bg-blue-600 p-6 rounded-3xl text-white shadow-lg shadow-blue-500/20">
-                                <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Payment Method</p>
-                                <p className="text-lg font-black uppercase tracking-tight">Direct Settlement</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Settlement Mode</p>
+                                <p className="text-lg font-black uppercase tracking-tight">Inter-Branch Settlement</p>
                                 <div className="mt-4 flex items-center gap-2 text-[10px] font-black bg-white/10 px-3 py-2 rounded-xl">
                                     <CheckCircle2 className="w-3.5 h-3.5 text-blue-200" />
-                                    TRANSACTION AUTHORIZED
+                                    TRANSFER AUTHORIZED
                                 </div>
                             </div>
                         </div>
@@ -153,7 +153,7 @@ const InvoiceDetailsPage: React.FC = () => {
                         <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
                             <h3 className="font-black text-slate-900 uppercase text-sm tracking-tight flex items-center gap-2">
                                 <ShoppingCart className="w-4 h-4 text-emerald-500" />
-                                Line Item Specifications
+                                Transfer Manifest
                             </h3>
                             <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">
                                 {invoice.lineItems?.length || 0} Entries
