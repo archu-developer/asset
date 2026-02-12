@@ -17,7 +17,7 @@ import {
     useReservePartsMutation,
     useFinalizeInvoiceMutation
 } from '../../store/api/salesAndServiceApiSlice';
-import { useGetPartCatalogQuery, useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
+import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 
 interface InvoiceLineItem {
@@ -46,24 +46,23 @@ const NewInvoicePage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
-    // Fetch stock for the selected branch
-    const { data: branchStock, isLoading: isStockLoading } = useGetBranchStockQuery(Number(branchId), {
-        skip: !branchId
-    });
-
-    // Helper to find available stock for a selected part
+    // Helper to find available stock for a selected part using the loaded catalog
     const availableStock = useMemo(() => {
-        if (!selectedPartId || !branchStock) return 0;
+        if (!selectedPartId || !parts || !branchId) return 0;
 
-        const partIdNum = Number(selectedPartId);
-        // Extremely robust find to handle casing and type variations
-        const stockItem = branchStock.find((s: any) => {
-            const sid = s.partMasterId ?? s.PartMasterId ?? s.partId ?? s.PartId ?? s.id ?? s.Id;
-            return Number(sid) === partIdNum;
-        });
+        const part = parts.find((p: any) => p.id === Number(selectedPartId));
+        if (!part) return 0;
 
-        return stockItem ? (stockItem.availableQuantity ?? stockItem.AvailableQuantity ?? 0) : 0;
-    }, [selectedPartId, branchStock]);
+        // Try to access branch stocks with flexible casing
+        const stocks = part.branchStocks || part.BranchStocks || [];
+        if (!Array.isArray(stocks)) return 0;
+
+        const branchStockEntry = stocks.find((s: any) =>
+            (s.branchId === Number(branchId)) || (s.BranchId === Number(branchId))
+        );
+
+        return branchStockEntry ? (branchStockEntry.availableQuantity ?? branchStockEntry.AvailableQuantity ?? 0) : 0;
+    }, [selectedPartId, parts, branchId]);
 
     const handleAddLine = async () => {
         setError(null);
@@ -292,7 +291,7 @@ const NewInvoicePage: React.FC = () => {
                             <div className="flex items-center gap-3">
                                 {selectedPartId && (
                                     <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full ${availableStock > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'} animate-in fade-in duration-300`}>
-                                        Available: {isStockLoading ? '...' : availableStock} Units
+                                        Available: {availableStock} Units
                                     </span>
                                 )}
                                 <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">
