@@ -9,20 +9,26 @@ import {
     MapPin,
     Pencil,
     Globe,
-    Shield
+    Shield,
+    Monitor,
+    QrCode,
+    Package
 } from 'lucide-react';
 import { useGetBranchesQuery, useGetDistrictsQuery } from '../../store/api/organizationApiSlice';
+import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
 
 const BranchDetails = () => {
     const navigate = useNavigate();
     const { id } = useParams();
     const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
     const { data: districtsList } = useGetDistrictsQuery();
+    const { data: assets, isLoading: assetsLoading } = useGetAssetsQuery({ locationType: 2, locationId: Number(id) });
 
+    const isLoading = branchesLoading || assetsLoading;
     const branch = branches?.find((b: any) => b.id === Number(id));
     const districtName = districtsList?.find((d: any) => d.id === branch?.districtId)?.name || branch?.districtId;
 
-    if (branchesLoading) {
+    if (isLoading) {
         return (
             <div className="flex items-center justify-center h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
@@ -180,6 +186,79 @@ const BranchDetails = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                {/* Shared Stocks / Assets Inventory */}
+                <div className="ent-card p-0 bg-white shadow-sm overflow-hidden">
+                    <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+                                <Package className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Shared Stocks</h2>
+                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Asset units currently deployed at this location</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="px-3 py-1 bg-blue-100 text-blue-600 text-[10px] font-black rounded-full uppercase tracking-widest">
+                                {assets?.length || 0} Units
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-[#020617] text-white">
+                                <tr>
+                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Asset Code</th>
+                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Part Name</th>
+                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Serial Number</th>
+                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {assetsLoading ? (
+                                    <tr><td colSpan={4} className="px-8 py-12 text-center text-[10px] font-black uppercase tracking-widest text-slate-400">Loading Stocks...</td></tr>
+                                ) : !assets || assets.length === 0 ? (
+                                    <tr><td colSpan={4} className="px-8 py-12 text-center text-[10px] font-black uppercase tracking-widest text-slate-400 italic">No shared stocks found for this branch</td></tr>
+                                ) : (
+                                    assets.map((asset: any) => (
+                                        <tr key={asset.id} className="hover:bg-slate-50 transition-colors group">
+                                            <td className="px-8 py-5">
+                                                <span className="font-mono text-[11px] font-black text-blue-600 uppercase italic">{asset.assetCode}</span>
+                                            </td>
+                                            <td className="px-8 py-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400">
+                                                        <Monitor className="w-4 h-4" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-black text-slate-900 leading-none">{asset.partMaster?.partName}</p>
+                                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-1">{asset.partMaster?.partNumber}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-8 py-5">
+                                                <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-tight">
+                                                    <QrCode className="w-3.5 h-3.5" />
+                                                    {asset.serialNumber}
+                                                </div>
+                                            </td>
+                                            <td className="px-8 py-5 text-right">
+                                                <button
+                                                    onClick={() => navigate(`/inventory/assets/${asset.id}`)}
+                                                    className="px-4 py-2 bg-slate-50 text-slate-600 hover:bg-blue-600 hover:text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                                                >
+                                                    View Details
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
