@@ -215,7 +215,6 @@ const Layout = () => {
                             <Menu className="w-6 h-6 text-slate-600" />
                         </button>
                         <div className="hidden sm:block h-8 w-px bg-slate-200"></div>
-                        <h2 className="font-black text-slate-900 tracking-tight hidden md:block">Inventory Command Hub</h2>
                     </div>
 
                     <div className="flex items-center gap-3 md:gap-6">

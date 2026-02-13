@@ -16,12 +16,16 @@ import {
     ChevronRight
 } from 'lucide-react';
 import { useGetAssetByIdQuery } from '../../store/api/inventoryApiSlice';
+import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { cn } from '../../utils/cn';
 
 const AssetDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { data: asset, isLoading, error } = useGetAssetByIdQuery(Number(id));
+    const { data: asset, isLoading: assetLoading, error } = useGetAssetByIdQuery(Number(id));
+    const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
+
+    const isLoading = assetLoading || branchesLoading;
 
     if (isLoading) {
         return (
@@ -56,6 +60,12 @@ const AssetDetailsPage = () => {
     };
 
     const status = getStatusInfo(asset.status);
+
+    const getBranchName = (branchId: number) => {
+        if (!branches) return `Branch #${branchId}`;
+        const branch = branches.find((b: any) => b.id === branchId);
+        return branch ? `${branch.name} (${branch.code})` : `Branch #${branchId}`;
+    };
 
     return (
         <div className="max-w-[1200px] mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -133,7 +143,7 @@ const AssetDetailsPage = () => {
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Current Location</p>
                                 <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
                                     <MapPin className="w-3.5 h-3.5 text-blue-500" />
-                                    Branch #{asset.currentLocationId}
+                                    {[1, 2].includes(asset.currentLocationType) ? getBranchName(asset.currentLocationId) : `Location #${asset.currentLocationId}`}
                                 </div>
                             </div>
                             <div className="space-y-1">
