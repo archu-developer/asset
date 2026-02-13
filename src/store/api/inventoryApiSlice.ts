@@ -48,6 +48,21 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             providesTags: (_result, _error, { partMasterId }) => [{ type: 'PartMaster', id: `HISTORY-${partMasterId}` }],
         }),
+        getAssets: builder.query<any[], { locationType?: number; locationId?: number } | void>({
+            query: (params) => ({
+                url: '/assets',
+                params: params || {},
+            }),
+            providesTags: ['Assets'],
+        }),
+        transferAssets: builder.mutation({
+            query: (transferDto) => ({
+                url: '/assets/transfer',
+                method: 'POST',
+                body: transferDto,
+            }),
+            invalidatesTags: ['Assets', 'Stock', 'Movement'],
+        }),
     }),
 });
 
@@ -60,4 +75,6 @@ export const {
     useUpdatePartMasterMutation,
     useDeletePartMasterMutation,
     useGetInventoryHistoryQuery,
+    useGetAssetsQuery,
+    useTransferAssetsMutation,
 } = inventoryApiSlice;

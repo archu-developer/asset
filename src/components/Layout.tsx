@@ -16,7 +16,8 @@ import {
     Cpu,
     Landmark,
     Wrench,
-    Menu
+    Menu,
+    QrCode
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
@@ -64,6 +65,7 @@ const Layout = () => {
             title: 'OPERATIONS',
             items: [
                 { name: 'Stock Inventory', href: '/inventory', icon: Package },
+                { name: 'Asset Registry', href: '/inventory/assets', icon: QrCode },
                 { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
                 { name: 'Logistics', href: '/movement', icon: ArrowLeftRight },
             ]

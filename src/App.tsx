@@ -22,6 +22,7 @@ import InvoiceDetailsPage from './pages/SalesService/InvoiceDetailsPage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
 import EditPartPage from './pages/Inventory/EditPartPage';
 import PartDetailsPage from './pages/Inventory/PartDetailsPage';
+import AssetRegistry from './pages/Inventory/AssetRegistry';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -42,6 +43,7 @@ function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="inventory" element={<Inventory />} />
+        <Route path="inventory/assets" element={<AssetRegistry />} />
         <Route path="inventory/view/:id" element={<PartDetailsPage />} />
         <Route path="inventory/define" element={<DefinePartPage />} />
         <Route path="inventory/edit/:id" element={<EditPartPage />} />
