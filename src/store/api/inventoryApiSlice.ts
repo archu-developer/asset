@@ -18,6 +18,10 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             query: (id) => `/inventory/catalog/${id}`,
             providesTags: (_result, _error, id) => [{ type: 'PartMaster', id }],
         }),
+        getAssetById: builder.query<any, number>({
+            query: (id) => `/assets/id/${id}`,
+            providesTags: (_result, _error, id) => [{ type: 'Assets', id }],
+        }),
         createPartMaster: builder.mutation({
             query: (newPart) => ({
                 url: '/inventory/catalog',
@@ -76,5 +80,6 @@ export const {
     useDeletePartMasterMutation,
     useGetInventoryHistoryQuery,
     useGetAssetsQuery,
+    useGetAssetByIdQuery,
     useTransferAssetsMutation,
 } = inventoryApiSlice;

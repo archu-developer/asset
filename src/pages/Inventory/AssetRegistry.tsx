@@ -17,13 +17,11 @@ import {
 } from 'lucide-react';
 import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
 import { cn } from '../../utils/cn';
-import TransferAssetsModal from '../../components/Inventory/TransferAssetsModal';
 
 const AssetRegistry = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedAssetIds, setSelectedAssetIds] = useState<Set<number>>(new Set());
-    const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
 
     const { data: assets, isLoading, refetch } = useGetAssetsQuery();
 
@@ -110,7 +108,7 @@ const AssetRegistry = () => {
                 </div>
                 {selectedAssetIds.size > 0 && (
                     <button
-                        onClick={() => setIsTransferModalOpen(true)}
+                        onClick={() => navigate('/inventory/assets/transfer', { state: { selectedAssets } })}
                         className="btn-primary h-11 px-6 shadow-blue-500/20 animate-in fade-in zoom-in-95"
                     >
                         <ArrowRightLeft className="w-4 h-4" />
@@ -223,15 +221,6 @@ const AssetRegistry = () => {
                 </div>
             </div>
 
-            <TransferAssetsModal
-                isOpen={isTransferModalOpen}
-                onClose={() => setIsTransferModalOpen(false)}
-                selectedAssets={selectedAssets}
-                onSuccess={() => {
-                    setSelectedAssetIds(new Set());
-                    refetch();
-                }}
-            />
         </div>
     );
 };
