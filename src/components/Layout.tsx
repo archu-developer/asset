@@ -57,7 +57,7 @@ const Layout = () => {
         {
             title: 'RETAIL & SALES',
             items: [
-                { name: 'Stock Transfer', href: '/sales', icon: ArrowLeftRight },
+                { name: 'Sales Invoice', href: '/sales', icon: ArrowLeftRight },
                 { name: 'Organization', href: '/branches', icon: GitBranch },
             ]
         },

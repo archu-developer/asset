@@ -153,8 +153,8 @@ const NewInvoicePage: React.FC = () => {
             setSuccess(true);
             setTimeout(() => navigate('/sales'), 2000);
         } catch (err: any) {
-            console.error('Transfer failed:', err);
-            setError(err.data?.Message || err.data?.Detailed || 'An unexpected error occurred during transfer. Please verify stock levels.');
+            console.error('Invoice creation failed:', err);
+            setError(err.data?.Message || err.data?.Detailed || 'An unexpected error occurred during invoice generation. Please verify stock levels.');
         }
     };
 
@@ -165,10 +165,10 @@ const NewInvoicePage: React.FC = () => {
                     <CheckCircle2 className="w-12 h-12 text-emerald-600" />
                 </div>
                 <div className="text-center">
-                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Transfer Initiated!</h2>
-                    <p className="text-slate-500 font-bold mt-2 text-lg">Stock transfer has been finalized and stock updated.</p>
+                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Invoice Generated!</h2>
+                    <p className="text-slate-500 font-bold mt-2 text-lg">The sales invoice has been finalized and stock updated.</p>
                 </div>
-                <p className="text-slate-400 font-bold text-sm">Redirecting to Transfer Center...</p>
+                <p className="text-slate-400 font-bold text-sm">Redirecting to Sales Hub...</p>
             </div>
         );
     }
@@ -187,10 +187,10 @@ const NewInvoicePage: React.FC = () => {
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tight">New Stock Transfer</h1>
+                        <h1 className="text-4xl font-black text-slate-900 tracking-tight">New Sales Invoice</h1>
                         <p className="text-slate-500 font-bold flex items-center gap-2 mt-1 uppercase text-[10px] tracking-widest">
                             <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
-                            Branch Stock Transfer Protocol
+                            Customer Sales & Invoicing Protocol
                         </p>
                     </div>
                 </div>
@@ -210,7 +210,7 @@ const NewInvoicePage: React.FC = () => {
                         <X className="w-5 h-5 text-red-600" />
                     </div>
                     <div>
-                        <h4 className="font-black text-red-900 uppercase text-xs tracking-widest mb-1">Transfer Protocol Fault</h4>
+                        <h4 className="font-black text-red-900 uppercase text-xs tracking-widest mb-1">Invoice Protocol Fault</h4>
                         <p className="text-red-700 font-bold text-sm leading-relaxed">{error}</p>
                     </div>
                 </div>
@@ -227,7 +227,7 @@ const NewInvoicePage: React.FC = () => {
 
                         <div className="space-y-6">
                             <div className="space-y-2">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Dispatch Source Branch</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Customer / Branch Location</label>
                                 <select
                                     value={branchId}
                                     onChange={(e) => {
@@ -259,12 +259,12 @@ const NewInvoicePage: React.FC = () => {
                                 {isLoading ? (
                                     <>
                                         <Loader2 className="w-5 h-5 animate-spin" />
-                                        Authorizing Transfer...
+                                        Processing Invoice...
                                     </>
                                 ) : (
                                     <>
                                         <CreditCard className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                        Authorize Transfer
+                                        Finalize Invoice
                                     </>
                                 )}
                             </button>
@@ -273,10 +273,10 @@ const NewInvoicePage: React.FC = () => {
                 </div>
 
                 <div className="bg-blue-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-blue-500/20">
-                    <h4 className="font-black text-lg mb-2">Transfer Logic</h4>
+                    <h4 className="font-black text-lg mb-2">Billing Logic</h4>
                     <p className="text-blue-100 text-xs font-bold leading-relaxed opacity-80 uppercase tracking-widest">
-                        Stock is automatically reserved and deducted upon final confirmation.
-                        Ensure the source branch has sufficient inventory.
+                        Stock is automatically reserved and deducted upon invoice finalization.
+                        Ensure the selected location has sufficient inventory.
                     </p>
                 </div>
 
