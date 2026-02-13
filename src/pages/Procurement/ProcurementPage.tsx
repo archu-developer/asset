@@ -18,17 +18,15 @@ import {
     useDeclineProcurementRequestMutation,
     useReceiveProcurementAssetsMutation
 } from '../../store/api/procurementApiSlice';
-import ReceiveAssetsModal from '../../components/Procurement/ReceiveAssetsModal';
+// Removed ReceiveAssetsModal import as it's no longer used in this page
 
 const ProcurementPage = () => {
     const navigate = useNavigate();
     const { data: requests, isLoading } = useGetProcurementRequestsQuery();
     const [approveRequest, { isLoading: isApproving }] = useApproveProcurementRequestMutation();
     const [declineRequest, { isLoading: isDeclining }] = useDeclineProcurementRequestMutation();
-    const [receiveAssets, { isLoading: isReceiving }] = useReceiveProcurementAssetsMutation();
 
     const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [isReceiveModalOpen, setIsReceiveModalOpen] = useState(false);
 
     const currentRequest = useMemo(() => {
         return requests?.find((r: any) => r.id === selectedId);
@@ -70,20 +68,7 @@ const ProcurementPage = () => {
     };
 
     const handleMarkDelivered = (id: number) => {
-        // Instead of direct API call, open Modal
-        setSelectedId(id); // Ensure selected
-        setIsReceiveModalOpen(true);
-    };
-
-    const handleReceiveSubmit = async (assets: any[]) => {
-        if (!currentRequest) return;
-        try {
-            await receiveAssets({ id: currentRequest.id, assets }).unwrap();
-            setIsReceiveModalOpen(false);
-        } catch (err) {
-            console.error('Failed to receive assets:', err);
-            throw err; // Modal handles error display
-        }
+        navigate(`/procurement/receive/${id}`);
     };
 
     const handleDecline = async (id: number) => {
@@ -177,10 +162,9 @@ const ProcurementPage = () => {
                                                         e.stopPropagation();
                                                         handleMarkDelivered(req.id);
                                                     }}
-                                                    disabled={isReceiving && selectedId === req.id}
-                                                    className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-[9px] font-black uppercase tracking-wider hover:bg-amber-700 transition-all shadow-md shadow-amber-500/10 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                                    className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-[9px] font-black uppercase tracking-wider hover:bg-amber-700 transition-all shadow-md shadow-amber-500/10 flex items-center gap-2"
                                                 >
-                                                    {isReceiving && selectedId === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Mark Delivered"}
+                                                    Mark Delivered
                                                 </button>
                                             ) : req.status?.trim().toUpperCase() === 'RECEIVED' ? (
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[9px] font-black uppercase shadow-md shadow-emerald-500/10">
@@ -227,10 +211,9 @@ const ProcurementPage = () => {
                                 {currentRequest.status?.trim().toUpperCase() === 'APPROVED' && (
                                     <button
                                         onClick={() => handleMarkDelivered(currentRequest.id)}
-                                        disabled={isReceiving}
-                                        className="w-full h-12 bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 hover:bg-amber-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                                        className="w-full h-12 bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 hover:bg-amber-700 transition-all flex items-center justify-center"
                                     >
-                                        {isReceiving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Mark Delivered"}
+                                        Mark Delivered
                                     </button>
                                 )}
                                 {currentRequest.status?.trim().toUpperCase().startsWith('PENDING') && (
@@ -272,12 +255,7 @@ const ProcurementPage = () => {
                 </div>
             </div>
 
-            <ReceiveAssetsModal
-                isOpen={isReceiveModalOpen}
-                onClose={() => setIsReceiveModalOpen(false)}
-                procurementRequest={currentRequest}
-                onSubmit={handleReceiveSubmit}
-            />
+            {/* Removed ReceiveAssetsModal as it is now a separate page */}
         </div>
     );
 };

@@ -12,6 +12,7 @@ import Users from './pages/Users/UserList';
 import Settings from './pages/Settings/SettingsPage';
 import Procurement from './pages/Procurement/ProcurementPage';
 import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
+import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
 import Movement from './pages/Movement/MovementPage';
 import Compliance from './pages/Compliance/CompliancePage';
 import FinancialHub from './pages/Financial/FinancialHub';
@@ -53,6 +54,7 @@ function AppRoutes() {
         <Route path="inventory/edit/:id" element={<EditPartPage />} />
         <Route path="procurement" element={<Procurement />} />
         <Route path="procurement/new" element={<CreateRequisitionPage />} />
+        <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
         <Route path="movement" element={<Movement />} />
         <Route path="compliance" element={<Compliance />} />
         <Route path="branches" element={<Branches />} />
