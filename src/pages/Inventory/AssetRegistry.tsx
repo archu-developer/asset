@@ -10,6 +10,7 @@ import {
     User,
     Monitor,
     ShieldAlert,
+    ShieldCheck,
     ArrowRightLeft,
     CheckSquare,
     Square,
@@ -151,14 +152,15 @@ const AssetRegistry = () => {
                                 <th>Location</th>
                                 <th>Status</th>
                                 <th>Warranty</th>
+                                <th>Insurance</th>
                                 <th className="text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
-                                <tr><td colSpan={7} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Loading Registry...</td></tr>
+                                <tr><td colSpan={8} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Loading Registry...</td></tr>
                             ) : filteredAssets.length === 0 ? (
-                                <tr><td colSpan={7} className="text-center py-12 text-[10px] font-black uppercase tracking-widest text-slate-400">No Assets Found</td></tr>
+                                <tr><td colSpan={8} className="text-center py-12 text-[10px] font-black uppercase tracking-widest text-slate-400">No Assets Found</td></tr>
                             ) : (
                                 filteredAssets.map((asset: any) => (
                                     <tr key={asset.id} className={cn("group hover:bg-slate-50 transition-colors", selectedAssetIds.has(asset.id) && "bg-blue-50/30")}>
@@ -203,6 +205,18 @@ const AssetRegistry = () => {
                                         <td>
                                             <div className="ml-1 text-[10px] font-bold uppercase tracking-wide">
                                                 {getWarrantyStatus(asset.warrantyEndDate) || <span className="text-slate-300">-</span>}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="ml-1 text-[10px] font-bold uppercase tracking-wide">
+                                                {asset.insuranceProvider ? (
+                                                    <span className="text-blue-500 font-black flex items-center gap-1">
+                                                        <ShieldCheck className="w-3 h-3 text-blue-600" />
+                                                        {asset.insuranceProvider}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-300">-</span>
+                                                )}
                                             </div>
                                         </td>
                                         <td className="text-right">

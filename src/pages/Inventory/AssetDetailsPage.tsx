@@ -153,6 +153,13 @@ const AssetDetailsPage = () => {
                                     {asset.warrantyEndDate ? `Covered until ${new Date(asset.warrantyEndDate).toLocaleDateString()}` : 'No Warranty Info'}
                                 </div>
                             </div>
+                            <div className="space-y-1">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Insurance Protection</p>
+                                <div className="flex items-center gap-1.5 text-sm font-bold text-blue-600">
+                                    <ShieldCheck className="w-3.5 h-3.5" />
+                                    {asset.insuranceProvider ? `${asset.insuranceProvider} (${asset.insurancePolicyNumber || 'N/A'})` : 'Global/Uninsured'}
+                                </div>
+                            </div>
                         </div>
                     </section>
 

@@ -45,6 +45,10 @@ const ReceiveProcurementPage = () => {
                 warrantyProvider: '',
                 warrantyStartDate: '',
                 warrantyEndDate: '',
+                insuranceProvider: '',
+                insurancePolicyNumber: '',
+                insuranceStartDate: '',
+                insuranceEndDate: '',
                 purchaseCost: (procurementRequest.estimatedCost && procurementRequest.quantity)
                     ? procurementRequest.estimatedCost / procurementRequest.quantity
                     : 0
@@ -173,55 +177,92 @@ const ReceiveProcurementPage = () => {
                     <div className="ent-card p-6 bg-white border-slate-200/60 shadow-sm">
                         <form id="receive-form" onSubmit={handleSubmit} className="space-y-6">
                             <div className="grid grid-cols-12 gap-4 text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 pb-2">
-                                <div className="col-span-1">#</div>
-                                <div className="col-span-4">Serial Identifier</div>
-                                <div className="col-span-7">Warranty Configuration</div>
+                                <div className="col-span-1 text-center">#</div>
+                                <div className="col-span-2">Serial Identifier</div>
+                                <div className="col-span-4">Warranty Configuration</div>
+                                <div className="col-span-5 text-right pr-4">Insurance Protocol</div>
                             </div>
 
                             <div className="space-y-4">
                                 {assets.map((asset, index) => (
                                     <div key={index} className="grid grid-cols-12 gap-4 items-start p-4 bg-slate-50/50 rounded-xl border border-slate-100/50 hover:border-blue-200 transition-all">
-                                        <div className="col-span-1 pt-2 text-center font-black text-slate-300 text-sm">
+                                        <div className="col-span-1 pt-4 text-center font-black text-slate-300 text-sm">
                                             {String(index + 1).padStart(2, '0')}
                                         </div>
-                                        <div className="col-span-4">
-                                            <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">Serial Number</label>
+                                        <div className="col-span-2 pt-4">
                                             <input
                                                 type="text"
-                                                placeholder="REQUIRED"
-                                                className="w-full h-10 px-3 text-sm font-black text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 uppercase tabular-nums shadow-sm"
+                                                placeholder="SERIAL #"
+                                                className="w-full h-11 px-3 text-sm font-black text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 uppercase tabular-nums shadow-sm transition-all"
                                                 value={asset.serialNumber}
                                                 onChange={(e) => handleChange(index, 'serialNumber', e.target.value)}
                                                 required
                                             />
                                         </div>
-                                        <div className="col-span-7 grid grid-cols-2 gap-3">
+                                        <div className="col-span-4 grid grid-cols-2 gap-3 p-1">
                                             <div className="col-span-2">
-                                                <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">Warranty Provider</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="VENDOR/OEM"
-                                                    className="w-full h-10 px-3 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm"
+                                                    placeholder="Manufacturer Warranty Provider"
+                                                    className="w-full h-10 px-3 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all placeholder:text-slate-300"
                                                     value={asset.warrantyProvider}
                                                     onChange={(e) => handleChange(index, 'warrantyProvider', e.target.value)}
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">Start Date</label>
+                                                <label className="text-[8px] font-black text-slate-400 uppercase mb-0.5 block ml-1">Warr. Start</label>
                                                 <input
                                                     type="date"
-                                                    className="w-full h-10 px-2 text-xs font-black text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm"
+                                                    className="w-full h-9 px-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all"
                                                     value={asset.warrantyStartDate}
                                                     onChange={(e) => handleChange(index, 'warrantyStartDate', e.target.value)}
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">End Date</label>
+                                                <label className="text-[8px] font-black text-slate-400 uppercase mb-0.5 block ml-1">Warr. End</label>
                                                 <input
                                                     type="date"
-                                                    className="w-full h-10 px-2 text-xs font-black text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm"
+                                                    className="w-full h-9 px-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all"
                                                     value={asset.warrantyEndDate}
                                                     onChange={(e) => handleChange(index, 'warrantyEndDate', e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="col-span-5 grid grid-cols-2 gap-3 p-1 bg-blue-50/30 rounded-lg border border-blue-100/30">
+                                            <div className="col-span-1">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Insurance Carrier"
+                                                    className="w-full h-10 px-3 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all placeholder:text-slate-300"
+                                                    value={asset.insuranceProvider}
+                                                    onChange={(e) => handleChange(index, 'insuranceProvider', e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-span-1">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Policy Identifier"
+                                                    className="w-full h-10 px-3 text-[11px] font-black text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all placeholder:text-slate-300"
+                                                    value={asset.insurancePolicyNumber}
+                                                    onChange={(e) => handleChange(index, 'insurancePolicyNumber', e.target.value)}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[8px] font-black text-slate-400 uppercase mb-0.5 block ml-1 text-blue-600/60">Ins. Start</label>
+                                                <input
+                                                    type="date"
+                                                    className="w-full h-9 px-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all"
+                                                    value={asset.insuranceStartDate}
+                                                    onChange={(e) => handleChange(index, 'insuranceStartDate', e.target.value)}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[8px] font-black text-slate-400 uppercase mb-0.5 block ml-1 text-blue-600/60">Ins. End</label>
+                                                <input
+                                                    type="date"
+                                                    className="w-full h-9 px-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 shadow-sm transition-all"
+                                                    value={asset.insuranceEndDate}
+                                                    onChange={(e) => handleChange(index, 'insuranceEndDate', e.target.value)}
                                                 />
                                             </div>
                                         </div>
@@ -261,8 +302,8 @@ const ReceiveProcurementPage = () => {
                         </form>
                     </div>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 
