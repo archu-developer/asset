@@ -52,8 +52,24 @@ const MovementPage = () => {
 
     const filteredParts = parts?.filter((p: any) =>
         p.partName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.partNumber.toLowerCase().includes(searchQuery.toLowerCase())
+        p.partNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.category?.name?.toLowerCase().includes(searchQuery.toLowerCase())
     );
+
+    const getBranchName = (id: number) => {
+        const branch = branches?.find((b: any) => b.id === id);
+        return branch ? `${branch.name}` : `B${id}`;
+    };
+
+    const getPartName = (partId: number) => {
+        const part = parts?.find((p: any) => p.id === partId);
+        return part ? part.partName : `Part #${partId}`;
+    };
+
+    const getPartNumber = (partId: number) => {
+        const part = parts?.find((p: any) => p.id === partId);
+        return part ? part.partNumber : `PN-${partId}`;
+    };
 
     return (
         <div className="space-y-8 animate-fade-in relative pb-12">
@@ -211,7 +227,7 @@ const MovementPage = () => {
                                             <tr key={part.id} className={cn(selectedPartId === part.id && "bg-blue-50/50")}>
                                                 <td><span className="font-mono text-[11px] font-black text-blue-600 uppercase tracking-tighter bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{part.partNumber}</span></td>
                                                 <td className="text-[13px] font-bold text-slate-900">{part.partName}</td>
-                                                <td className="text-[11px] text-slate-500 font-bold uppercase">{part.category}</td>
+                                                <td className="hidden lg:table-cell text-[11px] text-slate-500 font-bold uppercase">{part.category?.name || 'Uncategorized'}</td>
                                                 <td className="text-right">
                                                     <button
                                                         onClick={() => setSelectedPartId(part.id)}
@@ -242,6 +258,7 @@ const MovementPage = () => {
                                 <thead className="sticky top-0 bg-slate-50 z-10">
                                     <tr>
                                         <th>Request</th>
+                                        <th>Part Entity</th>
                                         <th>Node Transit</th>
                                         <th>Quantity</th>
                                         <th>Status</th>
@@ -254,15 +271,21 @@ const MovementPage = () => {
                                     ) : (
                                         pending?.map((entry: any) => (
                                             <tr key={entry.id}>
-                                                <td className="font-mono text-[11px] font-black text-slate-500 uppercase">MOV-{entry.id.toString().padStart(4, '0')}</td>
+                                                <td className="font-mono text-[11px] font-black text-slate-500 uppercase whitespace-nowrap">MOV-{entry.id.toString().padStart(4, '0')}</td>
                                                 <td>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-[12px] font-bold text-slate-900">B{entry.sourceBranchId}</span>
-                                                        <ArrowRight className="w-3.5 h-3.5 text-slate-300" />
-                                                        <span className="text-[12px] font-black text-blue-600">B{entry.targetBranchId}</span>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-[12px] font-black text-slate-900">{getPartName(entry.partMasterId)}</span>
+                                                        <span className="text-[10px] font-bold text-blue-600 uppercase tabular-nums">{getPartNumber(entry.partMasterId)}</span>
                                                     </div>
                                                 </td>
-                                                <td className="text-[13px] font-black text-slate-900">{entry.quantity} Units</td>
+                                                <td>
+                                                    <div className="flex items-center gap-2 whitespace-nowrap">
+                                                        <span className="text-[11px] font-bold text-slate-600 uppercase" title={getBranchName(entry.sourceBranchId)}>{getBranchName(entry.sourceBranchId)}</span>
+                                                        <ArrowRight className="w-3.5 h-3.5 text-slate-300" />
+                                                        <span className="text-[11px] font-black text-blue-600 uppercase" title={getBranchName(entry.targetBranchId)}>{getBranchName(entry.targetBranchId)}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="text-[13px] font-black text-slate-900 whitespace-nowrap">{entry.quantity} Units</td>
                                                 <td>
                                                     <span className={cn(
                                                         "px-2 py-0.5 rounded text-[10px] font-black uppercase",
