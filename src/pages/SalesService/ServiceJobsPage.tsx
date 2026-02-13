@@ -1,4 +1,4 @@
-import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Wrench,
     AlertCircle,
@@ -9,34 +9,19 @@ import {
     ChevronRight,
     Calendar,
     Settings,
-    XCircle,
     Car,
     Building2
 } from 'lucide-react';
 import {
     useGetJobCardsQuery,
-    useCreateJobCardMutation,
     useResolveJobMutation,
-    useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
-import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { cn } from '../../utils/cn';
 
 const ServiceJobsPage = () => {
+    const navigate = useNavigate();
     const { data: jobCards, isLoading } = useGetJobCardsQuery();
-    const { data: customers } = useGetCustomersQuery();
-    const { data: branches } = useGetBranchesQuery();
-    const [createJobCard] = useCreateJobCardMutation();
     const [resolveJob] = useResolveJobMutation();
-
-    const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
-    const [newJob, setNewJob] = React.useState({
-        branchId: '',
-        customerId: '',
-        vehicleId: '',
-        complaint: '',
-        diagnosis: ''
-    });
 
     const getStatusColor = (status: string | number) => {
         const s = typeof status === 'number' ?
@@ -52,27 +37,7 @@ const ServiceJobsPage = () => {
         }
     };
 
-    const handleCreateJob = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            await createJobCard({
-                branchId: parseInt(newJob.branchId),
-                customerId: parseInt(newJob.customerId),
-                vehicleId: parseInt(newJob.vehicleId),
-                complaint: newJob.complaint,
-                diagnosis: newJob.diagnosis,
-                reportedDate: new Date().toISOString(),
-                status: 0 // Reported
-            }).unwrap();
-            setIsCreateModalOpen(false);
-            setNewJob({ branchId: '', customerId: '', vehicleId: '', complaint: '', diagnosis: '' });
-        } catch (err) {
-            console.error('Failed to create job card:', err);
-        }
-    };
 
-    const selectedCustomer = customers?.find(c => c.id === parseInt(newJob.customerId));
-    const customerVehicles = selectedCustomer?.vehicles || [];
 
     return (
         <div className="space-y-8 animate-fade-in pb-12">
@@ -86,7 +51,7 @@ const ServiceJobsPage = () => {
                     </p>
                 </div>
                 <button
-                    onClick={() => setIsCreateModalOpen(true)}
+                    onClick={() => navigate('/service-jobs/intake')}
                     className="btn-primary h-11 shadow-blue-500/20 px-6 group"
                 >
                     <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
@@ -192,75 +157,7 @@ const ServiceJobsPage = () => {
                 </div>
             </div>
 
-            {/* Create Job Modal */}
-            {isCreateModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="w-full max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="p-8 border-b border-slate-100 bg-white">
-                            <div className="flex items-center justify-between mb-2">
-                                <h3 className="text-2xl font-black text-slate-900 tracking-tight">Open Job Protocol</h3>
-                                <button onClick={() => setIsCreateModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
-                                    <XCircle className="w-6 h-6 text-slate-400" />
-                                </button>
-                            </div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Service Intake Configuration</p>
-                        </div>
-                        <form onSubmit={handleCreateJob} className="p-8 space-y-6">
-                            <div className="grid grid-cols-1 gap-6">
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Service Branch</label>
-                                    <select
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500"
-                                        value={newJob.branchId}
-                                        onChange={(e) => setNewJob({ ...newJob, branchId: e.target.value })}
-                                        required
-                                    >
-                                        <option value="">Select Branch...</option>
-                                        {branches?.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Customer Record</label>
-                                    <select
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500"
-                                        value={newJob.customerId}
-                                        onChange={(e) => setNewJob({ ...newJob, customerId: e.target.value, vehicleId: '' })}
-                                        required
-                                    >
-                                        <option value="">Select Customer...</option>
-                                        {customers?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Vehicle Unit</label>
-                                    <select
-                                        className="w-full h-12 bg-slate-100 border-none rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500"
-                                        value={newJob.vehicleId}
-                                        onChange={(e) => setNewJob({ ...newJob, vehicleId: e.target.value })}
-                                        required
-                                        disabled={!newJob.customerId}
-                                    >
-                                        <option value="">Select Vehicle...</option>
-                                        {customerVehicles.map((v: any) => <option key={v.id} value={v.id}>{v.model} ({v.vehicleNumber})</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Complaint Log</label>
-                                    <textarea
-                                        className="w-full bg-slate-100 border-none rounded-xl p-4 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500 h-24"
-                                        placeholder="Describe technical observations..."
-                                        value={newJob.complaint}
-                                        onChange={(e) => setNewJob({ ...newJob, complaint: e.target.value })}
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <button type="submit" className="w-full h-14 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-widest shadow-2xl shadow-slate-900/10 hover:bg-blue-600 transition-all">Submit Protocol</button>
-                        </form>
-                    </div>
-                </div>
-            )}
+            {/* Modal removed as it’s now a separate page */}
         </div>
     );
 };

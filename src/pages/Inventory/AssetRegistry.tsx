@@ -23,7 +23,7 @@ const AssetRegistry = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedAssetIds, setSelectedAssetIds] = useState<Set<number>>(new Set());
 
-    const { data: assets, isLoading, refetch } = useGetAssetsQuery();
+    const { data: assets, isLoading } = useGetAssetsQuery();
 
     const filteredAssets = useMemo(() => {
         if (!assets) return [];

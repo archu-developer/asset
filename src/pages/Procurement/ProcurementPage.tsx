@@ -15,8 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     useGetProcurementRequestsQuery,
     useApproveProcurementRequestMutation,
-    useDeclineProcurementRequestMutation,
-    useReceiveProcurementAssetsMutation
+    useDeclineProcurementRequestMutation
 } from '../../store/api/procurementApiSlice';
 // Removed ReceiveAssetsModal import as it's no longer used in this page
 
