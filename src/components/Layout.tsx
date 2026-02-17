@@ -5,11 +5,9 @@ import {
     LayoutDashboard,
     Package,
     GitBranch,
-    Users,
     LogOut,
     ChevronLeft,
     User,
-    Settings,
     ShoppingCart,
     ArrowLeftRight,
     ClipboardCheck,
@@ -86,13 +84,6 @@ const Layout = () => {
             title: 'GOVERNANCE',
             items: [
                 { name: 'Audit & Compliance', href: '/compliance', icon: ClipboardCheck },
-            ]
-        },
-        {
-            title: 'ADMINISTRATION',
-            items: [
-                { name: 'User Management', href: '/users', icon: Users },
-                { name: 'System Settings', href: '/settings', icon: Settings },
             ]
         }
     ];

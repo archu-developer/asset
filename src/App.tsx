@@ -8,8 +8,6 @@ import Inventory from './pages/Inventory/InventoryCatalog';
 import Branches from './pages/Branches/BranchList';
 import CreateOrganization from './pages/Branches/CreateOrganization';
 import BranchDetails from './pages/Branches/BranchDetails';
-import Users from './pages/Users/UserList';
-import Settings from './pages/Settings/SettingsPage';
 import Procurement from './pages/Procurement/ProcurementPage';
 import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
 import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
@@ -62,8 +60,6 @@ function AppRoutes() {
         <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
-        <Route path="users" element={<Users />} />
-        <Route path="settings" element={<Settings />} />
         <Route path="financial" element={<FinancialHub />} />
         <Route path="service-jobs" element={<ServiceJobs />} />
         <Route path="service-jobs/intake" element={<IntakeJobPage />} />
