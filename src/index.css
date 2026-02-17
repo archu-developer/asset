@@ -77,11 +77,20 @@
 
   /* Table Elevation */
   .ent-table-container {
-    @apply bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto backdrop-blur-sm bg-white/90;
+    @apply bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto backdrop-blur-sm bg-white/90 scrollbar-hide;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
   }
 
   .ent-table {
-    @apply w-full text-left border-collapse;
+    @apply w-full text-left border-collapse min-w-[800px] lg:min-w-full;
   }
 
   .ent-table thead tr {

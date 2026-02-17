@@ -249,26 +249,26 @@ const Dashboard = () => {
         <div className="space-y-8 animate-fade-in pb-12">
 
             {/* High-Fidelity KPIs */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {kpis.map((kpi) => (
-                    <div key={kpi.label} className="ent-card p-6 group hover:border-primary-500/30 transition-all">
+                    <div key={kpi.label} className="ent-card p-4 md:p-6 group hover:border-primary-500/30 transition-all">
                         <div className="flex items-start justify-between">
-                            <div className={cn("p-3 rounded-xl shadow-inner", kpi.bg)}>
-                                <kpi.icon className={cn("w-6 h-6", kpi.color)} />
+                            <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
+                                <kpi.icon className={cn("w-5 h-5 md:w-6 md:h-6", kpi.color)} />
                             </div>
                             <div className={cn(
-                                "flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-black",
+                                "flex items-center gap-1 px-1.5 md:px-2 py-1 rounded-full text-[10px] md:text-[11px] font-black",
                                 kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" :
                                     kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-950"
                             )}>
-                                {kpi.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> :
-                                    kpi.trend === 'down' ? <TrendingDown className="w-3.5 h-3.5" /> : <Activity className="w-3.5 h-3.5" />}
+                                {kpi.trend === 'up' ? <TrendingUp className="w-3 h-3 md:w-3.5 md:h-3.5" /> :
+                                    kpi.trend === 'down' ? <TrendingDown className="w-3 h-3 md:w-3.5 md:h-3.5" /> : <Activity className="w-3 h-3 md:w-3.5 md:h-3.5" />}
                                 {kpi.change}
                             </div>
                         </div>
-                        <div className="mt-6">
-                            <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
-                            <h3 className="text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
+                        <div className="mt-4 md:mt-6">
+                            <p className="text-[9px] md:text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
+                            <h3 className="text-2xl md:text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
                         </div>
                     </div>
                 ))}
@@ -283,7 +283,7 @@ const Dashboard = () => {
                     </h3>
                     <button className="text-[10px] font-black text-primary-500 uppercase tracking-widest hover:underline">Last 7 Days</button>
                 </div>
-                <div className="p-8">
+                <div className="p-4 md:p-8">
                     {(!financialData || isLoading) ? (
                         <div className="h-64 flex items-center justify-center">
                             <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />

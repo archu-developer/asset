@@ -36,71 +36,71 @@ const SalesHub: React.FC = () => {
         <div className="space-y-8 pb-12">
             {/* Context Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <div className="flex items-center gap-2 mb-2">
-                        <span className="h-px w-8 bg-primary-500"></span>
-                        <span className="text-[10px] font-black text-primary-500 uppercase tracking-[0.2em]">Sales Operations</span>
+                <div className="text-center md:text-left">
+                    <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                        <span className="h-px w-6 md:w-8 bg-primary-500"></span>
+                        <span className="text-[9px] md:text-[10px] font-black text-primary-500 uppercase tracking-[0.2em]">Sales Operations</span>
                     </div>
-                    <h1 className="text-4xl font-black text-slate-900 tracking-tight">Sales & Invoicing Hub</h1>
-                    <p className="text-slate-800 font-bold mt-1 max-w-xl">Generate customer invoices, track payments, and manage sales records.</p>
+                    <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Sales & Invoicing Hub</h1>
+                    <p className="text-slate-800 font-bold mt-1 max-w-xl text-sm md:text-base">Generate customer invoices, track payments, and manage sales records.</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
                     <button
                         onClick={() => navigate('/sales/new-invoice')}
-                        className="flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl text-sm font-black hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20"
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl text-sm font-black hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20 w-full sm:w-auto"
                     >
                         <Plus className="w-4 h-4" />
-                        New Sales Invoice
+                        New Invoice
                     </button>
                     <button
                         onClick={() => navigate('/sales/new-customer')}
-                        className="flex items-center gap-2 px-6 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-black hover:bg-slate-50 transition-all shadow-sm"
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-sm font-black hover:bg-slate-50 transition-all shadow-sm w-full sm:w-auto"
                     >
                         <Plus className="w-4 h-4" />
-                        New Customer
+                        Add Customer
                     </button>
                 </div>
             </div>
 
             {/* KPI Matrix */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {stats.map((stat) => (
-                    <div key={stat.label} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm relative group overflow-hidden">
-                        <div className={cn("absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full opacity-10 transition-transform group-hover:scale-110", stat.bg)} />
+                    <div key={stat.label} className="bg-white p-4 md:p-6 rounded-3xl border border-slate-200 shadow-sm relative group overflow-hidden">
+                        <div className={cn("absolute top-0 right-0 w-20 md:w-24 h-20 md:h-24 -mr-6 md:-mr-8 -mt-6 md:-mt-8 rounded-full opacity-10 transition-transform group-hover:scale-110", stat.bg)} />
                         <div className="flex items-start justify-between mb-4">
-                            <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center", stat.bg)}>
-                                <stat.icon className={cn("w-6 h-6", stat.color)} />
+                            <div className={cn("w-10 h-10 md:w-12 md:h-12 rounded-2xl flex items-center justify-center", stat.bg)}>
+                                <stat.icon className={cn("w-5 h-5 md:w-6 md:h-6", stat.color)} />
                             </div>
-                            <span className="text-[10px] font-black text-emerald-500 bg-emerald-50 px-2 py-1 rounded-full flex items-center gap-1">
-                                <TrendingUp className="w-3 h-3" /> +8%
+                            <span className="text-[9px] md:text-[10px] font-black text-emerald-500 bg-emerald-50 px-2 py-1 rounded-full flex items-center gap-1">
+                                <TrendingUp className="w-2.5 h-2.5 md:w-3 md:h-3" /> +8%
                             </span>
                         </div>
                         <div className="space-y-1">
-                            <p className="text-[11px] font-black text-slate-700 uppercase tracking-widest">{stat.label}</p>
-                            <h3 className="text-3xl font-black text-slate-900">{stat.value}</h3>
+                            <p className="text-[10px] md:text-[11px] font-black text-slate-700 uppercase tracking-widest">{stat.label}</p>
+                            <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{stat.value}</h3>
                         </div>
                     </div>
                 ))}
             </div>
 
             {/* Hub Navigation */}
-            <div className="flex items-center gap-2 p-1.5 bg-slate-200/50 rounded-2xl w-fit border border-slate-200 backdrop-blur-md">
+            <div className="flex items-center gap-2 p-1 bg-slate-200/50 rounded-2xl w-full sm:w-fit border border-slate-200 backdrop-blur-md overflow-x-auto scrollbar-hide">
                 {[
-                    { id: 'overview', label: 'Sales Overview', icon: LayoutDashboard },
+                    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
                     { id: 'customers', label: 'Customers', icon: Users },
                 ].map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as any)}
                         className={cn(
-                            "flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all",
+                            "flex items-center gap-2 px-4 md:px-6 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-black transition-all whitespace-nowrap",
                             activeTab === tab.id
                                 ? "bg-white text-primary-500 shadow-md shadow-slate-200/50"
                                 : "text-slate-800 hover:text-slate-700"
                         )}
                     >
                         {/* @ts-ignore */}
-                        <tab.icon className="w-4 h-4" />
+                        <tab.icon className="w-3.5 h-3.5 md:w-4 md:h-4" />
                         {tab.label}
                     </button>
                 ))}

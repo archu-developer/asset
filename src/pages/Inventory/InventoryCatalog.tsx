@@ -86,18 +86,17 @@ const InventoryCatalog = () => {
             </div>
 
             {/* Matrix Filters */}
-            <div className="ent-card p-3 bg-slate-50 border-slate-200/60 flex flex-wrap items-center gap-4">
-                <div className="relative flex-1 min-w-[300px]">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
+            <div className="ent-card p-2 md:p-3 bg-slate-50 border-slate-200/60 flex flex-wrap items-center gap-4">
+                <div className="relative flex-1 min-w-[200px] md:min-w-[300px]">
+                    <Search className="absolute left-3 md:left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-slate-700" />
                     <input
                         type="text"
-                        placeholder="Search by Number, Name, or Category..."
-                        className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm"
+                        placeholder="Search parts..."
+                        className="ent-input pl-10 md:pl-11 h-10 md:h-12 bg-white border-transparent focus:border-primary-500 shadow-sm text-sm"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-
             </div>
 
             {/* List */}
@@ -126,13 +125,13 @@ const InventoryCatalog = () => {
                                             </span>
                                         </td>
                                         <td>
-                                            <div className="flex items-center gap-4">
-                                                <div className="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 items-center justify-center text-slate-950 border border-slate-200 shadow-sm group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                                            <div className="flex items-center gap-3 md:gap-4">
+                                                <div className="hidden sm:flex w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-100 items-center justify-center text-slate-950 border border-slate-200 shadow-sm group-hover:bg-primary-500 group-hover:text-white transition-colors">
                                                     {getPartIcon(part.category)}
                                                 </div>
                                                 <div>
-                                                    <p className="font-black text-slate-950 text-[14px] leading-tight">{part.partName}</p>
-                                                    <p className="text-[11px] text-slate-800 font-bold uppercase tracking-tight mt-1">Compatible: {part.compatibleModels}</p>
+                                                    <p className="font-black text-slate-950 text-sm md:text-base leading-tight">{part.partName}</p>
+                                                    <p className="text-[10px] md:text-[11px] text-slate-800 font-bold uppercase tracking-tight mt-0.5 md:mt-1">Compatible: {part.compatibleModels}</p>
                                                 </div>
                                             </div>
                                         </td>
