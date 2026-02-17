@@ -63,7 +63,6 @@ const Layout = () => {
                 { name: 'Stock Inventory', href: '/inventory', icon: Package },
                 { name: 'Asset Registry', href: '/inventory/assets', icon: QrCode },
                 { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
-                { name: 'Logistics', href: '/movement', icon: ArrowLeftRight },
             ]
         },
         {
