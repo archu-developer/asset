@@ -14,6 +14,7 @@ import {
     useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import SearchableSelect from '../../components/ui/SearchableSelect';
 
 
 const IntakeJobPage = () => {
@@ -25,7 +26,7 @@ const IntakeJobPage = () => {
     const [newJob, setNewJob] = React.useState({
         branchId: '',
         customerId: '',
-        vehicleId: '',
+        vehicleNumber: '',
         complaint: '',
         diagnosis: ''
     });
@@ -36,7 +37,9 @@ const IntakeJobPage = () => {
             await createJobCard({
                 branchId: parseInt(newJob.branchId),
                 customerId: parseInt(newJob.customerId),
-                vehicleId: parseInt(newJob.vehicleId),
+                vehicleId: 0, // 0 triggers lookup by number in backend
+                vehicleNumberInput: newJob.vehicleNumber,
+                vehicleModelInput: "Unknown Model", // Default
                 complaint: newJob.complaint,
                 diagnosis: newJob.diagnosis,
                 reportedDate: new Date().toISOString(),
@@ -48,8 +51,6 @@ const IntakeJobPage = () => {
         }
     };
 
-    const selectedCustomer = customers?.find(c => c.id === parseInt(newJob.customerId));
-    const customerVehicles = selectedCustomer?.vehicles || [];
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
@@ -75,7 +76,7 @@ const IntakeJobPage = () => {
             <form onSubmit={handleCreateJob} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Configuration Panel */}
                 <div className="lg:col-span-12">
-                    <div className="ent-card overflow-hidden bg-white border-slate-200 shadow-xl shadow-slate-200/50">
+                    <div className="ent-card bg-white border-slate-200 shadow-xl shadow-slate-200/50">
                         <div className="p-8 border-b border-slate-100 bg-slate-50/50">
                             <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.3em]">Job Metadata Configuration</h3>
                         </div>
@@ -86,15 +87,13 @@ const IntakeJobPage = () => {
                                     <Building2 className="w-3.5 h-3.5 text-primary-500" />
                                     Operational Branch
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                <SearchableSelect
+                                    options={branches?.map(b => ({ value: b.id, label: b.name })) || []}
                                     value={newJob.branchId}
-                                    onChange={(e) => setNewJob({ ...newJob, branchId: e.target.value })}
+                                    onChange={(val) => setNewJob({ ...newJob, branchId: val.toString() })}
+                                    placeholder="Select Branch..."
                                     required
-                                >
-                                    <option value="">Select Branch...</option>
-                                    {branches?.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                                </select>
+                                />
                             </div>
 
                             <div className="space-y-4">
@@ -102,15 +101,13 @@ const IntakeJobPage = () => {
                                     <Users className="w-3.5 h-3.5 text-primary-500" />
                                     Retail Client
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                <SearchableSelect
+                                    options={customers?.map(c => ({ value: c.id, label: c.name })) || []}
                                     value={newJob.customerId}
-                                    onChange={(e) => setNewJob({ ...newJob, customerId: e.target.value, vehicleId: '' })}
+                                    onChange={(val) => setNewJob({ ...newJob, customerId: val.toString() })}
+                                    placeholder="Select Customer..."
                                     required
-                                >
-                                    <option value="">Select Customer...</option>
-                                    {customers?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                />
                             </div>
 
                             <div className="space-y-4">
@@ -118,16 +115,15 @@ const IntakeJobPage = () => {
                                     <Car className="w-3.5 h-3.5 text-primary-500" />
                                     Active Vehicle Unit
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all disabled:opacity-50"
-                                    value={newJob.vehicleId}
-                                    onChange={(e) => setNewJob({ ...newJob, vehicleId: e.target.value })}
+                                <input
+                                    type="text"
+                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400"
+                                    placeholder="Enter Vehicle Registration Number..."
+                                    value={newJob.vehicleNumber}
+                                    onChange={(e) => setNewJob({ ...newJob, vehicleNumber: e.target.value })}
                                     required
                                     disabled={!newJob.customerId}
-                                >
-                                    <option value="">Select Vehicle...</option>
-                                    {customerVehicles.map((v: any) => <option key={v.id} value={v.id}>{v.model} ({v.vehicleNumber})</option>)}
-                                </select>
+                                />
                             </div>
                         </div>
 
