@@ -1,8 +1,6 @@
 import {
-    TrendingDown,
     IndianRupee,
     BarChart3,
-    ArrowUpRight,
     Download,
     Activity,
     Landmark
@@ -59,48 +57,48 @@ const FinancialAnalytics = () => {
                             <IndianRupee className="w-4 h-4" />
                         </span>
                     </div>
-                    <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.totalAssetValue)}</p>
+                    <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.networkValuation)}</p>
                     <p className="text-[11px] font-bold text-emerald-600 flex items-center gap-1 mt-1">
-                        <ArrowUpRight className="w-3 h-3" /> +12.4% vs Last Qtr
+                        <Activity className="w-3 h-3" /> Real-time Valuation
                     </p>
                 </div>
 
                 <div className="ent-card p-6 border-l-4 border-l-purple-600">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Sourcing (YTD)</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Gross Revenue (YTD)</span>
                         <span className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
                             <BarChart3 className="w-4 h-4" />
                         </span>
                     </div>
-                    <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.totalInvestment)}</p>
+                    <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.totalRevenue)}</p>
                     <p className="text-[11px] font-bold text-slate-400 mt-1">
-                        Lifetime Acquisition Cost
+                        Synthesized Ledger Total
                     </p>
                 </div>
 
                 <div className="ent-card p-6 border-l-4 border-l-amber-500">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Valuation Adjustments</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Portfolio Breadth</span>
                         <span className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
-                            <TrendingDown className="w-4 h-4" />
+                            <Landmark className="w-4 h-4" />
                         </span>
                     </div>
-                    <p className="text-3xl font-black text-slate-900 tracking-tight">{formatCurrency(dashboard?.ytdDepreciation)}</p>
+                    <p className="text-3xl font-black text-slate-900 tracking-tight">{dashboard?.branchCount || 1}</p>
                     <p className="text-[11px] font-bold text-slate-400 mt-1">
-                        Non-Cash Expense Impact
+                        Active Network Nodes
                     </p>
                 </div>
 
                 <div className="ent-card p-6 border-l-4 border-l-emerald-500 bg-[#020617] text-white">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Portfolio ROI</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total units sold</span>
                         <span className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-500">
                             <Activity className="w-4 h-4" />
                         </span>
                     </div>
-                    <p className="text-3xl font-black tracking-tight">8.2%</p>
+                    <p className="text-3xl font-black tracking-tight">{dashboard?.totalUnitsSold || 0}</p>
                     <p className="text-[11px] font-bold text-emerald-500 flex items-center gap-1 mt-1">
-                        <ArrowUpRight className="w-3 h-3" /> Exceeding Forecast
+                        <ArrowUpRight className="w-3 h-3" /> Cumulative Volume
                     </p>
                 </div>
             </div>
@@ -111,35 +109,28 @@ const FinancialAnalytics = () => {
                     <div className="ent-card p-8 bg-white/60 relative overflow-hidden group">
                         <div className="flex items-center justify-between mb-8 relative z-10">
                             <div>
-                                <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Stock Aging Forecast</h3>
-                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">5-Year Inventory Value Projection</p>
-                            </div>
-                            <div className="flex gap-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-blue-600" />
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">Book Value</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-slate-200" />
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">Scrap Value</span>
-                                </div>
+                                <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Revenue velocity (Last 7 Days)</h3>
+                                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">Rolling window fiscal performance</p>
                             </div>
                         </div>
 
                         {/* CSS Chart */}
                         <div className="h-64 flex items-end justify-between gap-4 px-4 relative z-10">
-                            {[100, 85, 72, 60, 50, 42, 35, 29, 24, 20, 16, 12].map((height, i) => (
+                            {dashboard?.revenueChart?.map((point: any, i: number) => (
                                 <div key={i} className="flex-1 flex flex-col justify-end group/bar cursor-pointer">
-                                    <div className="relative w-full rounded-t-sm bg-blue-600 transition-all duration-500 hover:bg-indigo-600" style={{ height: `${height}%` }}>
-                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[9px] font-bold px-2 py-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity">
-                                            {height}%
+                                    <div
+                                        className="relative w-full rounded-t-sm bg-blue-600 transition-all duration-500 hover:bg-indigo-600"
+                                        style={{ height: `${Math.min(100, (point.revenue / (Math.max(...dashboard.revenueChart.map((p: any) => p.revenue)) || 1)) * 100)}%` }}
+                                    >
+                                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[9px] font-black px-2 py-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap shadow-xl">
+                                            {formatCurrency(point.revenue)}
                                         </div>
                                     </div>
                                     <div className="h-4 border-t border-slate-200 mt-2 text-center">
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase">{i === 0 ? 'Now' : i === 11 ? '5Y' : ''}</span>
+                                        <span className="text-[8px] font-black text-slate-400 uppercase">{point.date}</span>
                                     </div>
                                 </div>
-                            ))}
+                            )) || <div className="w-full text-center text-[10px] font-black uppercase text-slate-400">Initializing chart protocol...</div>}
                         </div>
                     </div>
 
@@ -152,21 +143,21 @@ const FinancialAnalytics = () => {
                         <table className="ent-table">
                             <thead>
                                 <tr>
-                                    <th>Part Signature</th>
-                                    <th>Description</th>
-                                    <th>Acquisition Cost</th>
-                                    <th>Adjustment</th>
-                                    <th className="text-right">Current Value</th>
+                                    <th>Signature</th>
+                                    <th>Identity</th>
+                                    <th>Stock</th>
+                                    <th>Unit Value</th>
+                                    <th className="text-right">Total Capital</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {dashboard?.topAssets?.map((asset: any) => (
                                     <tr key={asset.assetId} className="hover:bg-blue-50/20 transition-colors">
-                                        <td className="font-mono text-[11px] font-black text-blue-600 uppercase tracking-tighter">{asset.assetCode}</td>
-                                        <td className="font-black text-slate-900 uppercase text-[12px]">{asset.name}</td>
-                                        <td className="text-[12px] font-medium text-slate-500">{formatCurrency(asset.originalCost)}</td>
-                                        <td className="text-[12px] font-medium text-amber-600">-{formatCurrency(asset.accumulatedDepreciation)}</td>
-                                        <td className="text-right font-black text-slate-900 tabular-nums">{formatCurrency(asset.currentValue)}</td>
+                                        <td className="font-mono text-[10px] font-black text-blue-600 uppercase tracking-tighter">{asset.assetCode}</td>
+                                        <td className="font-black text-slate-900 uppercase text-[11px]">{asset.name}</td>
+                                        <td className="text-[11px] font-bold text-slate-500">{asset.stockLevel} Units</td>
+                                        <td className="text-[11px] font-black text-slate-500">₹{asset.currentValue?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                        <td className="text-right font-black text-slate-900 tabular-nums text-[12px]">{formatCurrency(asset.totalValue)}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -212,7 +203,7 @@ const FinancialAnalytics = () => {
                                 <div className="absolute inset-0 border-[16px] border-blue-600 rounded-full border-l-transparent border-t-transparent -rotate-45" />
                                 <div className="absolute inset-0 border-[16px] border-indigo-500 rounded-full border-l-transparent border-b-transparent border-r-transparent rotate-45" />
                                 <div className="text-center">
-                                    <p className="text-3xl font-black text-slate-900">4</p>
+                                    <p className="text-3xl font-black text-slate-900">{dashboard?.branchCount || 1}</p>
                                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Active Nodes</p>
                                 </div>
                             </div>

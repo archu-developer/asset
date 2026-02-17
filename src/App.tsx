@@ -13,7 +13,6 @@ import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
 import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
 import Movement from './pages/Movement/MovementPage';
 import Compliance from './pages/Compliance/CompliancePage';
-import FinancialHub from './pages/Financial/FinancialHub';
 import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
 import NewInvoicePage from './pages/SalesService/NewInvoicePage';
@@ -61,7 +60,6 @@ function AppRoutes() {
         <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
-        <Route path="financial" element={<FinancialHub />} />
         <Route path="service-jobs" element={<ServiceJobs />} />
         <Route path="service-jobs/intake" element={<IntakeJobPage />} />
         <Route path="sales" element={<SalesHub />} />

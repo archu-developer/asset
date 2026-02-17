@@ -12,7 +12,6 @@ import {
     ArrowLeftRight,
     ClipboardCheck,
     Cpu,
-    Landmark,
     Wrench,
     Menu,
     QrCode
@@ -72,12 +71,6 @@ const Layout = () => {
             title: 'SERVICE CENTER',
             items: [
                 { name: 'Service Jobs', href: '/service-jobs', icon: Wrench },
-            ]
-        },
-        {
-            title: 'FINANCE',
-            items: [
-                { name: 'Financial Intelligence', href: '/financial', icon: Landmark },
             ]
         },
         {
