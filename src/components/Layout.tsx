@@ -10,7 +10,6 @@ import {
     User,
     ShoppingCart,
     ArrowLeftRight,
-    ClipboardCheck,
     Cpu,
     Wrench,
     Menu,
@@ -73,12 +72,7 @@ const Layout = () => {
                 { name: 'Service Jobs', href: '/service-jobs', icon: Wrench },
             ]
         },
-        {
-            title: 'GOVERNANCE',
-            items: [
-                { name: 'Audit & Compliance', href: '/compliance', icon: ClipboardCheck },
-            ]
-        }
+
     ];
 
     const handleLogout = () => {

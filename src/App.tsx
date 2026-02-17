@@ -12,7 +12,6 @@ import Procurement from './pages/Procurement/ProcurementPage';
 import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
 import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
 import Movement from './pages/Movement/MovementPage';
-import Compliance from './pages/Compliance/CompliancePage';
 import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
 import NewInvoicePage from './pages/SalesService/NewInvoicePage';
@@ -55,7 +54,7 @@ function AppRoutes() {
         <Route path="procurement/new" element={<CreateRequisitionPage />} />
         <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
         <Route path="movement" element={<Movement />} />
-        <Route path="compliance" element={<Compliance />} />
+
         <Route path="branches" element={<Branches />} />
         <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="branches/view/:id" element={<BranchDetails />} />
