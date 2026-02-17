@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
     ArrowRightLeft,
     Building2,
-    Search,
     ChevronRight,
     ArrowLeft,
     CheckCircle2,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTransferAssetsMutation } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 import { cn } from '../../utils/cn';
 
 const TransferAssetsPage = () => {
@@ -22,21 +22,21 @@ const TransferAssetsPage = () => {
     const navigate = useNavigate();
     const selectedAssets = location.state?.selectedAssets || [];
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
+    const [selectedBranchId, setSelectedBranchId] = useState<number | string>('');
     const [remarks, setRemarks] = useState('');
     const [error, setError] = useState('');
 
     const { data: branches, isLoading: isLoadingBranches } = useGetBranchesQuery();
     const [transferAssets, { isLoading: isTransferring }] = useTransferAssetsMutation();
 
-    const filteredBranches = useMemo(() => {
+    const branchOptions = useMemo(() => {
         if (!branches) return [];
-        return branches.filter(b =>
-            b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            b.code.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-    }, [branches, searchTerm]);
+        return branches.map(b => ({
+            id: b.id,
+            label: b.name,
+            subLabel: `${b.code} • ${b.location}`
+        }));
+    }, [branches]);
 
     const handleTransfer = async () => {
         if (!selectedBranchId) {
@@ -162,54 +162,14 @@ const TransferAssetsPage = () => {
 
                         <div className="relative space-y-8">
                             <div className="space-y-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Target Destination</label>
-                                    <div className="relative">
-                                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                        <input
-                                            type="text"
-                                            placeholder="Search branches..."
-                                            className="w-full bg-slate-800/50 border-2 border-slate-700/50 rounded-2xl h-14 pl-12 pr-4 text-sm font-bold placeholder:text-slate-600 focus:border-blue-500/50 focus:bg-slate-800 transition-all outline-none"
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <div className="max-h-[200px] overflow-y-auto grid grid-cols-1 gap-2 pr-2 custom-scrollbar-dark">
-                                        {isLoadingBranches ? (
-                                            <div className="py-4 text-center text-slate-500 animate-pulse text-[10px] font-black uppercase tracking-widest">Loading Branches...</div>
-                                        ) : filteredBranches.length === 0 ? (
-                                            <div className="py-4 text-center text-slate-600 text-[10px] font-black uppercase tracking-widest">No Branches Found</div>
-                                        ) : (
-                                            filteredBranches.map(branch => (
-                                                <button
-                                                    key={branch.id}
-                                                    onClick={() => {
-                                                        setSelectedBranchId(branch.id);
-                                                        setSearchTerm(branch.name);
-                                                    }}
-                                                    className={cn(
-                                                        "w-full px-5 py-4 rounded-2xl border-2 transition-all flex items-center justify-between group",
-                                                        selectedBranchId === branch.id
-                                                            ? "bg-blue-600 border-blue-600 text-white"
-                                                            : "bg-slate-800/30 border-slate-700/30 text-slate-400 hover:border-slate-600 hover:bg-slate-800/50"
-                                                    )}
-                                                >
-                                                    <div className="flex items-center gap-3 text-left">
-                                                        <Building2 className={cn("w-5 h-5", selectedBranchId === branch.id ? "text-white" : "text-slate-500 group-hover:text-blue-400")} />
-                                                        <div>
-                                                            <p className="font-black uppercase tracking-tight text-[13px]">{branch.name}</p>
-                                                            <p className={cn("text-[9px] font-bold tracking-widest mt-0.5", selectedBranchId === branch.id ? "text-blue-100" : "text-slate-500 uppercase")}>{branch.code} • {branch.location}</p>
-                                                        </div>
-                                                    </div>
-                                                    <ChevronRight className={cn("w-4 h-4", selectedBranchId === branch.id ? "text-white/50" : "text-slate-700")} />
-                                                </button>
-                                            ))
-                                        )}
-                                    </div>
-                                </div>
+                                <SearchableSelect
+                                    label="Target Destination"
+                                    options={branchOptions}
+                                    value={selectedBranchId}
+                                    onChange={(val) => setSelectedBranchId(val as number)}
+                                    placeholder={isLoadingBranches ? "Loading branches..." : "Select specific node..."}
+                                    disabled={isLoadingBranches}
+                                />
 
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Remarks / Purpose</label>

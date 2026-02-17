@@ -1,18 +1,18 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
     ArrowLeftRight,
     ArrowRight,
-    Search,
     X,
     Package,
     ArrowUpRight,
     Zap,
-    Building2,
-    Shield
+    Shield,
+    Search
 } from 'lucide-react';
 import { useRequestTransferMutation, useGetPendingMovementsQuery } from '../../store/api/partMovementApiSlice';
 import { useGetPartCatalogQuery, useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 import { cn } from '../../utils/cn';
 
 const MovementPage = () => {
@@ -23,7 +23,16 @@ const MovementPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
 
     const { data: parts, isLoading: partsLoading } = useGetPartCatalogQuery();
-    const { data: branches } = useGetBranchesQuery();
+    const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
+
+    const branchOptions = useMemo(() => {
+        if (!branches) return [];
+        return branches.map(b => ({
+            id: b.id,
+            label: b.name,
+            subLabel: `${b.code} • ${b.location}`
+        }));
+    }, [branches]);
     const { data: sourceStock } = useGetBranchStockQuery(parseInt(sourceBranchId), { skip: !sourceBranchId });
     const { data: pending } = useGetPendingMovementsQuery();
 
@@ -117,42 +126,27 @@ const MovementPage = () => {
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Source Node</label>
-                                <div className="relative">
-                                    <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    <select
-                                        value={sourceBranchId}
-                                        onChange={(e) => setSourceBranchId(e.target.value)}
-                                        className="ent-input pl-11 h-12 bg-white appearance-none"
-                                    >
-                                        <option value="">Select Origin...</option>
-                                        {branches?.map((b: any) => (
-                                            <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                {sourceBranchId && selectedPartId && (
-                                    <p className="text-[10px] font-black text-emerald-600 uppercase mt-1 px-1">Available at source: {availableAtSource} Units</p>
-                                )}
-                            </div>
+                            <SearchableSelect
+                                label="Source Node"
+                                placeholder="Select Origin..."
+                                options={branchOptions}
+                                value={sourceBranchId}
+                                onChange={(val) => setSourceBranchId(val.toString())}
+                                disabled={branchesLoading}
+                            />
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Target Node</label>
-                                <div className="relative">
-                                    <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    <select
-                                        value={destinationBranchId}
-                                        onChange={(e) => setDestinationBranchId(e.target.value)}
-                                        className="ent-input pl-11 h-12 bg-white appearance-none"
-                                    >
-                                        <option value="">Select Destination...</option>
-                                        {branches?.filter((b: any) => b.id.toString() !== sourceBranchId).map((b: any) => (
-                                            <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
+                            {sourceBranchId && selectedPartId && (
+                                <p className="text-[10px] font-black text-emerald-600 uppercase mt-1 px-1">Available at source: {availableAtSource} Units</p>
+                            )}
+
+                            <SearchableSelect
+                                label="Target Node"
+                                placeholder="Select Destination..."
+                                options={branchOptions.filter((opt: any) => opt.id.toString() !== sourceBranchId)}
+                                value={destinationBranchId}
+                                onChange={(val) => setDestinationBranchId(val.toString())}
+                                disabled={branchesLoading}
+                            />
 
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Transit Quantity</label>
