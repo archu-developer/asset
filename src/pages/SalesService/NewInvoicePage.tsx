@@ -275,14 +275,6 @@ const NewInvoicePage: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-blue-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-blue-500/20">
-                    <h4 className="font-black text-lg mb-2">Billing Logic</h4>
-                    <p className="text-blue-100 text-xs font-bold leading-relaxed opacity-80 uppercase tracking-widest">
-                        Stock is automatically reserved and deducted upon invoice finalization.
-                        Ensure the selected location has sufficient inventory.
-                    </p>
-                </div>
-
                 {/* Right Column: Line Items */}
                 <div className="lg:col-span-2 space-y-6">
                     <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-8">
