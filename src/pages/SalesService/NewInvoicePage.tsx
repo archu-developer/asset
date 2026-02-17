@@ -19,6 +19,7 @@ import {
 } from '../../store/api/salesAndServiceApiSlice';
 import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 interface InvoiceLineItem {
     partMasterId: number;
@@ -226,22 +227,21 @@ const NewInvoicePage: React.FC = () => {
                         </h3>
 
                         <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Customer / Branch Location</label>
-                                <select
-                                    value={branchId}
-                                    onChange={(e) => {
-                                        setBranchId(Number(e.target.value));
-                                        setLines([]); // Clear lines if branch changes to re-validate stock for new location
-                                        setError(null);
-                                    }}
-                                    className="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
-                                    required
-                                >
-                                    <option value="">Select Location...</option>
-                                    {branches?.map((b: any) => <option key={b.id} value={b.id}>{b.name} ({b.code})</option>)}
-                                </select>
-                            </div>
+                            <SearchableSelect
+                                label="Customer / Branch Location"
+                                placeholder="Select Location..."
+                                options={branches?.map((b: any) => ({
+                                    id: b.id,
+                                    label: b.name,
+                                    subLabel: b.code
+                                })) || []}
+                                value={branchId}
+                                onChange={(val) => {
+                                    setBranchId(Number(val));
+                                    setLines([]);
+                                    setError(null);
+                                }}
+                            />
                         </div>
 
 
@@ -302,22 +302,22 @@ const NewInvoicePage: React.FC = () => {
 
                         {/* Add Item Row */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end p-6 rounded-3xl border border-dashed bg-slate-50 border-slate-300 transition-all">
-                            <div className="md:col-span-8 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Search Part Catalog</label>
-                                <select
+                            <div className="md:col-span-8">
+                                <SearchableSelect
+                                    label="Search Part Catalog"
+                                    placeholder={branchId ? 'Start typing or select part...' : 'Select branch first...'}
+                                    disabled={!branchId}
+                                    options={parts?.map((p: any) => ({
+                                        id: p.id,
+                                        label: p.partName,
+                                        subLabel: `₹${p.sellingPrice} (Ref: ${p.partNumber})`
+                                    })) || []}
                                     value={selectedPartId}
-                                    onChange={(e) => {
-                                        setSelectedPartId(Number(e.target.value));
+                                    onChange={(val) => {
+                                        setSelectedPartId(Number(val));
                                         setError(null);
                                     }}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all disabled:opacity-50"
-                                    disabled={!branchId}
-                                >
-                                    <option value="">{branchId ? 'Start typing or select part...' : 'Select branch first...'}</option>
-                                    {parts?.map((p: any) => (
-                                        <option key={p.id} value={p.id}>{p.partName} — ₹{p.sellingPrice} (Ref: {p.partNumber})</option>
-                                    ))}
-                                </select>
+                                />
                             </div>
                             <div className="md:col-span-2 space-y-2">
                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Qty</label>

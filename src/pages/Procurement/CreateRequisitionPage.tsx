@@ -4,13 +4,13 @@ import {
     ArrowLeft,
     CheckCircle2,
     Loader2,
-    Package,
     IndianRupee,
     Target
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCreateProcurementRequestMutation } from '../../store/api/procurementApiSlice';
 import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateRequisitionPage = () => {
     const navigate = useNavigate();
@@ -68,19 +68,21 @@ const CreateRequisitionPage = () => {
 
                     <form onSubmit={handleSubmit} className="p-8 space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">Catalog Reference</label>
-                                <div className="relative">
-                                    <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    <select
-                                        className="w-full h-14 pl-12 pr-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none"
-                                        value={form.partMasterId}
-                                        onChange={(e) => setForm({ ...form, partMasterId: Number(e.target.value) || '' })}
-                                    >
-                                        <option value="">Manual Entry (Add New Part)</option>
-                                        {parts?.map(p => <option key={p.id} value={p.id}>{p.partName} ({p.partNumber})</option>)}
-                                    </select>
-                                </div>
+                            <div className="space-y-4">
+                                <SearchableSelect
+                                    label="Catalog Reference"
+                                    placeholder="Select Part..."
+                                    options={[
+                                        { id: '', label: 'Manual Entry (Add New Part)' },
+                                        ...(parts?.map(p => ({
+                                            id: p.id,
+                                            label: p.partName,
+                                            subLabel: `Ref: ${p.partNumber}`
+                                        })) || [])
+                                    ]}
+                                    value={form.partMasterId}
+                                    onChange={(val) => setForm({ ...form, partMasterId: val === '' ? '' : Number(val) })}
+                                />
                             </div>
 
                             <div className="space-y-2">
