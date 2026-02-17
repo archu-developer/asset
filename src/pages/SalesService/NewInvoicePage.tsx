@@ -51,15 +51,18 @@ const NewInvoicePage: React.FC = () => {
     const availableStock = useMemo(() => {
         if (!selectedPartId || !parts || !branchId) return 0;
 
-        const part = parts.find((p: any) => p.id === Number(selectedPartId));
+        const part = parts.find((p: any) => String(p.id) === String(selectedPartId));
         if (!part) return 0;
 
         // Try to access branch stocks with flexible casing
         const stocks = part.branchStocks || part.BranchStocks || [];
-        if (!Array.isArray(stocks)) return 0;
+        // Support for wrapped arrays if any (e.g. from some OData/EF formats)
+        const stocksArray = Array.isArray(stocks) ? stocks : (stocks as any)?.$values || [];
 
-        const branchStockEntry = stocks.find((s: any) =>
-            (s.branchId === Number(branchId)) || (s.BranchId === Number(branchId))
+        if (!Array.isArray(stocksArray)) return 0;
+
+        const branchStockEntry = stocksArray.find((s: any) =>
+            String(s.branchId ?? s.BranchId) === String(branchId)
         );
 
         return branchStockEntry ? (branchStockEntry.availableQuantity ?? branchStockEntry.AvailableQuantity ?? 0) : 0;

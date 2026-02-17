@@ -35,7 +35,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const selectedOption = useMemo(() =>
-        options.find(opt => opt.id === value),
+        options.find(opt => String(opt.id) === String(value)),
         [options, value]);
 
     const filteredOptions = useMemo(() => {
