@@ -8,8 +8,7 @@ import {
     MapPin,
     CheckCircle2,
     ArrowLeft,
-    Users,
-    FileText
+    Users
 } from 'lucide-react';
 import { useCreateCustomerMutation } from '../../store/api/salesAndServiceApiSlice';
 
@@ -90,9 +89,9 @@ const NewCustomerPage: React.FC = () => {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-8">
                 {/* Form Section */}
-                <div className="lg:col-span-2">
+                <div className="col-span-full">
                     <form onSubmit={handleSubmit} className="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="col-span-1 md:col-span-2">
@@ -179,45 +178,6 @@ const NewCustomerPage: React.FC = () => {
                             </button>
                         </div>
                     </form>
-                </div>
-
-                {/* Info Sidebar */}
-                <div className="space-y-6">
-                    <div className="bg-[#020617] text-white p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/20 blur-3xl -mr-16 -mt-16" />
-                        <h4 className="font-black text-lg mb-4 flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-blue-400" />
-                            CRM Guidelines
-                        </h4>
-                        <ul className="space-y-4">
-                            <li className="flex gap-3">
-                                <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                                    <span className="text-[10px] font-black text-blue-400">01</span>
-                                </div>
-                                <p className="text-[11px] font-bold text-slate-400 leading-relaxed uppercase">Provide full legal name as per registration documents for accurate invoicing.</p>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                                    <span className="text-[10px] font-black text-blue-400">02</span>
-                                </div>
-                                <p className="text-[11px] font-bold text-slate-400 leading-relaxed uppercase">Email and Phone are critical for automated invoice dispatch.</p>
-                            </li>
-                            <li className="flex gap-3">
-                                <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                                    <span className="text-[10px] font-black text-blue-400">03</span>
-                                </div>
-                                <p className="text-[11px] font-bold text-slate-400 leading-relaxed uppercase">Address details are used for tax calculation and logistics.</p>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div className="bg-blue-50 p-8 rounded-[2.5rem] border border-blue-100 flex flex-col items-center text-center">
-                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-blue-100 mb-4">
-                            <Phone className="w-6 h-6 text-blue-600" />
-                        </div>
-                        <h5 className="font-black text-slate-900 uppercase tracking-tighter text-sm mb-2">Need Assistance?</h5>
-                        <p className="text-[11px] font-bold text-slate-500 uppercase leading-relaxed tracking-widest">Contact enterprise support if customer record synchronization fails.</p>
-                    </div>
                 </div>
             </div>
         </div>
