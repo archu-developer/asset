@@ -72,13 +72,13 @@ const InventoryCatalog = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Global Parts Catalog</h1>
-                    <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-                        <Shield className="w-4 h-4 text-blue-600" />
+                    <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-primary-500" />
                         Bajaj Genuine Parts / Master Resource Ledger
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/inventory/define')} className="btn-primary h-11 shadow-blue-500/20 px-6 group w-full md:w-auto">
+                    <button onClick={() => navigate('/inventory/define')} className="btn-primary h-11 shadow-primary-500/20 px-6 group w-full md:w-auto">
                         <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
                         Define New Part
                     </button>
@@ -88,11 +88,11 @@ const InventoryCatalog = () => {
             {/* Matrix Filters */}
             <div className="ent-card p-3 bg-slate-50 border-slate-200/60 flex flex-wrap items-center gap-4">
                 <div className="relative flex-1 min-w-[300px]">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
                     <input
                         type="text"
                         placeholder="Search by Number, Name, or Category..."
-                        className="ent-input pl-11 h-12 bg-white border-transparent focus:border-blue-500 shadow-sm"
+                        className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -121,23 +121,23 @@ const InventoryCatalog = () => {
                                 filteredParts?.map((part: any) => (
                                     <tr key={part.id} onClick={() => navigate(`/inventory/view/${part.id}`)} className="group cursor-pointer">
                                         <td>
-                                            <span className="font-mono text-[11px] font-black text-blue-700 bg-blue-50 px-2 py-1 rounded-md border border-blue-100 uppercase tabular-nums">
+                                            <span className="font-mono text-[11px] font-black text-primary-600 bg-primary-50 px-2 py-1 rounded-md border border-primary-100 uppercase tabular-nums">
                                                 {part.partNumber}
                                             </span>
                                         </td>
                                         <td>
                                             <div className="flex items-center gap-4">
-                                                <div className="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 items-center justify-center text-slate-600 border border-slate-200 shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                                <div className="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 items-center justify-center text-slate-950 border border-slate-200 shadow-sm group-hover:bg-primary-500 group-hover:text-white transition-colors">
                                                     {getPartIcon(part.category)}
                                                 </div>
                                                 <div>
                                                     <p className="font-black text-slate-950 text-[14px] leading-tight">{part.partName}</p>
-                                                    <p className="text-[11px] text-slate-500 font-bold uppercase tracking-tight mt-1">Compatible: {part.compatibleModels}</p>
+                                                    <p className="text-[11px] text-slate-800 font-bold uppercase tracking-tight mt-1">Compatible: {part.compatibleModels}</p>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="hidden lg:table-cell">
-                                            <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider">{part.category?.name}</span>
+                                            <span className="text-[11px] font-black text-slate-950 uppercase tracking-wider">{part.category?.name}</span>
                                         </td>
                                         <td>
                                             <div className="flex flex-col">
@@ -147,7 +147,7 @@ const InventoryCatalog = () => {
                                                     }`}>
                                                     {(part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0}
                                                 </span>
-                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Units</span>
+                                                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Units</span>
                                             </div>
                                         </td>
                                         <td className="hidden sm:table-cell">
@@ -159,7 +159,7 @@ const InventoryCatalog = () => {
                                             <div className="flex justify-end items-center gap-2">
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); navigate(`/inventory/edit/${part.id}`); }}
-                                                    className="p-2 hover:bg-blue-50 text-blue-600 rounded-lg transition-colors"
+                                                    className="p-2 hover:bg-primary-50 text-primary-500 rounded-lg transition-colors"
                                                 >
                                                     <Edit className="w-4 h-4" />
                                                 </button>
@@ -173,7 +173,7 @@ const InventoryCatalog = () => {
                                                     onClick={(e) => { e.stopPropagation(); navigate(`/inventory/view/${part.id}`); }}
                                                     className="p-2 hover:bg-slate-100 rounded-lg transition-colors md:flex hidden"
                                                 >
-                                                    <ChevronRight className="w-5 h-5 text-slate-400" />
+                                                    <ChevronRight className="w-5 h-5 text-slate-700" />
                                                 </button>
                                             </div>
                                         </td>

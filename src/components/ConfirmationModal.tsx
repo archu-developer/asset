@@ -35,10 +35,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 };
             default:
                 return {
-                    icon: <AlertCircle className="w-8 h-8 text-blue-500" />,
-                    bg: 'bg-blue-50',
-                    border: 'border-blue-100',
-                    button: 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20'
+                    icon: <AlertCircle className="w-8 h-8 text-primary-500" />,
+                    bg: 'bg-primary-50',
+                    border: 'border-primary-100',
+                    button: 'bg-primary-500 hover:bg-primary-600 shadow-primary-500/20'
                 };
         }
     };
@@ -57,7 +57,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <div className="relative bg-white/90 backdrop-blur-xl border border-white/40 w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-scale-in">
                 <button
                     onClick={onClose}
-                    className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-700 hover:text-slate-950 transition-colors"
                 >
                     <X className="w-5 h-5" />
                 </button>
@@ -71,7 +71,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         {title}
                     </h3>
 
-                    <p className="text-slate-500 font-bold text-sm leading-relaxed mb-10">
+                    <p className="text-slate-800 font-bold text-sm leading-relaxed mb-10">
                         {message}
                     </p>
 
@@ -84,7 +84,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         </button>
                         <button
                             onClick={onClose}
-                            className="flex-1 h-12 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95"
+                            className="flex-1 h-12 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-950 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95"
                         >
                             {cancelText}
                         </button>

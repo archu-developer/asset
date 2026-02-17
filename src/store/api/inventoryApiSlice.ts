@@ -18,6 +18,10 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             query: (id) => `/inventory/catalog/${id}`,
             providesTags: (_result, _error, id) => [{ type: 'PartMaster', id }],
         }),
+        getAssetById: builder.query<any, number>({
+            query: (id) => `/assets/id/${id}`,
+            providesTags: (_result, _error, id) => [{ type: 'Assets', id }],
+        }),
         createPartMaster: builder.mutation({
             query: (newPart) => ({
                 url: '/inventory/catalog',
@@ -48,6 +52,21 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             providesTags: (_result, _error, { partMasterId }) => [{ type: 'PartMaster', id: `HISTORY-${partMasterId}` }],
         }),
+        getAssets: builder.query<any[], { locationType?: number; locationId?: number } | void>({
+            query: (params) => ({
+                url: '/assets',
+                params: params || {},
+            }),
+            providesTags: ['Assets'],
+        }),
+        transferAssets: builder.mutation({
+            query: (transferDto) => ({
+                url: '/assets/transfer',
+                method: 'POST',
+                body: transferDto,
+            }),
+            invalidatesTags: ['Assets', 'Stock', 'Movement'],
+        }),
     }),
 });
 
@@ -60,4 +79,7 @@ export const {
     useUpdatePartMasterMutation,
     useDeletePartMasterMutation,
     useGetInventoryHistoryQuery,
+    useGetAssetsQuery,
+    useGetAssetByIdQuery,
+    useTransferAssetsMutation,
 } = inventoryApiSlice;
