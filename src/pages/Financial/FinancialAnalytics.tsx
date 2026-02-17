@@ -3,7 +3,8 @@ import {
     BarChart3,
     Download,
     Activity,
-    Landmark
+    Landmark,
+    ArrowUpRight
 } from 'lucide-react';
 import { useGetInventoryFinancialDashboardQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import { cn } from '../../utils/cn';
