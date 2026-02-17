@@ -104,11 +104,11 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                 <div className="p-6 border-b border-slate-100 flex justify-between items-center">
                     <div>
                         <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">Receive Assets</h2>
-                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">
+                        <p className="text-xs text-slate-800 font-bold uppercase tracking-wider mt-1">
                             REQ #{procurementRequest?.requestNumber} • {procurementRequest?.itemDescription}
                         </p>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                    <button onClick={onClose} className="text-slate-700 hover:text-slate-950">
                         <X className="w-6 h-6" />
                     </button>
                 </div>
@@ -121,7 +121,7 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                     )}
 
                     <form id="receive-form" onSubmit={handleSubmit} className="space-y-4">
-                        <div className="grid grid-cols-12 gap-4 text-[10px] font-black uppercase tracking-wider text-slate-400 px-2">
+                        <div className="grid grid-cols-12 gap-4 text-[10px] font-black uppercase tracking-wider text-slate-700 px-2">
                             <div className="col-span-1">#</div>
                             <div className="col-span-3">Serial Number</div>
                             <div className="col-span-3">Warranty</div>
@@ -130,14 +130,14 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
 
                         {assets.map((asset, index) => (
                             <div key={index} className="grid grid-cols-12 gap-4 items-start p-2 bg-white rounded-lg border border-slate-200 shadow-sm">
-                                <div className="col-span-1 pt-2 text-center font-mono text-slate-400 text-sm">
+                                <div className="col-span-1 pt-2 text-center font-mono text-slate-700 text-sm">
                                     {index + 1}
                                 </div>
                                 <div className="col-span-3">
                                     <input
                                         type="text"
                                         placeholder="Serial Number"
-                                        className="w-full h-9 px-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 uppercase"
+                                        className="w-full h-9 px-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500 uppercase"
                                         value={asset.serialNumber}
                                         onChange={(e) => handleChange(index, 'serialNumber', e.target.value)}
                                         required
@@ -147,7 +147,7 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                                     <input
                                         type="text"
                                         placeholder="Provider (e.g. Dell)"
-                                        className="w-full h-9 px-3 text-sm font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                                        className="w-full h-9 px-3 text-sm font-medium text-slate-950 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
                                         value={asset.warrantyProvider}
                                         onChange={(e) => handleChange(index, 'warrantyProvider', e.target.value)}
                                     />
@@ -155,14 +155,14 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                                 <div className="col-span-5 flex gap-2">
                                     <input
                                         type="date"
-                                        className="w-full h-9 px-2 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                                        className="w-full h-9 px-2 text-xs font-medium text-slate-950 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
                                         value={asset.warrantyStartDate}
                                         onChange={(e) => handleChange(index, 'warrantyStartDate', e.target.value)}
                                     />
                                     <span className="self-center text-slate-300">-</span>
                                     <input
                                         type="date"
-                                        className="w-full h-9 px-2 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                                        className="w-full h-9 px-2 text-xs font-medium text-slate-950 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
                                         value={asset.warrantyEndDate}
                                         onChange={(e) => handleChange(index, 'warrantyEndDate', e.target.value)}
                                     />
@@ -176,7 +176,7 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-6 py-2.5 text-slate-500 font-bold uppercase tracking-wider text-xs hover:bg-slate-50 rounded-lg transition-colors"
+                        className="px-6 py-2.5 text-slate-800 font-bold uppercase tracking-wider text-xs hover:bg-slate-50 rounded-lg transition-colors"
                         disabled={isSubmitting}
                     >
                         Cancel
@@ -184,7 +184,7 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
                     <button
                         type="submit"
                         form="receive-form"
-                        className="px-6 py-2.5 bg-blue-600 text-white font-bold uppercase tracking-wider text-xs rounded-lg hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2"
+                        className="px-6 py-2.5 bg-primary-500 text-white font-bold uppercase tracking-wider text-xs rounded-lg hover:bg-primary-600 shadow-lg shadow-primary-500/20 transition-all flex items-center gap-2"
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4" /> Receive Assets</>}

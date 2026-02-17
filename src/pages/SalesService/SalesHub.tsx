@@ -26,7 +26,7 @@ const SalesHub: React.FC = () => {
     const { data: invoices, isLoading: invoicesLoading } = useGetInvoicesQuery();
 
     const stats = [
-        { label: 'Pending Invoices', value: invoices?.filter((i: any) => i.status === 'Unpaid').length || 0, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
+        { label: 'Pending Invoices', value: invoices?.filter((i: any) => i.status === 'Unpaid').length || 0, icon: FileText, color: 'text-primary-500', bg: 'bg-primary-50' },
         { label: 'Units Sold', value: '1,240', icon: ShoppingCart, color: 'text-emerald-600', bg: 'bg-emerald-50' },
         { label: 'Active Customers', value: customers?.length || 0, icon: Users, color: 'text-purple-600', bg: 'bg-purple-50' },
         { label: 'Total Revenue', value: '₹45.2k', icon: IndianRupee, color: 'text-orange-600', bg: 'bg-orange-50' },
@@ -38,16 +38,16 @@ const SalesHub: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
                     <div className="flex items-center gap-2 mb-2">
-                        <span className="h-px w-8 bg-blue-600"></span>
-                        <span className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em]">Sales Operations</span>
+                        <span className="h-px w-8 bg-primary-500"></span>
+                        <span className="text-[10px] font-black text-primary-500 uppercase tracking-[0.2em]">Sales Operations</span>
                     </div>
                     <h1 className="text-4xl font-black text-slate-900 tracking-tight">Sales & Invoicing Hub</h1>
-                    <p className="text-slate-500 font-bold mt-1 max-w-xl">Generate customer invoices, track payments, and manage sales records.</p>
+                    <p className="text-slate-800 font-bold mt-1 max-w-xl">Generate customer invoices, track payments, and manage sales records.</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => navigate('/sales/new-invoice')}
-                        className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-black hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                        className="flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl text-sm font-black hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20"
                     >
                         <Plus className="w-4 h-4" />
                         New Sales Invoice
@@ -76,7 +76,7 @@ const SalesHub: React.FC = () => {
                             </span>
                         </div>
                         <div className="space-y-1">
-                            <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</p>
+                            <p className="text-[11px] font-black text-slate-700 uppercase tracking-widest">{stat.label}</p>
                             <h3 className="text-3xl font-black text-slate-900">{stat.value}</h3>
                         </div>
                     </div>
@@ -95,8 +95,8 @@ const SalesHub: React.FC = () => {
                         className={cn(
                             "flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all",
                             activeTab === tab.id
-                                ? "bg-white text-blue-600 shadow-md shadow-slate-200/50"
-                                : "text-slate-500 hover:text-slate-700"
+                                ? "bg-white text-primary-500 shadow-md shadow-slate-200/50"
+                                : "text-slate-800 hover:text-slate-700"
                         )}
                     >
                         {/* @ts-ignore */}
@@ -114,21 +114,21 @@ const SalesHub: React.FC = () => {
                         <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
                             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                                 <h3 className="font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                                    <Clock className="w-4 h-4 text-blue-600" />
+                                    <Clock className="w-4 h-4 text-primary-500" />
                                     Recent Invoices
                                 </h3>
                                 <button
                                     onClick={() => setActiveTab('invoices' as any)}
-                                    className="text-[11px] font-black text-blue-600 hover:underline px-3 py-1 bg-blue-50 rounded-lg"
+                                    className="text-[11px] font-black text-primary-500 hover:underline px-3 py-1 bg-primary-50 rounded-lg"
                                 >
                                     View All Invoices
                                 </button>
                             </div>
                             <div className="divide-y divide-slate-100">
                                 {invoicesLoading ? (
-                                    <div className="p-12 text-center text-slate-400 font-bold italic">Gathering invoice data...</div>
+                                    <div className="p-12 text-center text-slate-700 font-bold italic">Gathering invoice data...</div>
                                 ) : invoices?.length === 0 ? (
-                                    <div className="p-12 text-center text-slate-400 font-bold">No recent invoices.</div>
+                                    <div className="p-12 text-center text-slate-700 font-bold">No recent invoices.</div>
                                 ) : (
                                     invoices?.slice(0, 5).map((invoice: any) => (
                                         <div
@@ -138,17 +138,17 @@ const SalesHub: React.FC = () => {
                                         >
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center font-black text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+                                                    <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center font-black text-slate-800 group-hover:bg-primary-100 group-hover:text-primary-500 transition-colors">
                                                         INV
                                                     </div>
                                                     <div>
-                                                        <h4 className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">{invoice.invoiceNumber}</h4>
+                                                        <h4 className="font-black text-slate-900 group-hover:text-primary-500 transition-colors">{invoice.invoiceNumber}</h4>
                                                         <div className="flex items-center gap-3 mt-1">
-                                                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                                                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-800">
                                                                 <Users className="w-3 h-3" /> {invoice.customer?.name}
                                                             </span>
                                                             <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
-                                                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                                                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-800">
                                                                 <Calendar className="w-3 h-3" /> {new Date(invoice.invoiceDate).toLocaleDateString()}
                                                             </span>
                                                         </div>
@@ -156,7 +156,7 @@ const SalesHub: React.FC = () => {
                                                 </div>
                                                 <div className="text-right">
                                                     <div className="text-sm font-black text-slate-900">₹{invoice.totalAmount?.toLocaleString()}</div>
-                                                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{invoice.status}</div>
+                                                    <div className="text-[10px] font-bold text-slate-700 uppercase tracking-widest mt-0.5">{invoice.status}</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -170,7 +170,7 @@ const SalesHub: React.FC = () => {
                     <div className="space-y-6">
                         {/* Customer Snapshot */}
                         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-                            <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-4">Top Customers</h4>
+                            <h4 className="text-[12px] font-black text-slate-700 uppercase tracking-widest mb-4">Top Customers</h4>
                             <div className="space-y-4">
                                 {customersLoading ? (
                                     <div className="animate-pulse space-y-3">
@@ -180,12 +180,12 @@ const SalesHub: React.FC = () => {
                                     customers?.slice(0, 4).map((client: any) => (
                                         <div key={client.id} className="flex items-center justify-between group transition-all">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-9 h-9 bg-slate-50 rounded-lg flex items-center justify-center font-bold text-slate-500 border border-slate-200 uppercase text-xs">
+                                                <div className="w-9 h-9 bg-slate-50 rounded-lg flex items-center justify-center font-bold text-slate-800 border border-slate-200 uppercase text-xs">
                                                     {client.name.substring(0, 2)}
                                                 </div>
                                                 <div>
-                                                    <p className="text-[13px] font-black text-slate-900 group-hover:text-blue-600 transition-colors tracking-tight">{client.name}</p>
-                                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Type: B2B Client</p>
+                                                    <p className="text-[13px] font-black text-slate-900 group-hover:text-primary-500 transition-colors tracking-tight">{client.name}</p>
+                                                    <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest">Type: B2B Client</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -202,10 +202,10 @@ const SalesHub: React.FC = () => {
                     <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                         <div>
                             <h3 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                                <FileText className="w-5 h-5 text-blue-600" />
+                                <FileText className="w-5 h-5 text-primary-500" />
                                 Invoice Registry
                             </h3>
-                            <p className="text-slate-500 text-xs font-bold mt-1 uppercase tracking-widest">Global Transaction Ledger</p>
+                            <p className="text-slate-800 text-xs font-bold mt-1 uppercase tracking-widest">Global Transaction Ledger</p>
                         </div>
                     </div>
                     <table className="ent-table">
@@ -221,17 +221,17 @@ const SalesHub: React.FC = () => {
                         </thead>
                         <tbody>
                             {invoicesLoading ? (
-                                <tr><td colSpan={6} className="text-center py-20 text-slate-400 font-bold italic">Synchronizing Transaction Nodes...</td></tr>
+                                <tr><td colSpan={6} className="text-center py-20 text-slate-700 font-bold italic">Synchronizing Transaction Nodes...</td></tr>
                             ) : invoices?.length === 0 ? (
-                                <tr><td colSpan={6} className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest">No transaction records found</td></tr>
+                                <tr><td colSpan={6} className="text-center py-20 text-slate-700 font-bold uppercase tracking-widest">No transaction records found</td></tr>
                             ) : (
                                 invoices?.map((invoice: any) => (
                                     <tr key={invoice.id} className="hover:bg-slate-50 transition-colors">
                                         <td className="font-black text-slate-900">{invoice.invoiceNumber}</td>
-                                        <td className="font-bold text-slate-600 italic">
+                                        <td className="font-bold text-slate-950 italic">
                                             {invoice.customer?.name}
                                         </td>
-                                        <td className="text-xs font-bold text-slate-500">
+                                        <td className="text-xs font-bold text-slate-800">
                                             {new Date(invoice.invoiceDate).toLocaleDateString()}
                                         </td>
                                         <td className="font-black text-slate-900">
@@ -248,7 +248,7 @@ const SalesHub: React.FC = () => {
                                         <td className="text-right px-8">
                                             <button
                                                 onClick={() => navigate(`/sales/view/${invoice.id}`)}
-                                                className="text-[10px] font-black text-blue-600 hover:text-blue-800 uppercase tracking-widest transition-colors flex items-center gap-1 ml-auto"
+                                                className="text-[10px] font-black text-primary-500 hover:text-primary-700 uppercase tracking-widest transition-colors flex items-center gap-1 ml-auto"
                                             >
                                                 Details <ArrowUpRight className="w-3 h-3" />
                                             </button>
@@ -264,35 +264,35 @@ const SalesHub: React.FC = () => {
             {activeTab === 'customers' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     {customersLoading ? (
-                        <div className="col-span-full py-20 text-center text-slate-400 font-bold italic">Gathering Customer Intelligence...</div>
+                        <div className="col-span-full py-20 text-center text-slate-700 font-bold italic">Gathering Customer Intelligence...</div>
                     ) : customers?.length === 0 ? (
-                        <div className="col-span-full py-20 text-center text-slate-400 font-bold uppercase tracking-widest border-2 border-dashed border-slate-200 rounded-[2rem]">No customers registered in node</div>
+                        <div className="col-span-full py-20 text-center text-slate-700 font-bold uppercase tracking-widest border-2 border-dashed border-slate-200 rounded-[2rem]">No customers registered in node</div>
                     ) : (
                         customers?.map((customer: any) => (
                             <div key={customer.id} className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all group shrink-0">
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-all uppercase">
+                                    <div className="w-14 h-14 bg-primary-500 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-lg shadow-primary-500/20 group-hover:scale-110 transition-all uppercase">
                                         {customer.name.substring(0, 2)}
                                     </div>
                                     <div>
                                         <h4 className="text-xl font-black text-slate-900 tracking-tight">{customer.name}</h4>
                                         <div className="flex items-center gap-2 mt-1">
                                             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                                            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Active Client</span>
+                                            <span className="text-[11px] font-bold text-slate-800 uppercase tracking-widest">Active Client</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="space-y-4 border-t border-slate-100 pt-6">
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Electronic ID</p>
+                                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">Electronic ID</p>
                                         <p className="text-xs font-bold text-slate-700">{customer.email}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Communication Node</p>
+                                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">Communication Node</p>
                                         <p className="text-xs font-bold text-slate-700">{customer.phone}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Geo Location</p>
+                                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">Geo Location</p>
                                         <p className="text-xs font-bold text-slate-700 truncate">{customer.address || 'Standard Registered Zone'}</p>
                                     </div>
                                 </div>

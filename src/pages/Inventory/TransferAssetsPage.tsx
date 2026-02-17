@@ -68,7 +68,7 @@ const TransferAssetsPage = () => {
                 </div>
                 <div className="text-center space-y-2">
                     <h2 className="text-xl font-black text-slate-900">No Assets Selected</h2>
-                    <p className="text-sm text-slate-500 font-medium">Please select units from the registry to initiate a transfer.</p>
+                    <p className="text-sm text-slate-800 font-medium">Please select units from the registry to initiate a transfer.</p>
                 </div>
                 <button onClick={() => navigate('/inventory/assets')} className="btn-secondary h-11 px-8">
                     Return to Registry
@@ -84,7 +84,7 @@ const TransferAssetsPage = () => {
                 <div className="space-y-4">
                     <button
                         onClick={() => navigate(-1)}
-                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-700 hover:text-primary-500 transition-colors"
                     >
                         <ArrowLeft className="w-3 h-3" />
                         Cancel Transfer
@@ -92,22 +92,22 @@ const TransferAssetsPage = () => {
                     <div className="space-y-1">
                         <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-4">
                             Logistics Transfer
-                            <ArrowRightLeft className="w-8 h-8 text-blue-600" />
+                            <ArrowRightLeft className="w-8 h-8 text-primary-500" />
                         </h1>
-                        <p className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-blue-500" />
+                        <p className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-primary-500" />
                             Branch-to-Branch Stock Movement
                         </p>
                     </div>
                 </div>
 
                 <div className="bg-white border-2 border-slate-100 rounded-2xl px-6 py-3 flex items-center gap-4 shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-500">
                         <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <div>
                         <p className="text-sm font-black text-slate-900">{selectedAssets.length} Units</p>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Ready for movement</p>
+                        <p className="text-[10px] font-bold text-slate-700 uppercase tracking-widest leading-none">Ready for movement</p>
                     </div>
                 </div>
             </div>
@@ -116,11 +116,11 @@ const TransferAssetsPage = () => {
                 {/* Left: Selection Summary */}
                 <div className="space-y-6">
                     <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 flex items-center gap-2 px-2">
-                        <Info className="w-4 h-4 text-blue-600" />
+                        <Info className="w-4 h-4 text-primary-500" />
                         Items for Dispatch
                     </h3>
                     <div className="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm">
-                        <div className="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <div className="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-2 text-[10px] font-black uppercase tracking-widest text-slate-700">
                             <span>Asset / Identity</span>
                             <span className="text-right">Part / Type</span>
                         </div>
@@ -129,22 +129,22 @@ const TransferAssetsPage = () => {
                                 <div key={asset.id} className="p-4 flex items-center justify-between hover:bg-slate-50/50 transition-colors">
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[11px] font-black text-blue-600 font-mono italic underline">{asset.assetCode}</span>
+                                            <span className="text-[11px] font-black text-primary-500 font-mono italic underline">{asset.assetCode}</span>
                                         </div>
-                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-700 font-bold uppercase tracking-tight">
                                             <QrCode className="w-3 h-3" />
                                             SN: {asset.serialNumber}
                                         </div>
                                     </div>
                                     <div className="text-right space-y-1">
                                         <p className="text-[11px] font-black text-slate-900 uppercase leading-none">{asset.partMaster?.partName}</p>
-                                        <p className="text-[9px] text-slate-400 font-bold tracking-tight">{asset.partMaster?.partNumber}</p>
+                                        <p className="text-[9px] text-slate-700 font-bold tracking-tight">{asset.partMaster?.partNumber}</p>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <div className="p-6 bg-blue-50/30 border-t border-blue-50">
-                            <div className="flex items-center gap-3 text-blue-700">
+                        <div className="p-6 bg-primary-50/30 border-t border-primary-50">
+                            <div className="flex items-center gap-3 text-primary-600">
                                 <AlertCircle className="w-4 h-4 shrink-0" />
                                 <p className="text-[10px] font-bold leading-relaxed uppercase tracking-tight">
                                     Finalize your selection before dispatch. These items will be marked as 'Transferred' and moved to the target warehouse.
@@ -157,7 +157,7 @@ const TransferAssetsPage = () => {
                 {/* Right: Destination Configuration */}
                 <div className="space-y-8">
                     <div className="bg-slate-900 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-slate-900/20 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 blur-[80px] rounded-full -mr-16 -mt-16" />
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/20 blur-[80px] rounded-full -mr-16 -mt-16" />
                         <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500/10 blur-[80px] rounded-full -ml-16 -mb-16" />
 
                         <div className="relative space-y-8">
@@ -172,10 +172,10 @@ const TransferAssetsPage = () => {
                                 />
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Remarks / Purpose</label>
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-400">Remarks / Purpose</label>
                                     <textarea
                                         placeholder="Add movement notes..."
-                                        className="w-full bg-slate-800/50 border-2 border-slate-700/50 rounded-2xl p-4 text-sm font-bold min-h-[100px] placeholder:text-slate-600 focus:border-blue-500/50 focus:bg-slate-800 transition-all outline-none resize-none"
+                                        className="w-full bg-slate-800/50 border-2 border-slate-700/50 rounded-2xl p-4 text-sm font-bold min-h-[100px] placeholder:text-slate-950 focus:border-primary-500/50 focus:bg-slate-800 transition-all outline-none resize-none"
                                         value={remarks}
                                         onChange={(e) => setRemarks(e.target.value)}
                                     />
@@ -195,8 +195,8 @@ const TransferAssetsPage = () => {
                                 className={cn(
                                     "w-full h-16 rounded-[1.5rem] font-black uppercase tracking-[0.2em] italic transition-all flex items-center justify-center gap-3 shadow-xl",
                                     isTransferring || !selectedBranchId
-                                        ? "bg-slate-800 text-slate-600 cursor-not-allowed border-2 border-slate-700/50 shadow-none"
-                                        : "bg-blue-600 text-white hover:bg-blue-500 hover:-translate-y-1 shadow-blue-500/20 active:translate-y-0"
+                                        ? "bg-slate-800 text-slate-950 cursor-not-allowed border-2 border-slate-700/50 shadow-none"
+                                        : "bg-primary-500 text-white hover:bg-primary-500 hover:-translate-y-1 shadow-primary-500/20 active:translate-y-0"
                                 )}
                             >
                                 {isTransferring ? (
@@ -215,7 +215,7 @@ const TransferAssetsPage = () => {
                     </div>
 
                     <div className="px-10 space-y-4">
-                        <div className="flex items-center gap-3 text-slate-400">
+                        <div className="flex items-center gap-3 text-slate-700">
                             <Truck className="w-4 h-4" />
                             <p className="text-[10px] font-bold uppercase tracking-widest italic">Standard logistics procedures apply</p>
                         </div>

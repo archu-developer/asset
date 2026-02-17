@@ -172,9 +172,9 @@ const NewInvoicePage: React.FC = () => {
                 </div>
                 <div className="text-center">
                     <h2 className="text-3xl font-black text-slate-900 tracking-tight">Invoice Generated!</h2>
-                    <p className="text-slate-500 font-bold mt-2 text-lg">The sales invoice has been finalized and stock updated.</p>
+                    <p className="text-slate-800 font-bold mt-2 text-lg">The sales invoice has been finalized and stock updated.</p>
                 </div>
-                <p className="text-slate-400 font-bold text-sm">Redirecting to Sales Hub...</p>
+                <p className="text-slate-700 font-bold text-sm">Redirecting to Sales Hub...</p>
             </div>
         );
     }
@@ -188,22 +188,22 @@ const NewInvoicePage: React.FC = () => {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate('/sales')}
-                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-600 shadow-sm"
+                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-950 shadow-sm"
                     >
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
                         <h1 className="text-4xl font-black text-slate-900 tracking-tight">New Sales Invoice</h1>
-                        <p className="text-slate-500 font-bold flex items-center gap-2 mt-1 uppercase text-[10px] tracking-widest">
-                            <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
+                        <p className="text-slate-800 font-bold flex items-center gap-2 mt-1 uppercase text-[10px] tracking-widest">
+                            <span className="w-2 h-2 bg-primary-500 rounded-full"></span>
                             Customer Sales & Invoicing Protocol
                         </p>
                     </div>
                 </div>
                 <div className="hidden md:flex items-center gap-3">
                     <div className="text-right">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Transaction Bag</p>
-                        <p className="text-2xl font-black text-blue-600">₹{calculateTotal().toLocaleString()}</p>
+                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Transaction Bag</p>
+                        <p className="text-2xl font-black text-primary-500">₹{calculateTotal().toLocaleString()}</p>
                     </div>
                     <div className="h-10 w-px bg-slate-200 mx-2" />
                     <FileText className="w-8 h-8 text-slate-300" />
@@ -227,7 +227,7 @@ const NewInvoicePage: React.FC = () => {
                 <div className="lg:col-span-1 space-y-6">
                     <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-8">
                         <h3 className="font-black text-slate-900 uppercase text-sm tracking-tight flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-blue-500" />
+                            <Building2 className="w-4 h-4 text-primary-500" />
                             Entity Configuration
                         </h3>
 
@@ -266,13 +266,13 @@ const NewInvoicePage: React.FC = () => {
 
                         <div className="pt-4 border-t border-slate-100">
                             <div className="flex justify-between items-center mb-6">
-                                <p className="text-xs font-black text-slate-400 uppercase tracking-widest tracking-tight">Subtotal</p>
+                                <p className="text-xs font-black text-slate-700 uppercase tracking-widest tracking-tight">Subtotal</p>
                                 <p className="text-lg font-black text-slate-900 tabular-nums">₹{calculateTotal().toLocaleString()}</p>
                             </div>
                             <button
                                 type="submit"
                                 disabled={isLoading || lines.length === 0 || !branchId || !selectedCustomerId}
-                                className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group active:scale-[0.98]"
+                                className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group active:scale-[0.98]"
                             >
                                 {isLoading ? (
                                     <>
@@ -304,7 +304,7 @@ const NewInvoicePage: React.FC = () => {
                                         Available: {availableStock} Units
                                     </span>
                                 )}
-                                <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">
+                                <span className="text-[10px] font-black bg-primary-50 text-primary-500 px-3 py-1 rounded-full uppercase tracking-widest">
                                     {lines.length} Items Selected
                                 </span>
                             </div>
@@ -330,7 +330,7 @@ const NewInvoicePage: React.FC = () => {
                                 />
                             </div>
                             <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Qty</label>
+                                <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Qty</label>
                                 <input
                                     type="number"
                                     min="1"
@@ -339,7 +339,7 @@ const NewInvoicePage: React.FC = () => {
                                         setQuantity(Number(e.target.value));
                                         setError(null);
                                     }}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all disabled:opacity-50"
+                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-primary-500 outline-none transition-all disabled:opacity-50"
                                     disabled={!selectedPartId}
                                 />
                             </div>
@@ -348,7 +348,7 @@ const NewInvoicePage: React.FC = () => {
                                     type="button"
                                     onClick={handleAddLine}
                                     disabled={!selectedPartId || quantity <= 0}
-                                    className="w-full h-[52px] bg-blue-600 text-white rounded-xl font-black transition-all shadow-lg shadow-blue-500/20 hover:bg-blue-700 flex items-center justify-center active:scale-95 disabled:opacity-50"
+                                    className="w-full h-[52px] bg-primary-500 text-white rounded-xl font-black transition-all shadow-lg shadow-primary-500/20 hover:bg-primary-600 flex items-center justify-center active:scale-95 disabled:opacity-50"
                                 >
                                     <Plus className="w-5 h-5" />
                                 </button>
@@ -375,7 +375,7 @@ const NewInvoicePage: React.FC = () => {
                                                     <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center">
                                                         <ShoppingCart className="w-8 h-8 text-slate-300" />
                                                     </div>
-                                                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest italic">Inventory bag is currently empty</p>
+                                                    <p className="text-slate-700 font-bold uppercase text-[10px] tracking-widest italic">Inventory bag is currently empty</p>
                                                 </div>
                                             </td>
                                         </tr>
@@ -386,7 +386,7 @@ const NewInvoicePage: React.FC = () => {
                                                 <tr key={idx} className="hover:bg-slate-50/80 transition-colors group">
                                                     <td className="px-6 py-6 border-b border-slate-50">
                                                         <p className="font-black text-slate-900 tracking-tight text-sm uppercase">{part?.partName}</p>
-                                                        <p className="text-[10px] font-black text-blue-600 mt-1 uppercase tracking-widest">{part?.partNumber}</p>
+                                                        <p className="text-[10px] font-black text-primary-500 mt-1 uppercase tracking-widest">{part?.partNumber}</p>
                                                     </td>
                                                     <td className="px-6 py-6 text-right font-black text-slate-700 tabular-nums text-sm border-b border-slate-50">₹{line.unitPrice.toLocaleString()}</td>
                                                     <td className="px-6 py-6 text-right font-black text-slate-700 tabular-nums text-sm border-b border-slate-50">

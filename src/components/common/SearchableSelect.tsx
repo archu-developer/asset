@@ -65,23 +65,23 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
     return (
         <div className="space-y-2 relative" ref={dropdownRef}>
-            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">{label}</label>
+            <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest ml-1">{label}</label>
             <div
                 className={cn(
-                    "w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold transition-all flex items-center justify-between cursor-pointer hover:border-blue-400",
-                    isOpen && "ring-2 ring-blue-500 border-blue-500 bg-white",
+                    "w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold transition-all flex items-center justify-between cursor-pointer hover:border-primary-400",
+                    isOpen && "ring-2 ring-primary-500 border-primary-500 bg-white",
                     disabled && "opacity-50 cursor-not-allowed hover:border-slate-200"
                 )}
                 onClick={() => !disabled && setIsOpen(!isOpen)}
             >
                 <span className={cn(
                     "truncate",
-                    !selectedOption && "text-slate-400"
+                    !selectedOption && "text-slate-700"
                 )}>
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
                 <ChevronDown className={cn(
-                    "w-5 h-5 text-slate-400 transition-transform",
+                    "w-5 h-5 text-slate-700 transition-transform",
                     isOpen && "rotate-180"
                 )} />
             </div>
@@ -89,11 +89,11 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
             {isOpen && (
                 <div className="absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="p-3 border-b border-slate-100 flex items-center gap-2 bg-slate-50">
-                        <Search className="w-4 h-4 text-slate-400" />
+                        <Search className="w-4 h-4 text-slate-700" />
                         <input
                             autoFocus
                             type="text"
-                            className="bg-transparent border-none outline-none w-full text-sm font-bold text-slate-700 placeholder:text-slate-400"
+                            className="bg-transparent border-none outline-none w-full text-sm font-bold text-slate-700 placeholder:text-slate-700"
                             placeholder="Type to search..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -106,22 +106,22 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                                 <div
                                     key={opt.id}
                                     className={cn(
-                                        "px-4 py-3 hover:bg-blue-50 cursor-pointer flex items-center justify-between transition-colors",
-                                        value === opt.id && "bg-blue-50"
+                                        "px-4 py-3 hover:bg-primary-50 cursor-pointer flex items-center justify-between transition-colors",
+                                        value === opt.id && "bg-primary-50"
                                     )}
                                     onClick={() => handleSelect(opt.id)}
                                 >
                                     <div className="flex flex-col">
                                         <span className="text-sm font-bold text-slate-900">{opt.label}</span>
                                         {opt.subLabel && (
-                                            <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{opt.subLabel}</span>
+                                            <span className="text-[10px] font-black text-primary-500 uppercase tracking-widest">{opt.subLabel}</span>
                                         )}
                                     </div>
-                                    {value === opt.id && <Check className="w-4 h-4 text-blue-600" />}
+                                    {value === opt.id && <Check className="w-4 h-4 text-primary-500" />}
                                 </div>
                             ))
                         ) : (
-                            <div className="px-4 py-8 text-center text-slate-400 text-xs font-bold uppercase tracking-widest">
+                            <div className="px-4 py-8 text-center text-slate-700 text-xs font-bold uppercase tracking-widest">
                                 No matches found
                             </div>
                         )}

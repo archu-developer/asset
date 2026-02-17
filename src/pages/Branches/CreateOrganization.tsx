@@ -193,7 +193,7 @@ const CreateOrganization = () => {
                         <CheckCircle2 className="w-10 h-10 text-white" />
                     </div>
                     <h2 className="text-2xl font-black text-slate-900">Organization {isEditMode ? 'Updated' : 'Created'} Successfully!</h2>
-                    <p className="text-sm text-slate-500 font-bold">Redirecting to organization list...</p>
+                    <p className="text-sm text-slate-800 font-bold">Redirecting to organization list...</p>
                 </div>
             </div>
         );
@@ -206,14 +206,14 @@ const CreateOrganization = () => {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate('/branches')}
-                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600 hover:text-slate-900"
+                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-950 hover:text-slate-900"
                     >
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
                         <h1 className="text-3xl font-black text-slate-900 tracking-tight">{isEditMode ? 'Edit Organization' : 'Create New Organization'}</h1>
-                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-blue-600" />
+                        <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-primary-500" />
                             {isEditMode ? 'Update Organization Details' : 'District-Based Organization Setup'}
                         </p>
                     </div>
@@ -234,7 +234,7 @@ const CreateOrganization = () => {
                     {/* Basic Information */}
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center">
                                 <Building2 className="w-5 h-5 text-white" />
                             </div>
                             <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Basic Information</h2>
@@ -243,7 +243,7 @@ const CreateOrganization = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Organization Name */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Organization Name *
                                 </label>
                                 <input
@@ -252,8 +252,8 @@ const CreateOrganization = () => {
                                     onChange={(e) => handleChange('name', e.target.value)}
                                     placeholder="e.g., Chennai Main Warehouse"
                                     className={cn(
-                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
-                                        errors.name ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                        errors.name ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                     )}
                                 />
                                 {errors.name && (
@@ -263,7 +263,7 @@ const CreateOrganization = () => {
 
                             {/* Organization Code */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Organization Code *
                                 </label>
                                 <input
@@ -272,8 +272,8 @@ const CreateOrganization = () => {
                                     onChange={(e) => handleChange('code', e.target.value)}
                                     placeholder="e.g., CH-WH-01"
                                     className={cn(
-                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
-                                        errors.code ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                        errors.code ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                     )}
                                 />
                                 {errors.code && (
@@ -283,15 +283,15 @@ const CreateOrganization = () => {
 
                             {/* District Selection */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     District *
                                 </label>
                                 <select
                                     value={formData.districtId}
                                     onChange={(e) => handleChange('districtId', e.target.value)}
                                     className={cn(
-                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none appearance-none",
-                                        errors.districtId ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                        "w-full h-12 px-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none appearance-none",
+                                        errors.districtId ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                     )}
                                 >
                                     <option value="">Select District...</option>
@@ -306,13 +306,13 @@ const CreateOrganization = () => {
 
                             {/* Organization Type */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Organization Type
                                 </label>
                                 <select
                                     value={formData.organizationType}
                                     onChange={(e) => handleChange('organizationType', e.target.value)}
-                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none"
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none appearance-none"
                                 >
                                     {ORGANIZATION_TYPES.map(type => (
                                         <option key={type} value={type}>{type}</option>
@@ -323,7 +323,7 @@ const CreateOrganization = () => {
 
                         {/* Full Address */}
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                 Full Address / Location *
                             </label>
                             <textarea
@@ -332,8 +332,8 @@ const CreateOrganization = () => {
                                 placeholder="Enter complete address with landmarks"
                                 rows={3}
                                 className={cn(
-                                    "w-full px-4 py-3 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none resize-none",
-                                    errors.location ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                    "w-full px-4 py-3 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none resize-none",
+                                    errors.location ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                 )}
                             />
                             {errors.location && (
@@ -354,7 +354,7 @@ const CreateOrganization = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Primary Contact Person */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Primary Contact Person
                                 </label>
                                 <input
@@ -362,17 +362,17 @@ const CreateOrganization = () => {
                                     value={formData.contactPerson}
                                     onChange={(e) => handleChange('contactPerson', e.target.value)}
                                     placeholder="e.g., John Doe"
-                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                             </div>
 
                             {/* Phone Number */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Phone Number
                                 </label>
                                 <div className="relative">
-                                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
                                     <input
                                         type="tel"
                                         value={formData.phoneNumber}
@@ -380,8 +380,8 @@ const CreateOrganization = () => {
                                         placeholder="+91 98765 43210"
                                         maxLength={15}
                                         className={cn(
-                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
-                                            errors.phoneNumber ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                            errors.phoneNumber ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                         )}
                                     />
                                 </div>
@@ -392,19 +392,19 @@ const CreateOrganization = () => {
 
                             {/* Email */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Email Address
                                 </label>
                                 <div className="relative">
-                                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
                                     <input
                                         type="email"
                                         value={formData.email}
                                         onChange={(e) => handleChange('email', e.target.value)}
                                         placeholder="contact@example.com"
                                         className={cn(
-                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 transition-all outline-none",
-                                            errors.email ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-blue-500"
+                                            "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                            errors.email ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
                                         )}
                                     />
                                 </div>
@@ -415,7 +415,7 @@ const CreateOrganization = () => {
 
                             {/* Secondary Contact */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                     Secondary Contact
                                 </label>
                                 <input
@@ -423,7 +423,7 @@ const CreateOrganization = () => {
                                     value={formData.secondaryContact}
                                     onChange={(e) => handleChange('secondaryContact', e.target.value)}
                                     placeholder="Alternative contact person"
-                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
+                                    className="w-full h-12 px-4 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                             </div>
                         </div>
@@ -439,7 +439,7 @@ const CreateOrganization = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-1">
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
                                 Notes / Remarks
                             </label>
                             <textarea
@@ -447,7 +447,7 @@ const CreateOrganization = () => {
                                 onChange={(e) => handleChange('notes', e.target.value)}
                                 placeholder="Any additional information or special instructions..."
                                 rows={4}
-                                className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none resize-none"
+                                className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none resize-none"
                             />
                         </div>
                     </div>
@@ -457,14 +457,14 @@ const CreateOrganization = () => {
                         <button
                             type="button"
                             onClick={() => navigate('/branches')}
-                            className="flex-1 h-12 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
+                            className="flex-1 h-12 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 hover:border-slate-300 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="flex-3 h-12 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="flex-3 h-12 bg-primary-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isLoading ? (
                                 <>

@@ -25,8 +25,8 @@ const InvoiceDetailsPage: React.FC = () => {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-slate-500 font-bold italic">Retrieving transfer data...</p>
+                    <div className="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                    <p className="text-slate-800 font-bold italic">Retrieving transfer data...</p>
                 </div>
             </div>
         );
@@ -40,7 +40,7 @@ const InvoiceDetailsPage: React.FC = () => {
                 </div>
                 <div className="text-center">
                     <h2 className="text-2xl font-black text-slate-900">Transfer Not Found</h2>
-                    <p className="text-slate-500 font-bold mt-2 text-sm uppercase tracking-widest">Protocol Search Failure</p>
+                    <p className="text-slate-800 font-bold mt-2 text-sm uppercase tracking-widest">Protocol Search Failure</p>
                 </div>
                 <button
                     onClick={() => navigate('/sales')}
@@ -55,7 +55,7 @@ const InvoiceDetailsPage: React.FC = () => {
     const statusColors: Record<string, string> = {
         'Paid': 'bg-emerald-100 text-emerald-600 border-emerald-200',
         'Unpaid': 'bg-amber-100 text-amber-600 border-amber-200',
-        'Partial': 'bg-blue-100 text-blue-600 border-blue-200',
+        'Partial': 'bg-primary-100 text-primary-500 border-primary-200',
         'Cancelled': 'bg-rose-100 text-rose-600 border-rose-200',
     };
 
@@ -66,7 +66,7 @@ const InvoiceDetailsPage: React.FC = () => {
                 <div className="flex items-center gap-5">
                     <button
                         onClick={() => navigate('/sales')}
-                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-600 shadow-sm group"
+                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-950 shadow-sm group"
                     >
                         <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                     </button>
@@ -75,21 +75,21 @@ const InvoiceDetailsPage: React.FC = () => {
                             <h1 className="text-4xl font-black text-slate-900 tracking-tight">{invoice.invoiceNumber}</h1>
                             <span className={cn(
                                 "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border",
-                                statusColors[invoice.status] || "bg-slate-100 text-slate-600"
+                                statusColors[invoice.status] || "bg-slate-100 text-slate-950"
                             )}>
                                 {invoice.status}
                             </span>
                         </div>
-                        <p className="text-slate-500 font-bold flex items-center gap-2 uppercase text-[10px] tracking-widest">
-                            <Clock className="w-3 h-3 text-blue-600" />
+                        <p className="text-slate-800 font-bold flex items-center gap-2 uppercase text-[10px] tracking-widest">
+                            <Clock className="w-3 h-3 text-primary-500" />
                             Stock Transfer Record
                         </p>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
                     <div className="text-right">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Transaction Value</p>
-                        <p className="text-3xl font-black text-blue-600">₹{invoice.totalAmount?.toLocaleString()}</p>
+                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Total Transaction Value</p>
+                        <p className="text-3xl font-black text-primary-500">₹{invoice.totalAmount?.toLocaleString()}</p>
                     </div>
                 </div>
             </div>
@@ -106,7 +106,7 @@ const InvoiceDetailsPage: React.FC = () => {
                             </h3>
                             <div className="bg-slate-50 p-5 rounded-3xl border border-slate-100">
                                 <p className="font-black text-slate-900 text-lg tracking-tight">{invoice.customer?.name}</p>
-                                <p className="text-xs font-bold text-slate-500 mt-1 uppercase tracking-widest">
+                                <p className="text-xs font-bold text-slate-800 mt-1 uppercase tracking-widest">
                                     Recipient ID: {invoice.customerId}
                                 </p>
                             </div>
@@ -120,11 +120,11 @@ const InvoiceDetailsPage: React.FC = () => {
                             </h3>
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span className="text-[11px] font-black text-slate-400 uppercase">Transfer Date</span>
+                                    <span className="text-[11px] font-black text-slate-700 uppercase">Transfer Date</span>
                                     <span className="text-sm font-black text-slate-700">{new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                 </div>
                                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span className="text-[11px] font-black text-slate-400 uppercase">Dispatch Source</span>
+                                    <span className="text-[11px] font-black text-slate-700 uppercase">Dispatch Source</span>
                                     <span className="text-sm font-black text-slate-700 flex items-center gap-2">
                                         <Building2 className="w-3.5 h-3.5" />
                                         {invoice.branch?.name || 'Main Hub'}
@@ -135,11 +135,11 @@ const InvoiceDetailsPage: React.FC = () => {
 
                         {/* Settlement Status */}
                         <div className="pt-6 border-t border-slate-100">
-                            <div className="bg-blue-600 p-6 rounded-3xl text-white shadow-lg shadow-blue-500/20">
+                            <div className="bg-primary-500 p-6 rounded-3xl text-white shadow-lg shadow-primary-500/20">
                                 <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Settlement Mode</p>
                                 <p className="text-lg font-black uppercase tracking-tight">Inter-Branch Settlement</p>
                                 <div className="mt-4 flex items-center gap-2 text-[10px] font-black bg-white/10 px-3 py-2 rounded-xl">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-200" />
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-primary-200" />
                                     TRANSFER AUTHORIZED
                                 </div>
                             </div>
@@ -155,7 +155,7 @@ const InvoiceDetailsPage: React.FC = () => {
                                 <ShoppingCart className="w-4 h-4 text-emerald-500" />
                                 Transfer Manifest
                             </h3>
-                            <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">
+                            <span className="text-[10px] font-black bg-primary-50 text-primary-500 px-3 py-1 rounded-full uppercase tracking-widest">
                                 {invoice.lineItems?.length || 0} Entries
                             </span>
                         </div>
@@ -175,7 +175,7 @@ const InvoiceDetailsPage: React.FC = () => {
                                         <tr key={idx} className="hover:bg-slate-50/80 transition-colors group">
                                             <td className="px-8 py-6">
                                                 <p className="font-black text-slate-900 tracking-tight text-sm uppercase">{item.partMaster?.partName || 'Unknown Part'}</p>
-                                                <p className="text-[10px] font-black text-blue-600 mt-1 uppercase tracking-widest">{item.partMaster?.partNumber}</p>
+                                                <p className="text-[10px] font-black text-primary-500 mt-1 uppercase tracking-widest">{item.partMaster?.partNumber}</p>
                                             </td>
                                             <td className="px-8 py-6 text-right font-black text-slate-700 tabular-nums text-sm">₹{item.unitPrice.toLocaleString()}</td>
                                             <td className="px-8 py-6 text-right font-black text-slate-700 tabular-nums text-sm">

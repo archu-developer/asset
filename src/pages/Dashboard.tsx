@@ -29,7 +29,7 @@ const RevenueChart = ({ data }: { data: any[] }) => {
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
     if (!data || data.length === 0) return (
-        <div className="h-64 flex items-center justify-center text-slate-400 font-bold text-xs uppercase tracking-widest">
+        <div className="h-64 flex items-center justify-center text-slate-700 font-bold text-xs uppercase tracking-widest">
             No Revenue Data Available
         </div>
     );
@@ -122,7 +122,7 @@ const RevenueChart = ({ data }: { data: any[] }) => {
                                     cx={p[0]}
                                     cy={p[1]}
                                     r={isHovered ? "3" : "0"}
-                                    className="fill-white stroke-blue-600 stroke-2 transition-all duration-200"
+                                    className="fill-white stroke-primary-500 stroke-2 transition-all duration-200"
                                     style={{ opacity: isHovered ? 1 : 0 }}
                                     vectorEffect="non-scaling-stroke"
                                 />
@@ -131,7 +131,7 @@ const RevenueChart = ({ data }: { data: any[] }) => {
                                         cx={p[0]}
                                         cy={p[1]}
                                         r="6"
-                                        className="fill-blue-500/20 animate-ping pointer-events-none"
+                                        className="fill-primary-500/20 animate-ping pointer-events-none"
                                         vectorEffect="non-scaling-stroke"
                                     />
                                 )}
@@ -152,7 +152,7 @@ const RevenueChart = ({ data }: { data: any[] }) => {
                 >
                     <div className="bg-white border border-slate-100 shadow-xl shadow-slate-200/50 rounded-xl p-3 min-w-[160px] flex flex-col gap-1 ring-1 ring-slate-400/5">
                         <div className="flex items-center justify-between border-b border-slate-50 pb-2 mb-1">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{data[hoveredIndex].date}</span>
+                            <span className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">{data[hoveredIndex].date}</span>
                             <div className="flex items-center gap-1 bg-emerald-50 px-1.5 py-0.5 rounded text-[9px] font-bold text-emerald-600">
                                 <TrendingUp className="w-2.5 h-2.5" />
                                 <span>+12.5%</span>
@@ -160,14 +160,14 @@ const RevenueChart = ({ data }: { data: any[] }) => {
                         </div>
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[9px] font-bold text-slate-400 uppercase mb-0.5">Revenue Generated</p>
+                                <p className="text-[9px] font-bold text-slate-700 uppercase mb-0.5">Revenue Generated</p>
                                 <p className="text-xl font-black text-slate-800 tracking-tight">
                                     {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(data[hoveredIndex].revenue)}
                                 </p>
                             </div>
                         </div>
                     </div>
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-px h-16 bg-gradient-to-b from-blue-500/20 to-transparent"></div>
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-px h-16 bg-gradient-to-b from-primary-500/20 to-transparent"></div>
                 </div>
             )}
 
@@ -177,11 +177,11 @@ const RevenueChart = ({ data }: { data: any[] }) => {
                     <div key={i} className="flex flex-col items-center gap-1 group/label">
                         <div className={cn(
                             "h-1.5 w-px transition-colors duration-300",
-                            i === hoveredIndex ? "bg-blue-500" : "bg-slate-200"
+                            i === hoveredIndex ? "bg-primary-500" : "bg-slate-200"
                         )} />
                         <span className={cn(
                             "text-[9px] font-bold uppercase tracking-widest transition-colors duration-300",
-                            i === hoveredIndex ? "text-blue-600 scale-110" : "text-slate-400"
+                            i === hoveredIndex ? "text-primary-500 scale-110" : "text-slate-700"
                         )}>
                             {d.date}
                         </span>
@@ -212,8 +212,8 @@ const Dashboard = () => {
             change: '+--',
             trend: 'up',
             icon: IndianRupee,
-            color: 'text-blue-500',
-            bg: 'bg-blue-500/10'
+            color: 'text-primary-500',
+            bg: 'bg-primary-500/10'
         },
         // Changed to Sold Units and Total Stock
         {
@@ -251,7 +251,7 @@ const Dashboard = () => {
             {/* High-Fidelity KPIs */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {kpis.map((kpi) => (
-                    <div key={kpi.label} className="ent-card p-6 group hover:border-blue-500/30 transition-all">
+                    <div key={kpi.label} className="ent-card p-6 group hover:border-primary-500/30 transition-all">
                         <div className="flex items-start justify-between">
                             <div className={cn("p-3 rounded-xl shadow-inner", kpi.bg)}>
                                 <kpi.icon className={cn("w-6 h-6", kpi.color)} />
@@ -259,7 +259,7 @@ const Dashboard = () => {
                             <div className={cn(
                                 "flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-black",
                                 kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" :
-                                    kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-600"
+                                    kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-950"
                             )}>
                                 {kpi.trend === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> :
                                     kpi.trend === 'down' ? <TrendingDown className="w-3.5 h-3.5" /> : <Activity className="w-3.5 h-3.5" />}
@@ -267,7 +267,7 @@ const Dashboard = () => {
                             </div>
                         </div>
                         <div className="mt-6">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
+                            <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
                             <h3 className="text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
                         </div>
                     </div>
@@ -278,15 +278,15 @@ const Dashboard = () => {
             <div className="ent-card overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
                     <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-blue-600" />
+                        <BarChart3 className="w-4 h-4 text-primary-500" />
                         Revenue Performance Graph
                     </h3>
-                    <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Last 7 Days</button>
+                    <button className="text-[10px] font-black text-primary-500 uppercase tracking-widest hover:underline">Last 7 Days</button>
                 </div>
                 <div className="p-8">
                     {(!financialData || isLoading) ? (
                         <div className="h-64 flex items-center justify-center">
-                            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                            <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
                         </div>
                     ) : (
                         <RevenueChart data={financialData?.revenueChart || []} />

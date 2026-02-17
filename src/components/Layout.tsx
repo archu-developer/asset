@@ -80,7 +80,7 @@ const Layout = () => {
     };
 
     return (
-        <div className="flex h-screen bg-[#f1f5f9] overflow-hidden font-sans antialiased text-slate-900">
+        <div className="flex h-screen bg-white overflow-hidden font-sans antialiased text-slate-900">
             {/* Mobile Overlay */}
             {isMobileMenuOpen && (
                 <div
@@ -92,21 +92,20 @@ const Layout = () => {
             {/* High-End Sidebar */}
             <aside
                 className={cn(
-                    "fixed inset-y-0 left-0 bg-[#020617] text-white transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[60] shrink-0 border-r border-white/5 shadow-2xl lg:static flex flex-col",
+                    "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[60] shrink-0 border-r border-slate-200 shadow-xl lg:static flex flex-col",
                     isSidebarOpen || isMobileMenuOpen ? "w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
                     isMobileMenuOpen && "translate-x-0 w-[280px]"
                 )}
             >
                 {/* Branding Layer */}
-                <div className="h-16 flex items-center px-6 border-b border-white/5 bg-white/5 backdrop-blur-md shrink-0">
+                <div className="h-20 flex items-center px-6 border-b border-slate-100 bg-white shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 transform group-hover:scale-105 transition-transform">
+                        <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/20 transform group-hover:scale-105 transition-transform">
                             <Cpu className="w-5 h-5 text-white" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
                             <div className="flex flex-col">
-                                <span className="font-black text-sm tracking-tighter uppercase whitespace-nowrap">Bajaj ERP</span>
-                                <span className="text-[9px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">Command v3.0</span>
+                                <span className="font-black text-base tracking-tighter uppercase text-slate-900">BAJAJ</span>
                             </div>
                         )}
                     </div>
@@ -118,7 +117,7 @@ const Layout = () => {
                         <div key={idx} className="space-y-1.5">
                             {group.title && (isSidebarOpen || isMobileMenuOpen) && (
                                 <div className="px-4 mb-2">
-                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] opacity-50">
+                                    <span className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] opacity-50">
                                         {group.title}
                                     </span>
                                 </div>
@@ -130,22 +129,22 @@ const Layout = () => {
                                         key={item.name}
                                         to={item.href}
                                         className={cn(
-                                            "flex items-center group transition-all px-4 py-2.5 rounded-lg text-sm font-bold relative overflow-hidden",
+                                            "flex items-center group transition-all px-4 py-3 rounded-xl text-sm font-bold relative overflow-hidden",
                                             isActive
-                                                ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
-                                                : "text-slate-400 hover:text-white hover:bg-white/5"
+                                                ? "bg-primary-50 text-primary-500 shadow-sm"
+                                                : "text-slate-800 hover:text-slate-900 hover:bg-slate-50"
                                         )}
                                         title={!isSidebarOpen && !isMobileMenuOpen ? item.name : ""}
                                     >
                                         <item.icon className={cn(
                                             "w-5 h-5 shrink-0 transition-transform group-hover:scale-110",
-                                            isActive ? "text-white" : "text-slate-500 group-hover:text-blue-400"
+                                            isActive ? "text-primary-500" : "text-slate-700 group-hover:text-primary-500"
                                         )} />
                                         {(isSidebarOpen || isMobileMenuOpen) && (
                                             <span className="ml-3 truncate tracking-tight">{item.name}</span>
                                         )}
                                         {isActive && (
-                                            <div className="absolute right-0 top-0 bottom-0 w-1 bg-white/30 rounded-l-full" />
+                                            <div className="absolute left-0 top-3 bottom-3 w-1 bg-primary-500 rounded-r-full" />
                                         )}
                                     </Link>
                                 );
@@ -158,10 +157,10 @@ const Layout = () => {
                 <div className="p-4 bg-white/5 border-t border-white/5 shrink-0">
                     <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="hidden lg:flex w-full items-center gap-3 text-slate-500 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/5 group"
+                        className="hidden lg:flex w-full items-center gap-3 text-slate-700 hover:text-primary-500 transition-all px-4 py-3 rounded-xl hover:bg-slate-50 group"
                     >
                         <ChevronLeft className={cn("w-5 h-5 transition-transform duration-500", !isSidebarOpen && "rotate-180")} />
-                        {isSidebarOpen && <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400 group-hover:text-white text-left">Minimize Node</span>}
+                        {isSidebarOpen && <span className="text-[12px] font-bold uppercase tracking-widest text-inherit text-left">Collapse</span>}
                     </button>
                     {(isSidebarOpen || isMobileMenuOpen) && (
                         <div className="mt-4 p-3 bg-red-500/10 rounded-xl border border-red-500/10 mb-2">
@@ -178,18 +177,18 @@ const Layout = () => {
             </aside>
 
             {/* Viewport Core */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+            <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-slate-50">
                 {/* Visual Accent Overlay */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 z-[70] opacity-80" />
+                <div className="absolute top-0 left-0 w-full h-1 bg-primary-500 z-[70]" />
 
                 {/* Premium Control Header */}
-                <header className="h-16 bg-white/80 backdrop-blur-xl border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm shadow-slate-200/50">
+                <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm">
                     <div className="flex items-center gap-4">
                         <button
                             className="lg:hidden p-2 hover:bg-slate-100 rounded-xl transition-colors"
                             onClick={() => setIsMobileMenuOpen(true)}
                         >
-                            <Menu className="w-6 h-6 text-slate-600" />
+                            <Menu className="w-6 h-6 text-slate-950" />
                         </button>
                         <div className="hidden sm:block h-8 w-px bg-slate-200"></div>
                     </div>
@@ -197,10 +196,10 @@ const Layout = () => {
                     <div className="flex items-center gap-3 md:gap-6">
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
-                                <p className="text-[13px] font-black text-slate-900 leading-tight group-hover:text-blue-600 transition-colors uppercase">{user?.name || 'Administrator'}</p>
-                                <p className="text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
+                                <p className="text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
+                                <p className="text-[9px] text-slate-700 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
                             </div>
-                            <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
+                            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
                                 <User className="w-5 h-5 text-white" />
                             </div>
                         </div>
@@ -208,7 +207,7 @@ const Layout = () => {
                 </header>
 
                 {/* Primary Interaction Layer */}
-                <main className="flex-1 overflow-y-auto p-4 md:p-10 relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed opacity-100">
+                <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
                     <div className="max-w-[1600px] mx-auto min-h-full">
                         <Outlet />
                     </div>

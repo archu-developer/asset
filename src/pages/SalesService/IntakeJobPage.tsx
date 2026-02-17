@@ -58,14 +58,14 @@ const IntakeJobPage = () => {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate('/service-jobs')}
-                        className="p-3 bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-600 rounded-2xl shadow-sm border border-slate-200 transition-all active:scale-95"
+                        className="p-3 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 rounded-2xl shadow-sm border border-slate-200 transition-all active:scale-95"
                     >
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
                         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Initiate Service Intake</h1>
-                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1 flex items-center gap-2">
-                            <Wrench className="w-3.5 h-3.5 text-blue-600" />
+                        <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1 flex items-center gap-2">
+                            <Wrench className="w-3.5 h-3.5 text-primary-500" />
                             Security Protocol / Job Card Deployment
                         </p>
                     </div>
@@ -77,17 +77,17 @@ const IntakeJobPage = () => {
                 <div className="lg:col-span-12">
                     <div className="ent-card overflow-hidden bg-white border-slate-200 shadow-xl shadow-slate-200/50">
                         <div className="p-8 border-b border-slate-100 bg-slate-50/50">
-                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Job Metadata Configuration</h3>
+                            <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.3em]">Job Metadata Configuration</h3>
                         </div>
 
                         <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
                             <div className="space-y-4">
-                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                    <Building2 className="w-3.5 h-3.5 text-blue-500" />
+                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                    <Building2 className="w-3.5 h-3.5 text-primary-500" />
                                     Operational Branch
                                 </label>
                                 <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     value={newJob.branchId}
                                     onChange={(e) => setNewJob({ ...newJob, branchId: e.target.value })}
                                     required
@@ -98,12 +98,12 @@ const IntakeJobPage = () => {
                             </div>
 
                             <div className="space-y-4">
-                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                    <Users className="w-3.5 h-3.5 text-blue-500" />
+                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                    <Users className="w-3.5 h-3.5 text-primary-500" />
                                     Retail Client
                                 </label>
                                 <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     value={newJob.customerId}
                                     onChange={(e) => setNewJob({ ...newJob, customerId: e.target.value, vehicleId: '' })}
                                     required
@@ -114,12 +114,12 @@ const IntakeJobPage = () => {
                             </div>
 
                             <div className="space-y-4">
-                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                    <Car className="w-3.5 h-3.5 text-blue-500" />
+                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                    <Car className="w-3.5 h-3.5 text-primary-500" />
                                     Active Vehicle Unit
                                 </label>
                                 <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all disabled:opacity-50"
+                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all disabled:opacity-50"
                                     value={newJob.vehicleId}
                                     onChange={(e) => setNewJob({ ...newJob, vehicleId: e.target.value })}
                                     required
@@ -133,12 +133,12 @@ const IntakeJobPage = () => {
 
                         <div className="p-8 space-y-8 bg-slate-50/30 border-t border-slate-100">
                             <div className="space-y-4">
-                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                    <FileText className="w-3.5 h-3.5 text-blue-500" />
+                                <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                    <FileText className="w-3.5 h-3.5 text-primary-500" />
                                     Primary Complaint Observations
                                 </label>
                                 <textarea
-                                    className="w-full bg-white border border-slate-200 rounded-2xl p-6 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 h-32 transition-all placeholder:text-slate-300 shadow-inner"
+                                    className="w-full bg-white border border-slate-200 rounded-2xl p-6 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 h-32 transition-all placeholder:text-slate-300 shadow-inner"
                                     placeholder="Execute deep technical diagnosis description..."
                                     value={newJob.complaint}
                                     onChange={(e) => setNewJob({ ...newJob, complaint: e.target.value })}
@@ -150,14 +150,14 @@ const IntakeJobPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => navigate('/service-jobs')}
-                                    className="px-8 h-14 rounded-2xl bg-white text-slate-500 text-xs font-black uppercase tracking-widest border border-slate-200 hover:bg-slate-50 transition-all"
+                                    className="px-8 h-14 rounded-2xl bg-white text-slate-800 text-xs font-black uppercase tracking-widest border border-slate-200 hover:bg-slate-50 transition-all"
                                 >
                                     De-prioritize
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isCreating}
-                                    className="px-12 h-14 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-widest shadow-2xl shadow-slate-900/10 hover:bg-blue-600 transition-all flex items-center gap-3 active:scale-95 disabled:opacity-70"
+                                    className="px-12 h-14 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-widest shadow-2xl shadow-slate-900/10 hover:bg-primary-500 transition-all flex items-center gap-3 active:scale-95 disabled:opacity-70"
                                 >
                                     {isCreating ? <Zap className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                                     Authorize Service Protocol
