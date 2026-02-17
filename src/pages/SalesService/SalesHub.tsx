@@ -18,13 +18,10 @@ import {
     useGetCustomersQuery,
     useGetInvoicesQuery
 } from '../../store/api/salesAndServiceApiSlice';
-import NewCustomerModal from './components/NewCustomerModal';
 
 const SalesHub: React.FC = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'customers' | 'service' | 'financial'>('overview');
-
-    const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
 
     const { data: customers, isLoading: customersLoading } = useGetCustomersQuery();
     const { data: invoices, isLoading: invoicesLoading } = useGetInvoicesQuery();
@@ -185,7 +182,7 @@ const SalesHub: React.FC = () => {
                                     <ArrowUpRight className="w-4 h-4 text-slate-500" />
                                 </button>
                                 <button
-                                    onClick={() => setIsCustomerModalOpen(true)}
+                                    onClick={() => navigate('/sales/new-customer')}
                                     className="w-full p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl flex items-center justify-between group transition-all"
                                 >
                                     <div className="flex items-center gap-4 text-left">
@@ -232,8 +229,6 @@ const SalesHub: React.FC = () => {
             )}
 
             {/* Modals */}
-            <NewCustomerModal isOpen={isCustomerModalOpen} onClose={() => setIsCustomerModalOpen(false)} />
-
         </div>
     );
 };

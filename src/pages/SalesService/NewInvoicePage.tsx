@@ -15,7 +15,8 @@ import {
 import {
     useCreateInvoiceMutation,
     useReservePartsMutation,
-    useFinalizeInvoiceMutation
+    useFinalizeInvoiceMutation,
+    useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
 import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
@@ -35,8 +36,9 @@ const NewInvoicePage: React.FC = () => {
 
     const { data: parts } = useGetPartCatalogQuery();
     const { data: branches } = useGetBranchesQuery();
+    const { data: customers } = useGetCustomersQuery();
 
-    const customerId = 1;
+    const [selectedCustomerId, setSelectedCustomerId] = useState<number | ''>('');
     const [branchId, setBranchId] = useState<number | ''>('');
     const [lines, setLines] = useState<InvoiceLineItem[]>([]);
 
@@ -121,13 +123,13 @@ const NewInvoicePage: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!branchId || lines.length === 0) return;
+        if (!selectedCustomerId || !branchId || lines.length === 0) return;
         setError(null);
 
         try {
             // 1. Create Invoice
             const invoiceData = {
-                customerId: Number(customerId),
+                customerId: Number(selectedCustomerId),
                 branchId: Number(branchId),
                 invoiceNumber: `INV-TEMP-${Date.now().toString().slice(-6)}`, // Backend will override
                 invoiceDate: new Date().toISOString(),
@@ -231,23 +233,36 @@ const NewInvoicePage: React.FC = () => {
 
                         <div className="space-y-6">
                             <SearchableSelect
-                                label="Customer / Branch Location"
+                                label="Customer Selection"
+                                placeholder="Search Customer..."
+                                options={customers?.map((c: any) => ({
+                                    id: c.id,
+                                    label: c.name,
+                                    subLabel: `ID: ${c.id} | ${c.email || 'No email'}`
+                                })) || []}
+                                value={selectedCustomerId}
+                                onChange={(val) => {
+                                    setSelectedCustomerId(val as number);
+                                    setError(null);
+                                }}
+                            />
+
+                            <SearchableSelect
+                                label="Branch Location"
                                 placeholder="Select Location..."
                                 options={branches?.map((b: any) => ({
                                     id: b.id,
                                     label: b.name,
-                                    subLabel: b.code
+                                    subLabel: `Branch Code: ${b.code}`
                                 })) || []}
                                 value={branchId}
                                 onChange={(val) => {
-                                    setBranchId(Number(val));
+                                    setBranchId(val as number);
                                     setLines([]);
                                     setError(null);
                                 }}
                             />
                         </div>
-
-
 
                         <div className="pt-4 border-t border-slate-100">
                             <div className="flex justify-between items-center mb-6">
@@ -256,7 +271,7 @@ const NewInvoicePage: React.FC = () => {
                             </div>
                             <button
                                 type="submit"
-                                disabled={isLoading || lines.length === 0 || !branchId}
+                                disabled={isLoading || lines.length === 0 || !branchId || !selectedCustomerId}
                                 className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group active:scale-[0.98]"
                             >
                                 {isLoading ? (

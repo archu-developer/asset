@@ -17,6 +17,7 @@ import FinancialHub from './pages/Financial/FinancialHub';
 import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
 import NewInvoicePage from './pages/SalesService/NewInvoicePage';
+import NewCustomerPage from './pages/SalesService/NewCustomerPage';
 import InvoiceDetailsPage from './pages/SalesService/InvoiceDetailsPage';
 import IntakeJobPage from './pages/SalesService/IntakeJobPage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
@@ -65,6 +66,7 @@ function AppRoutes() {
         <Route path="service-jobs/intake" element={<IntakeJobPage />} />
         <Route path="sales" element={<SalesHub />} />
         <Route path="sales/new-invoice" element={<NewInvoicePage />} />
+        <Route path="sales/new-customer" element={<NewCustomerPage />} />
         <Route path="sales/view/:id" element={<InvoiceDetailsPage />} />
       </Route>
     </Routes>
