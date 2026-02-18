@@ -93,19 +93,19 @@ const Layout = () => {
             <aside
                 className={cn(
                     "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[60] shrink-0 border-r border-slate-200 shadow-xl lg:static flex flex-col",
-                    isSidebarOpen || isMobileMenuOpen ? "w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
-                    isMobileMenuOpen && "translate-x-0 w-[280px]"
+                    isSidebarOpen || isMobileMenuOpen ? "w-[260px] md:w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
+                    isMobileMenuOpen && "translate-x-0 w-[260px] md:w-[280px]"
                 )}
             >
                 {/* Branding Layer */}
-                <div className="h-20 flex items-center px-6 border-b border-slate-100 bg-white shrink-0">
+                <div className="h-16 md:h-20 flex items-center px-6 border-b border-slate-100 bg-white shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/20 transform group-hover:scale-105 transition-transform">
-                            <Cpu className="w-5 h-5 text-white" />
+                        <div className="w-8 h-8 md:w-10 md:h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/20 transform group-hover:scale-105 transition-transform">
+                            <Cpu className="w-4 h-4 md:w-5 md:h-5 text-white" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
                             <div className="flex flex-col">
-                                <span className="font-black text-base tracking-tighter uppercase text-slate-900">BAJAJ</span>
+                                <span className="font-black text-sm md:text-base tracking-tighter uppercase text-slate-900 leading-none">BAJAJ</span>
                             </div>
                         )}
                     </div>
@@ -182,25 +182,25 @@ const Layout = () => {
                 <div className="absolute top-0 left-0 w-full h-1 bg-primary-500 z-[70]" />
 
                 {/* Premium Control Header */}
-                <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm">
+                <header className="h-16 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm">
                     <div className="flex items-center gap-4">
                         <button
-                            className="lg:hidden p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                            className="lg:hidden p-1.5 hover:bg-slate-100 rounded-xl transition-colors"
                             onClick={() => setIsMobileMenuOpen(true)}
                         >
-                            <Menu className="w-6 h-6 text-slate-950" />
+                            <Menu className="w-5 h-5 md:w-6 md:h-6 text-slate-950" />
                         </button>
-                        <div className="hidden sm:block h-8 w-px bg-slate-200"></div>
+                        <div className="hidden sm:block h-6 md:h-8 w-px bg-slate-200"></div>
                     </div>
 
-                    <div className="flex items-center gap-3 md:gap-6">
+                    <div className="flex items-center gap-2 md:gap-6">
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
-                                <p className="text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
-                                <p className="text-[9px] text-slate-700 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
+                                <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
+                                <p className="text-[8px] md:text-[9px] text-slate-700 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
                             </div>
-                            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
-                                <User className="w-5 h-5 text-white" />
+                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
+                                <User className="w-4 h-4 md:w-5 md:h-5 text-white" />
                             </div>
                         </div>
                     </div>

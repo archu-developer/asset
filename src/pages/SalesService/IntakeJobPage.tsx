@@ -10,46 +10,63 @@ import {
     Zap
 } from 'lucide-react';
 import {
-    useCreateJobCardMutation,
     useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
+import { useInitiateIntakeMutation } from '../../store/services/serviceJobService';
+import SearchableSelect from '../../components/ui/SearchableSelect';
 
 
 const IntakeJobPage = () => {
     const navigate = useNavigate();
     const { data: customers } = useGetCustomersQuery();
     const { data: branches } = useGetBranchesQuery();
-    const [createJobCard, { isLoading: isCreating }] = useCreateJobCardMutation();
+    const [initiateIntake, { isLoading: isCreating }] = useInitiateIntakeMutation();
 
     const [newJob, setNewJob] = React.useState({
         branchId: '',
         customerId: '',
-        vehicleId: '',
+        vehicleNumber: '',
+        assetId: '',
+        failureCategory: '',
+        physicalCondition: '',
         complaint: '',
         diagnosis: ''
     });
 
+    const { data: assets } = useGetAssetsQuery(
+        newJob.branchId ? { locationType: 2, locationId: parseInt(newJob.branchId) } : undefined, // 2 = Branch
+        { skip: !newJob.branchId }
+    );
+
     const handleCreateJob = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await createJobCard({
+            await initiateIntake({
                 branchId: parseInt(newJob.branchId),
                 customerId: parseInt(newJob.customerId),
-                vehicleId: parseInt(newJob.vehicleId),
+                vehicleId: 0,
+                vehicleNumberInput: newJob.vehicleNumber,
+                assetId: parseInt(newJob.assetId),
                 complaint: newJob.complaint,
-                diagnosis: newJob.diagnosis,
-                reportedDate: new Date().toISOString(),
-                status: 0 // Reported
+                failureCategory: parseInt(newJob.failureCategory),
+                physicalCondition: newJob.physicalCondition
             }).unwrap();
             navigate('/service-jobs');
         } catch (err) {
-            console.error('Failed to create job card:', err);
+            console.error('Failed to initiate intake:', err);
         }
     };
 
-    const selectedCustomer = customers?.find(c => c.id === parseInt(newJob.customerId));
-    const customerVehicles = selectedCustomer?.vehicles || [];
+    const failureCategories = [
+        { value: '0', label: 'Wear and Tear' },
+        { value: '1', label: 'Manufacturing Defect' },
+        { value: '2', label: 'Accidental Damage' },
+        { value: '3', label: 'Software Issue' },
+        { value: '4', label: 'Electrical Failure' },
+        { value: '5', label: 'Other' }
+    ];
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
@@ -75,7 +92,7 @@ const IntakeJobPage = () => {
             <form onSubmit={handleCreateJob} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Configuration Panel */}
                 <div className="lg:col-span-12">
-                    <div className="ent-card overflow-hidden bg-white border-slate-200 shadow-xl shadow-slate-200/50">
+                    <div className="ent-card bg-white border-slate-200 shadow-xl shadow-slate-200/50">
                         <div className="p-8 border-b border-slate-100 bg-slate-50/50">
                             <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.3em]">Job Metadata Configuration</h3>
                         </div>
@@ -86,15 +103,13 @@ const IntakeJobPage = () => {
                                     <Building2 className="w-3.5 h-3.5 text-primary-500" />
                                     Operational Branch
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                <SearchableSelect
+                                    options={branches?.map(b => ({ value: b.id, label: b.name })) || []}
                                     value={newJob.branchId}
-                                    onChange={(e) => setNewJob({ ...newJob, branchId: e.target.value })}
+                                    onChange={(val) => setNewJob({ ...newJob, branchId: val.toString() })}
+                                    placeholder="Select Branch..."
                                     required
-                                >
-                                    <option value="">Select Branch...</option>
-                                    {branches?.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                                </select>
+                                />
                             </div>
 
                             <div className="space-y-4">
@@ -102,15 +117,13 @@ const IntakeJobPage = () => {
                                     <Users className="w-3.5 h-3.5 text-primary-500" />
                                     Retail Client
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                <SearchableSelect
+                                    options={customers?.map(c => ({ value: c.id, label: c.name })) || []}
                                     value={newJob.customerId}
-                                    onChange={(e) => setNewJob({ ...newJob, customerId: e.target.value, vehicleId: '' })}
+                                    onChange={(val) => setNewJob({ ...newJob, customerId: val.toString() })}
+                                    placeholder="Select Customer..."
                                     required
-                                >
-                                    <option value="">Select Customer...</option>
-                                    {customers?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                />
                             </div>
 
                             <div className="space-y-4">
@@ -118,16 +131,65 @@ const IntakeJobPage = () => {
                                     <Car className="w-3.5 h-3.5 text-primary-500" />
                                     Active Vehicle Unit
                                 </label>
-                                <select
-                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold appearance-none outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all disabled:opacity-50"
-                                    value={newJob.vehicleId}
-                                    onChange={(e) => setNewJob({ ...newJob, vehicleId: e.target.value })}
+                                <input
+                                    type="text"
+                                    className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400"
+                                    placeholder="Enter Vehicle Registration Number..."
+                                    value={newJob.vehicleNumber}
+                                    onChange={(e) => setNewJob({ ...newJob, vehicleNumber: e.target.value })}
                                     required
                                     disabled={!newJob.customerId}
-                                >
-                                    <option value="">Select Vehicle...</option>
-                                    {customerVehicles.map((v: any) => <option key={v.id} value={v.id}>{v.model} ({v.vehicleNumber})</option>)}
-                                </select>
+                                />
+                            </div>
+                        </div>
+
+                        {/* Defective Part Identification */}
+                        <div className="p-8 border-t border-slate-100 bg-slate-50/30">
+                            <h4 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.3em] mb-6">Defective Part Identification</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <Zap className="w-3.5 h-3.5 text-primary-500" />
+                                        Select Asset (Part)
+                                    </label>
+                                    <SearchableSelect
+                                        options={assets?.map(a => ({ value: a.id, label: `${a.assetCode} - ${a.serialNumber}` })) || []}
+                                        value={newJob.assetId}
+                                        onChange={(val) => setNewJob({ ...newJob, assetId: val.toString() })}
+                                        placeholder="Select Defective Asset..."
+                                        required
+                                        disabled={!newJob.branchId}
+                                    />
+                                </div>
+
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <FileText className="w-3.5 h-3.5 text-primary-500" />
+                                        Failure Category
+                                    </label>
+                                    <SearchableSelect
+                                        options={failureCategories}
+                                        value={newJob.failureCategory}
+                                        onChange={(val) => setNewJob({ ...newJob, failureCategory: val.toString() })}
+                                        placeholder="Select Failure Type..."
+                                        required
+                                    />
+                                </div>
+
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <FileText className="w-3.5 h-3.5 text-primary-500" />
+                                        Physical Condition
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400"
+                                        placeholder="e.g., Scratched, Dented, Burnt..."
+                                        value={newJob.physicalCondition}
+                                        onChange={(e) => setNewJob({ ...newJob, physicalCondition: e.target.value })}
+                                        required
+                                    />
+                                </div>
                             </div>
                         </div>
 

@@ -1,43 +1,37 @@
 import { useNavigate } from 'react-router-dom';
 import {
-    Wrench,
     AlertCircle,
     CheckCircle2,
     Clock,
     Plus,
     Search,
     ChevronRight,
-    Calendar,
     Settings,
     Car,
-    Building2
+    Building2,
+    Zap
 } from 'lucide-react';
-import {
-    useGetJobCardsQuery,
-    useResolveJobMutation,
-} from '../../store/api/salesAndServiceApiSlice';
+import { useGetPipelineQuery } from '../../store/services/serviceJobService';
 import { cn } from '../../utils/cn';
 
 const ServiceJobsPage = () => {
     const navigate = useNavigate();
-    const { data: jobCards, isLoading } = useGetJobCardsQuery();
-    const [resolveJob] = useResolveJobMutation();
+    const { data: pipeline, isLoading } = useGetPipelineQuery();
 
-    const getStatusColor = (status: string | number) => {
-        const s = typeof status === 'number' ?
-            (status === 0 ? 'REPORTED' : status === 1 ? 'INPROGRESS' : status === 3 ? 'COMPLETED' : 'CANCELLED') :
-            status.toUpperCase();
-
-        switch (s) {
-            case 'REPORTED': return 'text-primary-500 bg-primary-50 border-primary-100';
-            case 'INPROGRESS': return 'text-orange-600 bg-orange-50 border-orange-100';
-            case 'COMPLETED': return 'text-green-600 bg-green-50 border-green-100';
-            case 'CANCELLED': return 'text-slate-800 bg-slate-50 border-slate-100';
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'Requested': return 'text-slate-600 bg-slate-100 border-slate-200';
+            case 'Received': return 'text-primary-600 bg-primary-50 border-primary-100';
+            case 'Inspecting': return 'text-orange-600 bg-orange-50 border-orange-100';
+            case 'Approved': return 'text-blue-600 bg-blue-50 border-blue-100';
+            case 'Rejected': return 'text-red-600 bg-red-50 border-red-100';
+            case 'Replaced': return 'text-purple-600 bg-purple-50 border-purple-100';
+            case 'Scrapped': return 'text-gray-600 bg-gray-50 border-gray-100';
+            case 'Returned': return 'text-emerald-600 bg-emerald-50 border-emerald-100';
+            case 'Completed': return 'text-green-600 bg-green-50 border-green-100';
             default: return 'text-slate-800 bg-slate-50 border-slate-100';
         }
     };
-
-
 
     return (
         <div className="space-y-8 animate-fade-in pb-12">
@@ -62,10 +56,10 @@ const ServiceJobsPage = () => {
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {[
-                    { label: 'Active Pipeline', count: jobCards?.filter((t: any) => t.status !== 3).length || 0, icon: AlertCircle, color: 'text-primary-500' },
-                    { label: 'In Service', count: jobCards?.filter((t: any) => t.status === 1).length || 0, icon: Clock, color: 'text-orange-600' },
-                    { label: 'Resolved (MTD)', count: jobCards?.filter((t: any) => t.status === 3).length || 0, icon: CheckCircle2, color: 'text-green-600' },
-                    { label: 'Health Index', count: '98%', icon: Calendar, color: 'text-indigo-600' },
+                    { label: 'Active Pipeline', count: pipeline?.filter(j => j.status !== 'Completed' && j.status !== 'Returned').length || 0, icon: AlertCircle, color: 'text-primary-500' },
+                    { label: 'Inspecting', count: pipeline?.filter(j => j.status === 'Inspecting').length || 0, icon: Search, color: 'text-orange-600' },
+                    { label: 'Pending Action', count: pipeline?.filter(j => j.status === 'Requested' || j.status === 'Received').length || 0, icon: Clock, color: 'text-red-600' },
+                    { label: 'Completed (MTD)', count: pipeline?.filter(j => j.status === 'Completed').length || 0, icon: CheckCircle2, color: 'text-green-600' },
                 ].map((stat, i) => (
                     <div key={i} className="ent-card p-6 flex items-center justify-between bg-white border-slate-200/60 shadow-sm">
                         <div>
@@ -99,7 +93,7 @@ const ServiceJobsPage = () => {
                         <thead>
                             <tr>
                                 <th>Protocol ID</th>
-                                <th>Identity & Unit</th>
+                                <th>Identity & Defect</th>
                                 <th>Operational Branch</th>
                                 <th>State</th>
                                 <th className="text-right px-8">Control</th>
@@ -108,43 +102,41 @@ const ServiceJobsPage = () => {
                         <tbody>
                             {isLoading ? (
                                 <tr><td colSpan={5} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Synchronizing Global Service Grid...</td></tr>
-                            ) : jobCards?.map((job: any) => (
+                            ) : pipeline?.map((job) => (
                                 <tr key={job.id} className="hover:bg-slate-50 transition-colors group">
                                     <td>
                                         <span className="font-mono text-xs font-black text-primary-600 bg-primary-50 px-2.5 py-1 rounded border border-primary-100 uppercase">
-                                            JOB-{job.id.toString().padStart(5, '0')}
+                                            {job.protocolNumber}
                                         </span>
                                     </td>
                                     <td>
                                         <div>
-                                            <p className="text-sm font-black text-slate-900 leading-tight">{job.customer?.name || 'Retail Client'}</p>
+                                            <p className="text-sm font-black text-slate-900 leading-tight">{job.customerName}</p>
                                             <p className="text-[10px] text-slate-800 font-bold uppercase tracking-tight mt-1 flex items-center gap-1">
                                                 <Car className="w-3 h-3" />
-                                                {job.vehicle?.model} ({job.vehicle?.vehicleNumber})
+                                                {job.vehicleNumber}
                                             </p>
+                                            {job.assetName && (
+                                                <p className="text-[10px] text-rose-700 font-bold uppercase tracking-tight mt-0.5 flex items-center gap-1">
+                                                    <Zap className="w-3 h-3" />
+                                                    {job.serialNumber} ({job.assetName})
+                                                </p>
+                                            )}
                                         </div>
                                     </td>
                                     <td>
                                         <div className="flex items-center gap-2">
                                             <Building2 className="w-3.5 h-3.5 text-slate-700" />
-                                            <span className="text-[11px] font-black text-slate-950 uppercase">Branch #{job.branchId}</span>
+                                            <span className="text-[11px] font-black text-slate-950 uppercase">{job.branchName}</span>
                                         </div>
                                     </td>
                                     <td>
                                         <div className={cn("inline-flex items-center px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider border", getStatusColor(job.status))}>
-                                            {job.status === 0 ? 'REPORTED' : job.status === 1 ? 'INPROGRESS' : job.status === 3 ? 'COMPLETED' : 'STATUS_' + job.status}
+                                            {job.status}
                                         </div>
                                     </td>
                                     <td className="px-8 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
-                                            {job.status === 0 && (
-                                                <button
-                                                    onClick={() => resolveJob({ jobId: job.id, resolutionDetails: 'Technician assigned' })}
-                                                    className="p-2 hover:bg-white hover:text-primary-500 rounded-lg transition-all border border-transparent hover:border-primary-100"
-                                                >
-                                                    <Wrench className="w-4 h-4" />
-                                                </button>
-                                            )}
                                             <button className="p-2 hover:bg-white rounded-lg transition-all border border-transparent hover:border-slate-200">
                                                 <ChevronRight className="w-4 h-4 text-slate-700" />
                                             </button>
