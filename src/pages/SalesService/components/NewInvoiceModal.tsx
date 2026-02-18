@@ -145,10 +145,10 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                 <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
                     <div>
                         <h2 className="text-2xl font-black text-slate-900 tracking-tight">Generate Sales Invoice</h2>
-                        <p className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-1">Retail Transaction / Inter-Branch Stock Checkout</p>
+                        <p className="text-slate-800 font-bold text-xs uppercase tracking-widest mt-1">Retail Transaction / Inter-Branch Stock Checkout</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-xl transition-colors">
-                        <X className="w-5 h-5 text-slate-500" />
+                        <X className="w-5 h-5 text-slate-800" />
                     </button>
                 </div>
 
@@ -157,16 +157,16 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                         {/* Header Info */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Fulfillment Branch</label>
+                                <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest ml-1">Fulfillment Branch</label>
                                 <div className="relative">
-                                    <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                    <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
                                     <select
                                         value={branchId}
                                         onChange={(e) => {
                                             setBranchId(Number(e.target.value));
                                             setLines([]); // Clear lines if branch changes to re-validate stock
                                         }}
-                                        className="w-full pl-11 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-blue-500 transition-all appearance-none"
+                                        className="w-full pl-11 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-primary-500 transition-all appearance-none"
                                         required
                                     >
                                         <option value="">Select Branch...</option>
@@ -175,11 +175,11 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                 </div>
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Customer</label>
+                                <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest ml-1">Customer</label>
                                 <select
                                     value={customerId}
                                     onChange={(e) => setCustomerId(Number(e.target.value))}
-                                    className="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-blue-500 transition-all appearance-none"
+                                    className="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-primary-500 transition-all appearance-none"
                                     required
                                 >
                                     <option value="">--- SELECT CUSTOMER ---</option>
@@ -187,10 +187,10 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                 </select>
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Transaction Date</label>
+                                <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest ml-1">Transaction Date</label>
                                 <input
                                     type="date"
-                                    className="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-blue-500 transition-all"
+                                    className="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl outline-none font-bold focus:border-primary-500 transition-all"
                                     defaultValue={new Date().toISOString().split('T')[0]}
                                     readOnly
                                 />
@@ -208,7 +208,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                         {/* Line Items Builder */}
                         <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                             <div className="flex items-center justify-between mb-4">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block">Stock Selection</label>
+                                <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest block">Stock Selection</label>
                                 {selectedPartId && (
                                     <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${availableStock > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                                         Available in Branch: {isStockLoading ? '...' : availableStock}
@@ -217,14 +217,14 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                             </div>
                             <div className="flex gap-4 items-end mb-4">
                                 <div className="flex-1 space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Master Part</label>
+                                    <label className="text-[10px] font-bold text-slate-700 uppercase ml-1">Master Part</label>
                                     <select
                                         value={selectedPartId}
                                         onChange={(e) => {
                                             setSelectedPartId(Number(e.target.value));
                                             setError(null);
                                         }}
-                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500"
                                         disabled={!branchId}
                                     >
                                         <option value="">{branchId ? 'Select Part from Catalog...' : 'Select branch first...'}</option>
@@ -234,7 +234,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     </select>
                                 </div>
                                 <div className="w-24 space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Qty</label>
+                                    <label className="text-[10px] font-bold text-slate-700 uppercase ml-1">Qty</label>
                                     <input
                                         type="number"
                                         min="1"
@@ -243,14 +243,14 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                             setQuantity(Number(e.target.value));
                                             setError(null);
                                         }}
-                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500"
                                         disabled={!selectedPartId}
                                     />
                                 </div>
                                 <button
                                     type="button"
                                     onClick={handleAddLine}
-                                    className="h-[46px] px-6 bg-blue-600 text-white rounded-xl font-black text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 active:scale-95 disabled:opacity-50"
+                                    className="h-[46px] px-6 bg-primary-500 text-white rounded-xl font-black text-sm hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20 active:scale-95 disabled:opacity-50"
                                     disabled={!selectedPartId || quantity <= 0}
                                 >
                                     <Plus className="w-4 h-4" />
@@ -272,7 +272,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     <tbody className="divide-y divide-slate-100">
                                         {lines.length === 0 ? (
                                             <tr>
-                                                <td colSpan={5} className="px-6 py-12 text-center text-slate-400 text-xs font-bold uppercase tracking-widest italic">No parts added to transaction bag.</td>
+                                                <td colSpan={5} className="px-6 py-12 text-center text-slate-700 text-xs font-bold uppercase tracking-widest italic">No parts added to transaction bag.</td>
                                             </tr>
                                         ) : (
                                             lines.map((line, idx) => {
@@ -281,7 +281,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                                     <tr key={idx} className="hover:bg-slate-50 transition-colors">
                                                         <td className="px-6 py-4">
                                                             <p className="font-black text-slate-900 tracking-tight">{part?.partName || 'Unknown Part'}</p>
-                                                            <p className="text-[10px] font-bold text-blue-600 uppercase">{part?.partNumber}</p>
+                                                            <p className="text-[10px] font-bold text-primary-500 uppercase">{part?.partNumber}</p>
                                                         </td>
                                                         <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">₹{line.unitPrice.toFixed(2)}</td>
                                                         <td className="px-6 py-4 text-right font-black text-slate-700 tabular-nums">{line.quantity}</td>
@@ -302,7 +302,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                                     {lines.length > 0 && (
                                         <tfoot className="bg-slate-50 border-t-2 border-slate-100">
                                             <tr>
-                                                <td colSpan={3} className="px-6 py-4 text-right text-slate-400 font-black uppercase text-[10px] tracking-widest">Total Valuation</td>
+                                                <td colSpan={3} className="px-6 py-4 text-right text-slate-700 font-black uppercase text-[10px] tracking-widest">Total Valuation</td>
                                                 <td className="px-6 py-4 text-right text-emerald-600 text-xl font-black tabular-nums">₹{calculateTotal().toFixed(2)}</td>
                                                 <td></td>
                                             </tr>
@@ -319,7 +319,7 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ isOpen, onClose }) =>
                         type="submit"
                         form="invoice-form"
                         disabled={isLoading || lines.length === 0 || !customerId || !branchId}
-                        className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group"
+                        className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group"
                     >
                         {isLoading ? (
                             <div className="flex items-center gap-3">

@@ -15,10 +15,12 @@ import {
 import {
     useCreateInvoiceMutation,
     useReservePartsMutation,
-    useFinalizeInvoiceMutation
+    useFinalizeInvoiceMutation,
+    useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
-import { useGetPartCatalogQuery, useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
+import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 interface InvoiceLineItem {
     partMasterId: number;
@@ -34,8 +36,9 @@ const NewInvoicePage: React.FC = () => {
 
     const { data: parts } = useGetPartCatalogQuery();
     const { data: branches } = useGetBranchesQuery();
+    const { data: customers } = useGetCustomersQuery();
 
-    const customerId = 1;
+    const [selectedCustomerId, setSelectedCustomerId] = useState<number | ''>('');
     const [branchId, setBranchId] = useState<number | ''>('');
     const [lines, setLines] = useState<InvoiceLineItem[]>([]);
 
@@ -46,24 +49,26 @@ const NewInvoicePage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
-    // Fetch stock for the selected branch
-    const { data: branchStock, isLoading: isStockLoading } = useGetBranchStockQuery(Number(branchId), {
-        skip: !branchId
-    });
-
-    // Helper to find available stock for a selected part
+    // Helper to find available stock for a selected part using the loaded catalog
     const availableStock = useMemo(() => {
-        if (!selectedPartId || !branchStock) return 0;
+        if (!selectedPartId || !parts || !branchId) return 0;
 
-        const partIdNum = Number(selectedPartId);
-        // Extremely robust find to handle casing and type variations
-        const stockItem = branchStock.find((s: any) => {
-            const sid = s.partMasterId ?? s.PartMasterId ?? s.partId ?? s.PartId ?? s.id ?? s.Id;
-            return Number(sid) === partIdNum;
-        });
+        const part = parts.find((p: any) => String(p.id) === String(selectedPartId));
+        if (!part) return 0;
 
-        return stockItem ? (stockItem.availableQuantity ?? stockItem.AvailableQuantity ?? 0) : 0;
-    }, [selectedPartId, branchStock]);
+        // Try to access branch stocks with flexible casing
+        const stocks = part.branchStocks || part.BranchStocks || [];
+        // Support for wrapped arrays if any (e.g. from some OData/EF formats)
+        const stocksArray = Array.isArray(stocks) ? stocks : (stocks as any)?.$values || [];
+
+        if (!Array.isArray(stocksArray)) return 0;
+
+        const branchStockEntry = stocksArray.find((s: any) =>
+            String(s.branchId ?? s.BranchId) === String(branchId)
+        );
+
+        return branchStockEntry ? (branchStockEntry.availableQuantity ?? branchStockEntry.AvailableQuantity ?? 0) : 0;
+    }, [selectedPartId, parts, branchId]);
 
     const handleAddLine = async () => {
         setError(null);
@@ -118,13 +123,13 @@ const NewInvoicePage: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!branchId || lines.length === 0) return;
+        if (!selectedCustomerId || !branchId || lines.length === 0) return;
         setError(null);
 
         try {
             // 1. Create Invoice
             const invoiceData = {
-                customerId: Number(customerId),
+                customerId: Number(selectedCustomerId),
                 branchId: Number(branchId),
                 invoiceNumber: `INV-TEMP-${Date.now().toString().slice(-6)}`, // Backend will override
                 invoiceDate: new Date().toISOString(),
@@ -154,8 +159,8 @@ const NewInvoicePage: React.FC = () => {
             setSuccess(true);
             setTimeout(() => navigate('/sales'), 2000);
         } catch (err: any) {
-            console.error('Checkout failed:', err);
-            setError(err.data?.Message || err.data?.Detailed || 'An unexpected error occurred during checkout. Please verify stock levels.');
+            console.error('Invoice creation failed:', err);
+            setError(err.data?.Message || err.data?.Detailed || 'An unexpected error occurred during invoice generation. Please verify stock levels.');
         }
     };
 
@@ -166,10 +171,10 @@ const NewInvoicePage: React.FC = () => {
                     <CheckCircle2 className="w-12 h-12 text-emerald-600" />
                 </div>
                 <div className="text-center">
-                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Checkout Successful!</h2>
-                    <p className="text-slate-500 font-bold mt-2 text-lg">Invoice has been finalized and stock updated.</p>
+                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Invoice Generated!</h2>
+                    <p className="text-slate-800 font-bold mt-2 text-lg">The sales invoice has been finalized and stock updated.</p>
                 </div>
-                <p className="text-slate-400 font-bold text-sm">Redirecting to Sales Hub...</p>
+                <p className="text-slate-700 font-bold text-sm">Redirecting to Sales Hub...</p>
             </div>
         );
     }
@@ -183,22 +188,22 @@ const NewInvoicePage: React.FC = () => {
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate('/sales')}
-                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-600 shadow-sm"
+                        className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all text-slate-950 shadow-sm"
                     >
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
                         <h1 className="text-4xl font-black text-slate-900 tracking-tight">New Sales Invoice</h1>
-                        <p className="text-slate-500 font-bold flex items-center gap-2 mt-1 uppercase text-[10px] tracking-widest">
-                            <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
-                            Direct Retail Checkout Protocol
+                        <p className="text-slate-800 font-bold flex items-center gap-2 mt-1 uppercase text-[10px] tracking-widest">
+                            <span className="w-2 h-2 bg-primary-500 rounded-full"></span>
+                            Customer Sales & Invoicing Protocol
                         </p>
                     </div>
                 </div>
                 <div className="hidden md:flex items-center gap-3">
                     <div className="text-right">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Transaction Bag</p>
-                        <p className="text-2xl font-black text-blue-600">₹{calculateTotal().toLocaleString()}</p>
+                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Transaction Bag</p>
+                        <p className="text-2xl font-black text-primary-500">₹{calculateTotal().toLocaleString()}</p>
                     </div>
                     <div className="h-10 w-px bg-slate-200 mx-2" />
                     <FileText className="w-8 h-8 text-slate-300" />
@@ -211,7 +216,7 @@ const NewInvoicePage: React.FC = () => {
                         <X className="w-5 h-5 text-red-600" />
                     </div>
                     <div>
-                        <h4 className="font-black text-red-900 uppercase text-xs tracking-widest mb-1">Checkout Protocol Fault</h4>
+                        <h4 className="font-black text-red-900 uppercase text-xs tracking-widest mb-1">Invoice Protocol Fault</h4>
                         <p className="text-red-700 font-bold text-sm leading-relaxed">{error}</p>
                     </div>
                 </div>
@@ -222,63 +227,67 @@ const NewInvoicePage: React.FC = () => {
                 <div className="lg:col-span-1 space-y-6">
                     <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-8">
                         <h3 className="font-black text-slate-900 uppercase text-sm tracking-tight flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-blue-500" />
+                            <Building2 className="w-4 h-4 text-primary-500" />
                             Entity Configuration
                         </h3>
 
                         <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Fulfillment Branch</label>
-                                <select
-                                    value={branchId}
-                                    onChange={(e) => {
-                                        setBranchId(Number(e.target.value));
-                                        setLines([]); // Clear lines if branch changes to re-validate stock for new location
-                                        setError(null);
-                                    }}
-                                    className="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
-                                    required
-                                >
-                                    <option value="">Select Location...</option>
-                                    {branches?.map((b: any) => <option key={b.id} value={b.id}>{b.name} ({b.code})</option>)}
-                                </select>
-                            </div>
+                            <SearchableSelect
+                                label="Customer Selection"
+                                placeholder="Search Customer..."
+                                options={customers?.map((c: any) => ({
+                                    id: c.id,
+                                    label: c.name,
+                                    subLabel: `ID: ${c.id} | ${c.email || 'No email'}`
+                                })) || []}
+                                value={selectedCustomerId}
+                                onChange={(val) => {
+                                    setSelectedCustomerId(val as number);
+                                    setError(null);
+                                }}
+                            />
+
+                            <SearchableSelect
+                                label="Branch Location"
+                                placeholder="Select Location..."
+                                options={branches?.map((b: any) => ({
+                                    id: b.id,
+                                    label: b.name,
+                                    subLabel: `Branch Code: ${b.code}`
+                                })) || []}
+                                value={branchId}
+                                onChange={(val) => {
+                                    setBranchId(val as number);
+                                    setLines([]);
+                                    setError(null);
+                                }}
+                            />
                         </div>
-
-
 
                         <div className="pt-4 border-t border-slate-100">
                             <div className="flex justify-between items-center mb-6">
-                                <p className="text-xs font-black text-slate-400 uppercase tracking-widest tracking-tight">Subtotal</p>
+                                <p className="text-xs font-black text-slate-700 uppercase tracking-widest tracking-tight">Subtotal</p>
                                 <p className="text-lg font-black text-slate-900 tabular-nums">₹{calculateTotal().toLocaleString()}</p>
                             </div>
                             <button
                                 type="submit"
-                                disabled={isLoading || lines.length === 0 || !branchId}
-                                className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group active:scale-[0.98]"
+                                disabled={isLoading || lines.length === 0 || !branchId || !selectedCustomerId}
+                                className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/20 disabled:opacity-50 disabled:cursor-not-allowed group active:scale-[0.98]"
                             >
                                 {isLoading ? (
                                     <>
                                         <Loader2 className="w-5 h-5 animate-spin" />
-                                        Authorizing Checkout...
+                                        Processing Invoice...
                                     </>
                                 ) : (
                                     <>
                                         <CreditCard className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                        Confirm & Finalize
+                                        Finalize Invoice
                                     </>
                                 )}
                             </button>
                         </div>
                     </div>
-                </div>
-
-                <div className="bg-blue-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-blue-500/20">
-                    <h4 className="font-black text-lg mb-2">Checkout Logic</h4>
-                    <p className="text-blue-100 text-xs font-bold leading-relaxed opacity-80 uppercase tracking-widest">
-                        Stock is automatically reserved and deducted upon final confirmation.
-                        Ensure the fulfillment branch has sufficient inventory.
-                    </p>
                 </div>
 
                 {/* Right Column: Line Items */}
@@ -292,10 +301,10 @@ const NewInvoicePage: React.FC = () => {
                             <div className="flex items-center gap-3">
                                 {selectedPartId && (
                                     <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full ${availableStock > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'} animate-in fade-in duration-300`}>
-                                        Available: {isStockLoading ? '...' : availableStock} Units
+                                        Available: {availableStock} Units
                                     </span>
                                 )}
-                                <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase tracking-widest">
+                                <span className="text-[10px] font-black bg-primary-50 text-primary-500 px-3 py-1 rounded-full uppercase tracking-widest">
                                     {lines.length} Items Selected
                                 </span>
                             </div>
@@ -303,25 +312,25 @@ const NewInvoicePage: React.FC = () => {
 
                         {/* Add Item Row */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end p-6 rounded-3xl border border-dashed bg-slate-50 border-slate-300 transition-all">
-                            <div className="md:col-span-8 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Search Part Catalog</label>
-                                <select
+                            <div className="md:col-span-8">
+                                <SearchableSelect
+                                    label="Search Part Catalog"
+                                    placeholder={branchId ? 'Start typing or select part...' : 'Select branch first...'}
+                                    disabled={!branchId}
+                                    options={parts?.map((p: any) => ({
+                                        id: p.id,
+                                        label: p.partName,
+                                        subLabel: `₹${p.sellingPrice} (Ref: ${p.partNumber})`
+                                    })) || []}
                                     value={selectedPartId}
-                                    onChange={(e) => {
-                                        setSelectedPartId(Number(e.target.value));
+                                    onChange={(val) => {
+                                        setSelectedPartId(Number(val));
                                         setError(null);
                                     }}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all disabled:opacity-50"
-                                    disabled={!branchId}
-                                >
-                                    <option value="">{branchId ? 'Start typing or select part...' : 'Select branch first...'}</option>
-                                    {parts?.map((p: any) => (
-                                        <option key={p.id} value={p.id}>{p.partName} — ₹{p.sellingPrice} (Ref: {p.partNumber})</option>
-                                    ))}
-                                </select>
+                                />
                             </div>
                             <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Qty</label>
+                                <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Qty</label>
                                 <input
                                     type="number"
                                     min="1"
@@ -330,7 +339,7 @@ const NewInvoicePage: React.FC = () => {
                                         setQuantity(Number(e.target.value));
                                         setError(null);
                                     }}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all disabled:opacity-50"
+                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-primary-500 outline-none transition-all disabled:opacity-50"
                                     disabled={!selectedPartId}
                                 />
                             </div>
@@ -339,7 +348,7 @@ const NewInvoicePage: React.FC = () => {
                                     type="button"
                                     onClick={handleAddLine}
                                     disabled={!selectedPartId || quantity <= 0}
-                                    className="w-full h-[52px] bg-blue-600 text-white rounded-xl font-black transition-all shadow-lg shadow-blue-500/20 hover:bg-blue-700 flex items-center justify-center active:scale-95 disabled:opacity-50"
+                                    className="w-full h-[52px] bg-primary-500 text-white rounded-xl font-black transition-all shadow-lg shadow-primary-500/20 hover:bg-primary-600 flex items-center justify-center active:scale-95 disabled:opacity-50"
                                 >
                                     <Plus className="w-5 h-5" />
                                 </button>
@@ -366,7 +375,7 @@ const NewInvoicePage: React.FC = () => {
                                                     <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center">
                                                         <ShoppingCart className="w-8 h-8 text-slate-300" />
                                                     </div>
-                                                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest italic">Inventory bag is currently empty</p>
+                                                    <p className="text-slate-700 font-bold uppercase text-[10px] tracking-widest italic">Inventory bag is currently empty</p>
                                                 </div>
                                             </td>
                                         </tr>
@@ -377,7 +386,7 @@ const NewInvoicePage: React.FC = () => {
                                                 <tr key={idx} className="hover:bg-slate-50/80 transition-colors group">
                                                     <td className="px-6 py-6 border-b border-slate-50">
                                                         <p className="font-black text-slate-900 tracking-tight text-sm uppercase">{part?.partName}</p>
-                                                        <p className="text-[10px] font-black text-blue-600 mt-1 uppercase tracking-widest">{part?.partNumber}</p>
+                                                        <p className="text-[10px] font-black text-primary-500 mt-1 uppercase tracking-widest">{part?.partNumber}</p>
                                                     </td>
                                                     <td className="px-6 py-6 text-right font-black text-slate-700 tabular-nums text-sm border-b border-slate-50">₹{line.unitPrice.toLocaleString()}</td>
                                                     <td className="px-6 py-6 text-right font-black text-slate-700 tabular-nums text-sm border-b border-slate-50">
