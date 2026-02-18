@@ -10,10 +10,11 @@ import {
     Zap
 } from 'lucide-react';
 import {
-    useCreateJobCardMutation,
     useGetCustomersQuery
 } from '../../store/api/salesAndServiceApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
+import { useInitiateIntakeMutation } from '../../store/services/serviceJobService';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 
 
@@ -21,36 +22,51 @@ const IntakeJobPage = () => {
     const navigate = useNavigate();
     const { data: customers } = useGetCustomersQuery();
     const { data: branches } = useGetBranchesQuery();
-    const [createJobCard, { isLoading: isCreating }] = useCreateJobCardMutation();
+    const [initiateIntake, { isLoading: isCreating }] = useInitiateIntakeMutation();
 
     const [newJob, setNewJob] = React.useState({
         branchId: '',
         customerId: '',
         vehicleNumber: '',
+        assetId: '',
+        failureCategory: '',
+        physicalCondition: '',
         complaint: '',
         diagnosis: ''
     });
 
+    const { data: assets } = useGetAssetsQuery(
+        newJob.branchId ? { locationType: 2, locationId: parseInt(newJob.branchId) } : undefined, // 2 = Branch
+        { skip: !newJob.branchId }
+    );
+
     const handleCreateJob = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await createJobCard({
+            await initiateIntake({
                 branchId: parseInt(newJob.branchId),
                 customerId: parseInt(newJob.customerId),
-                vehicleId: 0, // 0 triggers lookup by number in backend
+                vehicleId: 0,
                 vehicleNumberInput: newJob.vehicleNumber,
-                vehicleModelInput: "Unknown Model", // Default
+                assetId: parseInt(newJob.assetId),
                 complaint: newJob.complaint,
-                diagnosis: newJob.diagnosis,
-                reportedDate: new Date().toISOString(),
-                status: 0 // Reported
+                failureCategory: parseInt(newJob.failureCategory),
+                physicalCondition: newJob.physicalCondition
             }).unwrap();
             navigate('/service-jobs');
         } catch (err) {
-            console.error('Failed to create job card:', err);
+            console.error('Failed to initiate intake:', err);
         }
     };
 
+    const failureCategories = [
+        { value: '0', label: 'Wear and Tear' },
+        { value: '1', label: 'Manufacturing Defect' },
+        { value: '2', label: 'Accidental Damage' },
+        { value: '3', label: 'Software Issue' },
+        { value: '4', label: 'Electrical Failure' },
+        { value: '5', label: 'Other' }
+    ];
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
@@ -124,6 +140,56 @@ const IntakeJobPage = () => {
                                     required
                                     disabled={!newJob.customerId}
                                 />
+                            </div>
+                        </div>
+
+                        {/* Defective Part Identification */}
+                        <div className="p-8 border-t border-slate-100 bg-slate-50/30">
+                            <h4 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.3em] mb-6">Defective Part Identification</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <Zap className="w-3.5 h-3.5 text-primary-500" />
+                                        Select Asset (Part)
+                                    </label>
+                                    <SearchableSelect
+                                        options={assets?.map(a => ({ value: a.id, label: `${a.assetCode} - ${a.serialNumber}` })) || []}
+                                        value={newJob.assetId}
+                                        onChange={(val) => setNewJob({ ...newJob, assetId: val.toString() })}
+                                        placeholder="Select Defective Asset..."
+                                        required
+                                        disabled={!newJob.branchId}
+                                    />
+                                </div>
+
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <FileText className="w-3.5 h-3.5 text-primary-500" />
+                                        Failure Category
+                                    </label>
+                                    <SearchableSelect
+                                        options={failureCategories}
+                                        value={newJob.failureCategory}
+                                        onChange={(val) => setNewJob({ ...newJob, failureCategory: val.toString() })}
+                                        placeholder="Select Failure Type..."
+                                        required
+                                    />
+                                </div>
+
+                                <div className="space-y-4">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest ml-1">
+                                        <FileText className="w-3.5 h-3.5 text-primary-500" />
+                                        Physical Condition
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400"
+                                        placeholder="e.g., Scratched, Dented, Burnt..."
+                                        value={newJob.physicalCondition}
+                                        onChange={(e) => setNewJob({ ...newJob, physicalCondition: e.target.value })}
+                                        required
+                                    />
+                                </div>
                             </div>
                         </div>
 
