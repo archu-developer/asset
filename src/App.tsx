@@ -17,6 +17,7 @@ import NewInvoicePage from './pages/SalesService/NewInvoicePage';
 import NewCustomerPage from './pages/SalesService/NewCustomerPage';
 import InvoiceDetailsPage from './pages/SalesService/InvoiceDetailsPage';
 import IntakeJobPage from './pages/SalesService/IntakeJobPage';
+import ServiceJobDetailPage from './pages/SalesService/ServiceJobDetailPage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
 import EditPartPage from './pages/Inventory/EditPartPage';
 import PartDetailsPage from './pages/Inventory/PartDetailsPage';
@@ -59,6 +60,7 @@ function AppRoutes() {
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
         <Route path="service-jobs" element={<ServiceJobs />} />
         <Route path="service-jobs/intake" element={<IntakeJobPage />} />
+        <Route path="service-jobs/:id" element={<ServiceJobDetailPage />} />
         <Route path="sales" element={<SalesHub />} />
         <Route path="sales/new-invoice" element={<NewInvoicePage />} />
         <Route path="sales/new-customer" element={<NewCustomerPage />} />
