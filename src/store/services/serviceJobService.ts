@@ -25,6 +25,38 @@ export interface ServiceJobDto {
     reportedDate: string;
 }
 
+export interface ServiceJobLogDto {
+    oldStatus: string;
+    newStatus: string;
+    remarks: string | null;
+    changedDate: string;
+}
+
+export interface ServiceJobDetailDto {
+    id: number;
+    protocolNumber: string;
+    branchName: string;
+    customerName: string;
+    vehicleNumber: string;
+    assetCode: string;
+    serialNumber: string;
+    complaint: string;
+    failureCategory: string;
+    physicalCondition: string;
+    diagnosis: string | null;
+    workDone: string | null;
+    claimType: string;
+    status: string;
+    reportedDate: string;
+    promisedDate: string | null;
+    completedDate: string | null;
+    closedDate: string | null;
+    laborCharges: number;
+    partsTotal: number;
+    totalCost: number;
+    logs: ServiceJobLogDto[];
+}
+
 export const serviceJobApi = createApi({
     reducerPath: 'serviceJobApi',
     baseQuery: fetchBaseQuery({
@@ -51,7 +83,7 @@ export const serviceJobApi = createApi({
             query: () => 'service-jobs/pipeline',
             providesTags: ['ServiceJob'],
         }),
-        getJobById: builder.query<ServiceJobDto, number>({
+        getJobById: builder.query<ServiceJobDetailDto, number>({
             query: (id) => `service-jobs/${id}`,
             providesTags: (result) => result ? [{ type: 'ServiceJob', id: result.id }] : [{ type: 'ServiceJob' }],
         }),
@@ -59,3 +91,4 @@ export const serviceJobApi = createApi({
 });
 
 export const { useInitiateIntakeMutation, useGetPipelineQuery, useGetJobByIdQuery } = serviceJobApi;
+

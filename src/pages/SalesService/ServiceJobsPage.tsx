@@ -137,7 +137,7 @@ const ServiceJobsPage = () => {
                                     </td>
                                     <td className="px-8 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
-                                            <button className="p-2 hover:bg-white rounded-lg transition-all border border-transparent hover:border-slate-200">
+                                            <button onClick={() => navigate(`/service-jobs/${job.id}`)} className="p-2 hover:bg-white rounded-lg transition-all border border-transparent hover:border-slate-200">
                                                 <ChevronRight className="w-4 h-4 text-slate-700" />
                                             </button>
                                         </div>
