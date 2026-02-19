@@ -24,6 +24,7 @@ const IntakeJobPage = () => {
     const { data: branches } = useGetBranchesQuery();
     const [initiateIntake, { isLoading: isCreating }] = useInitiateIntakeMutation();
 
+    const [error, setError] = React.useState<string | null>(null);
     const [newJob, setNewJob] = React.useState({
         branchId: '',
         customerId: '',
@@ -42,6 +43,7 @@ const IntakeJobPage = () => {
 
     const handleCreateJob = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
         try {
             await initiateIntake({
                 branchId: parseInt(newJob.branchId),
@@ -54,7 +56,9 @@ const IntakeJobPage = () => {
                 physicalCondition: newJob.physicalCondition
             }).unwrap();
             navigate('/service-jobs');
-        } catch (err) {
+        } catch (err: any) {
+            const msg = err?.data?.message || err?.data?.Message || err?.message || 'An unexpected error occurred. Please try again.';
+            setError(msg);
             console.error('Failed to initiate intake:', err);
         }
     };
@@ -88,6 +92,15 @@ const IntakeJobPage = () => {
                     </div>
                 </div>
             </div>
+
+            {error && (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3">
+                    <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center shrink-0">
+                        <Zap className="w-4 h-4 text-red-600" />
+                    </div>
+                    <p className="text-sm font-bold text-red-800">{error}</p>
+                </div>
+            )}
 
             <form onSubmit={handleCreateJob} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Configuration Panel */}
