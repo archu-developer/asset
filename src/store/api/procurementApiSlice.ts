@@ -38,6 +38,14 @@ export const procurementApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Procurement'],
         }),
+        receiveProcurementAssets: builder.mutation({
+            query: ({ id, assets }) => ({
+                url: `/assets/procure/${id}`,
+                method: 'POST',
+                body: assets,
+            }),
+            invalidatesTags: ['Procurement', 'Stock'],
+        }),
     }),
 });
 
@@ -47,4 +55,5 @@ export const {
     useApproveProcurementRequestMutation,
     useRecordGRNMutation,
     useDeclineProcurementRequestMutation,
+    useReceiveProcurementAssetsMutation,
 } = procurementApiSlice;

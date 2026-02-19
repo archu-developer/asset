@@ -15,15 +15,14 @@ import { useNavigate } from 'react-router-dom';
 import {
     useGetProcurementRequestsQuery,
     useApproveProcurementRequestMutation,
-    useRecordGRNMutation,
     useDeclineProcurementRequestMutation
 } from '../../store/api/procurementApiSlice';
+// Removed ReceiveAssetsModal import as it's no longer used in this page
 
 const ProcurementPage = () => {
     const navigate = useNavigate();
     const { data: requests, isLoading } = useGetProcurementRequestsQuery();
     const [approveRequest, { isLoading: isApproving }] = useApproveProcurementRequestMutation();
-    const [recordGRN, { isLoading: isRecordingGRN }] = useRecordGRNMutation();
     const [declineRequest, { isLoading: isDeclining }] = useDeclineProcurementRequestMutation();
 
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -67,12 +66,8 @@ const ProcurementPage = () => {
         }
     };
 
-    const handleMarkDelivered = async (id: number) => {
-        try {
-            await recordGRN({ id, grnNumber: "" }).unwrap();
-        } catch (err) {
-            console.error('Failed to mark as delivered:', err);
-        }
+    const handleMarkDelivered = (id: number) => {
+        navigate(`/procurement/receive/${id}`);
     };
 
     const handleDecline = async (id: number) => {
@@ -89,14 +84,14 @@ const ProcurementPage = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Supply Chain & Sourcing</h1>
-                    <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-                        <ShoppingCart className="w-3.5 h-3.5 text-blue-600" />
+                    <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                        <ShoppingCart className="w-3.5 h-3.5 text-primary-500" />
                         Global Procurement / Inventory Inflow
                     </p>
                 </div>
                 <button
                     onClick={() => navigate('/procurement/new')}
-                    className="btn-primary h-11 px-6 shadow-blue-500/20 group"
+                    className="btn-primary h-11 px-6 shadow-primary-500/20 group"
                 >
                     <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
                     New Requisition
@@ -109,12 +104,12 @@ const ProcurementPage = () => {
                     {[
                         { label: 'Awaiting Approval', value: requests?.filter((r: any) => r.status?.toUpperCase().startsWith('PENDING')).length || 0, icon: Clock, color: 'text-orange-500' },
                         { label: 'Approved (MTD)', value: requests?.filter((r: any) => r.status?.toUpperCase() === 'APPROVED').length || 0, icon: CheckCircle2, color: 'text-emerald-500' },
-                        { label: 'Active Spend', value: '₹' + (requests?.reduce((acc: number, r: any) => acc + (r.status?.toUpperCase() !== 'REJECTED' ? r.estimatedCost : 0), 0) || 0).toLocaleString(), icon: IndianRupee, color: 'text-blue-500' },
+                        { label: 'Active Spend', value: '₹' + (requests?.reduce((acc: number, r: any) => acc + (r.status?.toUpperCase() !== 'REJECTED' ? r.estimatedCost : 0), 0) || 0).toLocaleString(), icon: IndianRupee, color: 'text-primary-500' },
                         { label: 'Vendor Density', value: 'High', icon: Building2, color: 'text-indigo-500' },
                     ].map((stat, i) => (
                         <div key={i} className="ent-card p-6 flex items-center justify-between bg-white border-slate-200/60 shadow-sm">
                             <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{stat.label}</p>
+                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">{stat.label}</p>
                                 <h3 className="text-2xl font-black text-slate-900 leading-none">{stat.value}</h3>
                             </div>
                             <div className={cn("p-3 rounded-xl bg-slate-50", stat.color)}>
@@ -141,11 +136,11 @@ const ProcurementPage = () => {
                                 {isLoading ? (
                                     <tr><td colSpan={5} className="text-center py-12 text-[10px] font-black uppercase tracking-widest">Retrieving Logistics Data...</td></tr>
                                 ) : sortedRequests?.map((req: any) => (
-                                    <tr key={req.id} className={cn("hover:bg-slate-50 cursor-pointer", selectedId === req.id && "bg-blue-50/50")} onClick={() => setSelectedId(req.id)}>
-                                        <td className="font-mono text-[11px] font-black text-blue-600 uppercase tabular-nums">{req.requestNumber}</td>
+                                    <tr key={req.id} className={cn("hover:bg-slate-50 cursor-pointer", selectedId === req.id && "bg-primary-50/50")} onClick={() => setSelectedId(req.id)}>
+                                        <td className="font-mono text-[11px] font-black text-primary-500 uppercase tabular-nums">{req.requestNumber}</td>
                                         <td>
                                             <p className="text-[13px] font-black text-slate-800 uppercase leading-tight">{req.itemDescription}</p>
-                                            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-1">Units: {req.quantity} • Internal Requisition</p>
+                                            <p className="text-[10px] text-slate-800 font-bold uppercase tracking-tight mt-1">Units: {req.quantity} • Internal Requisition</p>
                                         </td>
                                         <td className="font-mono font-black text-slate-700 font-mono text-[11px] tabular-nums">₹{req.estimatedCost?.toLocaleString()}</td>
                                         <td>
@@ -166,10 +161,9 @@ const ProcurementPage = () => {
                                                         e.stopPropagation();
                                                         handleMarkDelivered(req.id);
                                                     }}
-                                                    disabled={isRecordingGRN && selectedId === req.id}
-                                                    className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-[9px] font-black uppercase tracking-wider hover:bg-amber-700 transition-all shadow-md shadow-amber-500/10 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                                    className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-[9px] font-black uppercase tracking-wider hover:bg-amber-700 transition-all shadow-md shadow-amber-500/10 flex items-center gap-2"
                                                 >
-                                                    {isRecordingGRN && selectedId === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Mark Delivered"}
+                                                    Mark Delivered
                                                 </button>
                                             ) : req.status?.trim().toUpperCase() === 'RECEIVED' ? (
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[9px] font-black uppercase shadow-md shadow-emerald-500/10">
@@ -194,11 +188,11 @@ const ProcurementPage = () => {
                 {/* Contextual Action Center */}
                 <div className="lg:col-span-4 space-y-6">
                     {currentRequest ? (
-                        <div className="ent-card p-0 overflow-hidden bg-white border-blue-100 shadow-xl shadow-blue-500/5 transition-all">
+                        <div className="ent-card p-0 overflow-hidden bg-white border-primary-100 shadow-xl shadow-primary-500/5 transition-all">
                             <div className="bg-[#0f172a] p-6 text-white">
-                                <span className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-3 block">Requisition Focus</span>
+                                <span className="text-[10px] font-black text-primary-400 uppercase tracking-[0.2em] mb-3 block">Requisition Focus</span>
                                 <h3 className="text-xl font-black uppercase tracking-tight mb-2">{currentRequest.itemDescription}</h3>
-                                <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4">
+                                <div className="flex items-center gap-4 text-[10px] font-black text-slate-700 uppercase tracking-widest mt-4">
                                     <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /> REQ #{currentRequest.id}</span>
                                     <span className="flex items-center gap-1.5"><IndianRupee className="w-3.5 h-3.5" /> TOTAL: ₹{currentRequest.estimatedCost}</span>
                                 </div>
@@ -208,7 +202,7 @@ const ProcurementPage = () => {
                                     <button
                                         onClick={() => handleApprove(currentRequest.id)}
                                         disabled={isApproving}
-                                        className="w-full h-12 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                                        className="w-full h-12 bg-primary-500 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary-500/20 hover:bg-primary-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                                     >
                                         {isApproving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authorize Purchase"}
                                     </button>
@@ -216,17 +210,16 @@ const ProcurementPage = () => {
                                 {currentRequest.status?.trim().toUpperCase() === 'APPROVED' && (
                                     <button
                                         onClick={() => handleMarkDelivered(currentRequest.id)}
-                                        disabled={isRecordingGRN}
-                                        className="w-full h-12 bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 hover:bg-amber-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                                        className="w-full h-12 bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 hover:bg-amber-700 transition-all flex items-center justify-center"
                                     >
-                                        {isRecordingGRN ? <Loader2 className="w-4 h-4 animate-spin" /> : "Mark Delivered"}
+                                        Mark Delivered
                                     </button>
                                 )}
                                 {currentRequest.status?.trim().toUpperCase().startsWith('PENDING') && (
                                     <button
                                         onClick={() => handleDecline(currentRequest.id)}
                                         disabled={isDeclining}
-                                        className="w-full h-12 bg-slate-50 text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-red-50 hover:text-red-500 hover:shadow-lg hover:shadow-red-500/10 transition-all disabled:opacity-50 flex items-center justify-center"
+                                        className="w-full h-12 bg-slate-50 text-slate-700 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-red-50 hover:text-red-500 hover:shadow-lg hover:shadow-red-500/10 transition-all disabled:opacity-50 flex items-center justify-center"
                                     >
                                         {isDeclining ? <Loader2 className="w-4 h-4 animate-spin text-red-500" /> : "Decline Proposal"}
                                     </button>
@@ -254,15 +247,14 @@ const ProcurementPage = () => {
                     ) : (
                         <div className="ent-card h-[300px] flex flex-col items-center justify-center text-center p-8 bg-slate-50 border-dashed border-2 border-slate-200">
                             <FileCheck className="w-12 h-12 text-slate-300 mb-6" />
-                            <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Logistics Grid Empty</h4>
-                            <p className="text-[10px] font-bold text-slate-400 mt-2 max-w-[180px]">Select a requisition from the ledger to manage its lifecycle.</p>
+                            <h4 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.2em]">Logistics Grid Empty</h4>
+                            <p className="text-[10px] font-bold text-slate-700 mt-2 max-w-[180px]">Select a requisition from the ledger to manage its lifecycle.</p>
                         </div>
                     )}
                 </div>
             </div>
 
-
-            {/* Modal removed as per user request */}
+            {/* Removed ReceiveAssetsModal as it is now a separate page */}
         </div>
     );
 };
