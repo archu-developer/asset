@@ -175,7 +175,7 @@ const TransferAssetsPage = () => {
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-400">Remarks / Purpose</label>
                                     <textarea
                                         placeholder="Add movement notes..."
-                                        className="w-full bg-slate-800/50 border-2 border-slate-700/50 rounded-2xl p-4 text-sm font-bold min-h-[100px] placeholder:text-slate-950 focus:border-primary-500/50 focus:bg-slate-800 transition-all outline-none resize-none"
+                                        className="w-full bg-slate-800/50 border-2 border-slate-700/50 rounded-2xl p-4 text-sm font-bold min-h-[100px] placeholder:text-slate-400 focus:border-primary-500/50 focus:bg-slate-800 transition-all outline-none resize-none"
                                         value={remarks}
                                         onChange={(e) => setRemarks(e.target.value)}
                                     />
