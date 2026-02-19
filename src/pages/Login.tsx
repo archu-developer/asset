@@ -6,8 +6,8 @@ import { setCredentials } from '../store/slices/authSlice';
 import { Shield, Lock, Mail, ArrowRight, Building2, Globe2, Cpu } from 'lucide-react';
 
 const Login = () => {
-    const [email, setEmail] = React.useState('admin@portal.local');
-    const [password, setPassword] = React.useState('password');
+    const [email, setEmail] = React.useState('admin@gmail.com');
+    const [password, setPassword] = React.useState('Pa$$w0rd');
     const [login, { isLoading }] = useLoginMutation();
     const dispatch = useDispatch();
     const navigate = useNavigate();

@@ -84,7 +84,7 @@ const Layout = () => {
             {/* Mobile Overlay */}
             {isMobileMenuOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[50] lg:hidden animate-in fade-in duration-300"
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] lg:hidden animate-in fade-in duration-300"
                     onClick={() => setIsMobileMenuOpen(false)}
                 />
             )}
@@ -92,7 +92,7 @@ const Layout = () => {
             {/* High-End Sidebar */}
             <aside
                 className={cn(
-                    "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[60] shrink-0 border-r border-slate-200 shadow-xl lg:static flex flex-col",
+                    "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[100] shrink-0 border-r border-slate-200 shadow-xl lg:static flex flex-col overflow-hidden",
                     isSidebarOpen || isMobileMenuOpen ? "w-[260px] md:w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
                     isMobileMenuOpen && "translate-x-0 w-[260px] md:w-[280px]"
                 )}
@@ -185,10 +185,10 @@ const Layout = () => {
                 <header className="h-16 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm">
                     <div className="flex items-center gap-4">
                         <button
-                            className="lg:hidden p-1.5 hover:bg-slate-100 rounded-xl transition-colors"
+                            className="lg:hidden p-2 hover:bg-slate-50 border border-slate-200 shadow-sm rounded-xl transition-all active:scale-95 bg-white"
                             onClick={() => setIsMobileMenuOpen(true)}
                         >
-                            <Menu className="w-5 h-5 md:w-6 md:h-6 text-slate-950" />
+                            <Menu className="w-5 h-5 md:w-6 md:h-6 text-slate-900" />
                         </button>
                         <div className="hidden sm:block h-6 md:h-8 w-px bg-slate-200"></div>
                     </div>

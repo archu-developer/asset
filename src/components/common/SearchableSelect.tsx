@@ -76,7 +76,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
             >
                 <span className={cn(
                     "truncate",
-                    !selectedOption && "text-slate-700"
+                    !selectedOption ? "text-slate-400" : "text-slate-900"
                 )}>
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
