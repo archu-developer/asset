@@ -67,8 +67,19 @@ const ReceiveProcurementPage = () => {
         e.preventDefault();
         setError('');
 
+        // new validation: check for mandatory warranty and insurance details
         if (assets.some(a => !a.serialNumber)) {
-            setError('All serial numbers are required.');
+            setError('All Serial Numbers are required.');
+            return;
+        }
+
+        if (assets.some(a => !a.warrantyProvider || !a.warrantyStartDate || !a.warrantyEndDate)) {
+            setError('Warranty Provider and Dates are mandatory for all assets.');
+            return;
+        }
+
+        if (assets.some(a => !a.insuranceProvider || !a.insurancePolicyNumber || !a.insuranceStartDate || !a.insuranceEndDate)) {
+            setError('Insurance details (Carrier, Policy #, Dates) are mandatory for all assets.');
             return;
         }
 

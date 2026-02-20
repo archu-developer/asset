@@ -10,7 +10,6 @@ import {
     User,
     ShoppingCart,
     ArrowLeftRight,
-    Cpu,
     Wrench,
     Menu,
     QrCode
@@ -61,7 +60,7 @@ const Layout = () => {
             title: 'OPERATIONS',
             items: [
                 { name: 'Stock Inventory', href: '/inventory', icon: Package },
-                { name: 'Asset Registry', href: '/inventory/assets', icon: QrCode },
+                { name: 'Transfer Asset', href: '/inventory/assets', icon: QrCode },
                 { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
             ]
         },
@@ -100,12 +99,12 @@ const Layout = () => {
                 {/* Branding Layer */}
                 <div className="h-16 md:h-20 flex items-center px-6 border-b border-slate-100 bg-white shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 md:w-10 md:h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/20 transform group-hover:scale-105 transition-transform">
-                            <Cpu className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                        <div className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center transform group-hover:scale-105 transition-transform overflow-hidden p-1">
+                            <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
                             <div className="flex flex-col">
-                                <span className="font-black text-sm md:text-base tracking-tighter uppercase text-slate-900 leading-none">BAJAJ</span>
+                                <span className="font-bold text-sm md:text-base tracking-tighter uppercase text-primary-500 leading-none">RK BAJAJ</span>
                             </div>
                         )}
                     </div>
@@ -197,7 +196,7 @@ const Layout = () => {
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
                                 <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
-                                <p className="text-[8px] md:text-[9px] text-slate-700 font-extrabold uppercase tracking-widest mt-0.5">Bajaj Enterprise Root</p>
+                                <p className="text-[8px] md:text-[9px] text-primary-500 font-extrabold uppercase tracking-widest mt-0.5">RK Bajaj Enterprise Root</p>
                             </div>
                             <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
                                 <User className="w-4 h-4 md:w-5 md:h-5 text-white" />

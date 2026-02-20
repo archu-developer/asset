@@ -1,19 +1,21 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    XCircle,
     User,
     Mail,
     Phone,
     MapPin,
-    CheckCircle2,
     ArrowLeft,
+    CheckCircle2,
+    XCircle,
     Users
 } from 'lucide-react';
 import { useCreateCustomerMutation } from '../../store/api/salesAndServiceApiSlice';
+import { useToast } from '../../context/ToastContext';
 
 const NewCustomerPage: React.FC = () => {
     const navigate = useNavigate();
+    const { addToast } = useToast();
     const [createCustomer, { isLoading }] = useCreateCustomerMutation();
     const [formData, setFormData] = useState({
         name: '',
@@ -23,40 +25,20 @@ const NewCustomerPage: React.FC = () => {
     });
 
     const [error, setError] = useState<string | null>(null);
-    const [success, setSuccess] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
         try {
             await createCustomer(formData).unwrap();
-            setSuccess(true);
-            setTimeout(() => navigate('/sales'), 2000);
+            addToast('Customer created successfully', 'success');
+            setTimeout(() => navigate('/sales'), 1000);
         } catch (err) {
             console.error('Failed to create customer:', err);
-            setError('Failed to create customer profile. Please check the information and try again.');
+            setError('Failed to create customer. Please try again.');
+            addToast('Failed to create customer', 'error');
         }
     };
-
-    if (success) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6 animate-in fade-in zoom-in duration-500">
-                <div className="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center border-4 border-emerald-50 shadow-xl shadow-emerald-500/20">
-                    <CheckCircle2 className="w-12 h-12 text-emerald-600" />
-                </div>
-                <div className="text-center">
-                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Onboarding Complete</h2>
-                    <p className="text-slate-800 font-bold mt-2 uppercase tracking-widest text-[10px]">Customer profile has been synchronized with the ledger</p>
-                </div>
-                <button
-                    onClick={() => navigate('/sales')}
-                    className="px-8 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-500 transition-all"
-                >
-                    Return to Sales Hub
-                </button>
-            </div>
-        );
-    }
 
     return (
         <div className="space-y-8 pb-20 max-w-4xl mx-auto">
@@ -76,7 +58,7 @@ const NewCustomerPage: React.FC = () => {
                         </div>
                         <div>
                             <h1 className="text-4xl font-black text-slate-900 tracking-tight">Onboard Customer</h1>
-                            <p className="text-slate-800 font-bold mt-1 text-sm uppercase tracking-widest opacity-60">Bajaj Genuine Parts / CRM Protocol</p>
+                            <p className="text-slate-800 font-bold mt-1 text-sm uppercase tracking-widest opacity-60">RK Bajaj Genuine Parts</p>
                         </div>
                     </div>
                 </div>

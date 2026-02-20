@@ -13,17 +13,65 @@ import {
     Clock,
     Tag,
     Info,
-    ChevronRight
+    ChevronRight,
+    Edit2
 } from 'lucide-react';
-import { useGetAssetByIdQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetByIdQuery, useUpdateAssetMutation } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { cn } from '../../utils/cn';
+import { useState, useEffect } from 'react';
+import { useToast } from '../../context/ToastContext';
 
 const AssetDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { data: asset, isLoading: assetLoading, error } = useGetAssetByIdQuery(Number(id));
     const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
+
+    const [updateAsset, { isLoading: isUpdating }] = useUpdateAssetMutation();
+    const { addToast } = useToast();
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editFormData, setEditFormData] = useState({
+        warrantyProvider: '',
+        warrantyStartDate: '',
+        warrantyEndDate: '',
+        insuranceProvider: '',
+        insurancePolicyNumber: '',
+        insuranceStartDate: '',
+        insuranceEndDate: ''
+    });
+
+    useEffect(() => {
+        if (asset) {
+            setEditFormData({
+                warrantyProvider: asset.warrantyProvider || '',
+                warrantyStartDate: asset.warrantyStartDate ? new Date(asset.warrantyStartDate).toISOString().split('T')[0] : '',
+                warrantyEndDate: asset.warrantyEndDate ? new Date(asset.warrantyEndDate).toISOString().split('T')[0] : '',
+                insuranceProvider: asset.insuranceProvider || '',
+                insurancePolicyNumber: asset.insurancePolicyNumber || '',
+                insuranceStartDate: asset.insuranceStartDate ? new Date(asset.insuranceStartDate).toISOString().split('T')[0] : '',
+                insuranceEndDate: asset.insuranceEndDate ? new Date(asset.insuranceEndDate).toISOString().split('T')[0] : ''
+            });
+        }
+    }, [asset]);
+
+    const handleUpdate = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            await updateAsset({
+                id: Number(id),
+                ...editFormData,
+                warrantyStartDate: editFormData.warrantyStartDate || null,
+                warrantyEndDate: editFormData.warrantyEndDate || null,
+                insuranceStartDate: editFormData.insuranceStartDate || null,
+                insuranceEndDate: editFormData.insuranceEndDate || null
+            }).unwrap();
+            addToast('Asset protection details updated', 'success');
+            setIsEditModalOpen(false);
+        } catch (err) {
+            addToast('Failed to update asset details', 'error');
+        }
+    };
 
     const isLoading = assetLoading || branchesLoading;
 
@@ -206,15 +254,23 @@ const AssetDetailsPage = () => {
                     <div className="bg-slate-900 rounded-[2rem] p-8 text-white space-y-6 relative overflow-hidden group">
                         <ShieldCheck className="w-12 h-12 text-primary-400/50 absolute -right-2 -top-2 scale-150 rotate-12 opacity-50 group-hover:scale-[2] transition-transform duration-700" />
                         <div className="relative">
-                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-400">Insurance Protection</h4>
+                            <div className="flex justify-between items-start">
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-400">Insurance Protection</h4>
+                                <button
+                                    onClick={() => setIsEditModalOpen(true)}
+                                    className="p-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-white"
+                                >
+                                    <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
                             <div className="mt-4 space-y-4">
                                 <div>
                                     <p className="text-2xl font-black italic">{asset.insuranceProvider || 'NOT INSURED'}</p>
-                                    <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest mt-1">Policy: {asset.insurancePolicyNumber || 'N/A'}</p>
+                                    <p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest mt-1">Policy: {asset.insurancePolicyNumber || 'N/A'}</p>
                                 </div>
                                 <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
                                     <div>
-                                        <p className="text-[9px] font-black uppercase text-slate-800">Expires</p>
+                                        <p className="text-[9px] font-black uppercase text-slate-400">Expires</p>
                                         <p className="text-xs font-bold">{asset.insuranceEndDate ? new Date(asset.insuranceEndDate).toLocaleDateString() : 'N/A'}</p>
                                     </div>
                                     <div className="text-right">
@@ -247,6 +303,119 @@ const AssetDetailsPage = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Edit Modal */}
+            {isEditModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in zoom-in-95">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Edit Asset Protection</h3>
+                            <button onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <span className="sr-only">Close</span>
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleUpdate} className="p-6 space-y-4">
+                            {/* Warranty Section */}
+                            <div className="space-y-3">
+                                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary-500">Warranty Details</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="col-span-2">
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">Provider</label>
+                                        <input
+                                            type="text"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.warrantyProvider}
+                                            onChange={(e) => setEditFormData({ ...editFormData, warrantyProvider: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">Start Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.warrantyStartDate}
+                                            onChange={(e) => setEditFormData({ ...editFormData, warrantyStartDate: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">End Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.warrantyEndDate}
+                                            onChange={(e) => setEditFormData({ ...editFormData, warrantyEndDate: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr className="border-slate-100" />
+
+                            {/* Insurance Section */}
+                            <div className="space-y-3">
+                                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary-500">Insurance Details</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">Provider</label>
+                                        <input
+                                            type="text"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.insuranceProvider}
+                                            onChange={(e) => setEditFormData({ ...editFormData, insuranceProvider: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">Policy #</label>
+                                        <input
+                                            type="text"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.insurancePolicyNumber}
+                                            onChange={(e) => setEditFormData({ ...editFormData, insurancePolicyNumber: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">Start Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.insuranceStartDate}
+                                            onChange={(e) => setEditFormData({ ...editFormData, insuranceStartDate: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase text-slate-700 mb-1">End Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
+                                            value={editFormData.insuranceEndDate}
+                                            onChange={(e) => setEditFormData({ ...editFormData, insuranceEndDate: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="pt-4 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsEditModalOpen(false)}
+                                    className="px-4 py-2 text-xs font-bold uppercase text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-4 py-2 text-xs font-bold uppercase text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2"
+                                    disabled={isUpdating}
+                                >
+                                    {isUpdating ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

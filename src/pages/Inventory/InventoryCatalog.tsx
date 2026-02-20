@@ -74,7 +74,7 @@ const InventoryCatalog = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Global Parts Catalog</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
-                        Bajaj Genuine Parts / Master Resource Ledger
+                        RK Bajaj Genuine Parts
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -139,14 +139,19 @@ const InventoryCatalog = () => {
                                             <span className="text-[11px] font-black text-slate-950 uppercase tracking-wider">{part.category?.name}</span>
                                         </td>
                                         <td>
-                                            <div className="flex flex-col">
-                                                <span className={`text-[15px] font-black tabular-nums ${((part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0) <= 0
-                                                    ? 'text-red-500'
-                                                    : 'text-slate-900'
-                                                    }`}>
-                                                    {(part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0}
-                                                </span>
-                                                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Units</span>
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex flex-col">
+                                                    <span className={`text-[15px] font-black tabular-nums ${((part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0) < 10
+                                                        ? 'text-red-500'
+                                                        : 'text-slate-900'
+                                                        }`}>
+                                                        {(part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0}
+                                                    </span>
+                                                    <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Units</span>
+                                                </div>
+                                                {((part.branchStocks || part.BranchStocks)?.reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0) < 10 && (
+                                                    <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]" title="Low Stock Warning" />
+                                                )}
                                             </div>
                                         </td>
                                         <td className="hidden sm:table-cell">
