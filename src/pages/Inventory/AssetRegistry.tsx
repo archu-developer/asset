@@ -19,8 +19,11 @@ import {
 import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
 import { cn } from '../../utils/cn';
 
+import { useToast } from '../../context/ToastContext';
+
 const AssetRegistry = () => {
     const navigate = useNavigate();
+    const { addToast } = useToast();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedAssetIds, setSelectedAssetIds] = useState<Set<number>>(new Set());
 
@@ -107,15 +110,22 @@ const AssetRegistry = () => {
                         Individual Unit Tracking & Lifecycle
                     </p>
                 </div>
-                {selectedAssetIds.size > 0 && (
-                    <button
-                        onClick={() => navigate('/inventory/assets/transfer', { state: { selectedAssets } })}
-                        className="btn-primary h-11 px-6 shadow-primary-500/20 animate-in fade-in zoom-in-95"
-                    >
-                        <ArrowRightLeft className="w-4 h-4" />
-                        Transfer {selectedAssetIds.size} Units
-                    </button>
-                )}
+                <button
+                    onClick={() => {
+                        if (selectedAssetIds.size === 0) {
+                            addToast("Please select at least one asset to transfer", "warning");
+                            return;
+                        }
+                        navigate('/inventory/assets/transfer', { state: { selectedAssets } });
+                    }}
+                    className={cn(
+                        "btn-primary h-11 px-6 shadow-primary-500/20 animate-in fade-in zoom-in-95 transition-all",
+                        selectedAssetIds.size === 0 && "opacity-75 grayscale-[0.3]"
+                    )}
+                >
+                    <ArrowRightLeft className="w-4 h-4" />
+                    {selectedAssetIds.size > 0 ? `Transfer ${selectedAssetIds.size} Units` : 'Transfer Units'}
+                </button>
             </div>
 
             {/* Search */}
