@@ -60,7 +60,7 @@ const Layout = () => {
             title: 'OPERATIONS',
             items: [
                 { name: 'Stock Inventory', href: '/inventory', icon: Package },
-                { name: 'Asset Registry', href: '/inventory/assets', icon: QrCode },
+                { name: 'Transfer Asset', href: '/inventory/assets', icon: QrCode },
                 { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
             ]
         },
