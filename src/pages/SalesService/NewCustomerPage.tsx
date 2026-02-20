@@ -76,7 +76,7 @@ const NewCustomerPage: React.FC = () => {
                         </div>
                         <div>
                             <h1 className="text-4xl font-black text-slate-900 tracking-tight">Onboard Customer</h1>
-                            <p className="text-slate-800 font-bold mt-1 text-sm uppercase tracking-widest opacity-60">Bajaj Genuine Parts / CRM Protocol</p>
+                            <p className="text-slate-800 font-bold mt-1 text-sm uppercase tracking-widest opacity-60">RK Bajaj Genuine Parts</p>
                         </div>
                     </div>
                 </div>

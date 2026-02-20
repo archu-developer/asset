@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../store/api/authApiSlice';
 import { setCredentials } from '../store/slices/authSlice';
-import { Shield, Lock, Mail, ArrowRight, Building2, Globe2, Cpu } from 'lucide-react';
+import { Shield, Lock, Mail, ArrowRight, Building2, Globe2 } from 'lucide-react';
 
 const Login = () => {
     const [email, setEmail] = React.useState('admin@gmail.com');
@@ -34,12 +34,12 @@ const Login = () => {
 
                 <div className="relative z-10 max-w-lg space-y-12">
                     <div className="flex items-center gap-4 group">
-                        <div className="w-14 h-14 bg-primary-500 rounded-2xl flex items-center justify-center shadow-2xl shadow-primary-500/40 transform transition-transform group-hover:rotate-6">
-                            <Cpu className="text-white w-8 h-8" />
+                        <div className="w-14 h-14 flex items-center justify-center transform transition-transform group-hover:rotate-6 p-2">
+                            <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-extrabold text-white tracking-tight font-display italic">BAJAJ</h2>
-                            <p className="text-primary-400 font-bold uppercase tracking-[0.2em] text-[10px] mt-1">Enterprise Asset Management</p>
+                            <h2 className="text-3xl font-extrabold text-white tracking-tight font-display italic">RK BAJAJ</h2>
+                            <p className="text-primary-400 font-bold uppercase tracking-[0.2em] text-[10px] mt-1">Asset Management</p>
                         </div>
                     </div>
 
@@ -67,7 +67,7 @@ const Login = () => {
                 </div>
 
                 <div className="absolute bottom-12 left-12 right-12 flex items-center justify-between text-slate-800 text-xs font-bold uppercase tracking-widest">
-                    <span>© 2026 BAJAJ AUTO LIMITED</span>
+                    <span>© 2026 RK BAJAJ</span>
                     <div className="flex gap-6">
                         <a href="#" className="hover:text-primary-400 transition-colors">Privacy</a>
                         <a href="#" className="hover:text-primary-400 transition-colors">Terms</a>
@@ -79,10 +79,10 @@ const Login = () => {
             <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50">
                 <div className="w-full max-w-md space-y-10 animate-fade-in">
                     <div className="lg:hidden flex items-center gap-3 mb-8">
-                        <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg">
-                            <Cpu className="text-white w-6 h-6" />
+                        <div className="w-10 h-10 flex items-center justify-center overflow-hidden p-1.5">
+                            <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
-                        <span className="font-bold text-xl tracking-tight font-display italic">BAJAJ</span>
+                        <span className="font-bold text-xl tracking-tight font-display italic">RK BAJAJ</span>
                     </div>
 
                     <div className="space-y-2">
@@ -150,20 +150,6 @@ const Login = () => {
                         </button>
                     </form>
 
-                    <div className="flex items-center gap-4 text-slate-700">
-                        <div className="h-px flex-1 bg-slate-200" />
-                        <span className="text-[10px] uppercase font-bold tracking-widest">Enterprise Sign-on</span>
-                        <div className="h-px flex-1 bg-slate-200" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <button className="btn-secondary h-11 text-xs">
-                            Azure AD
-                        </button>
-                        <button className="btn-secondary h-11 text-xs">
-                            Okta SSO
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>

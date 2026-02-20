@@ -74,7 +74,7 @@ const InventoryCatalog = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Global Parts Catalog</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
-                        Bajaj Genuine Parts / Master Resource Ledger
+                        RK Bajaj Genuine Parts
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
