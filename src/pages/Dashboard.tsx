@@ -274,22 +274,81 @@ const Dashboard = () => {
                 ))}
             </div>
 
-            {/* Visual Analytics Hub */}
-            <div className="ent-card overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-primary-500" />
-                        Revenue Performance Graph
-                    </h3>
-                    <button className="text-[10px] font-black text-primary-500 uppercase tracking-widest hover:underline">Last 7 Days</button>
+            {/* Visual Analytics Hub & Low Stock Alerts */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 ent-card overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                            <BarChart3 className="w-4 h-4 text-primary-500" />
+                            Revenue Performance Graph
+                        </h3>
+                        <button className="text-[10px] font-black text-primary-500 uppercase tracking-widest hover:underline">Last 7 Days</button>
+                    </div>
+                    <div className="p-4 md:p-8">
+                        {(!financialData || isLoading) ? (
+                            <div className="h-64 flex items-center justify-center">
+                                <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                            </div>
+                        ) : (
+                            <RevenueChart data={financialData?.revenueChart || []} />
+                        )}
+                    </div>
                 </div>
-                <div className="p-4 md:p-8">
-                    {(!financialData || isLoading) ? (
-                        <div className="h-64 flex items-center justify-center">
-                            <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
+
+                {/* Low Stock Alerts Side Panel */}
+                <div className="ent-card overflow-hidden h-full flex flex-col">
+                    <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-orange-50/30">
+                        <h3 className="text-xs font-black text-orange-700 uppercase tracking-widest flex items-center gap-2">
+                            <ShieldAlert className="w-4 h-4" />
+                            Low Stock Alerts
+                        </h3>
+                        {financialData?.lowStockCount > 0 && (
+                            <span className="bg-orange-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse">
+                                CRITICAL
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar max-h-[400px]">
+                        {(!financialData || isLoading) ? (
+                            <div className="flex items-center justify-center py-12">
+                                <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                            </div>
+                        ) : financialData?.lowStockItems?.length > 0 ? (
+                            <div className="space-y-3">
+                                {financialData.lowStockItems.map((item: any) => (
+                                    <div key={item.id} className="p-3 bg-white border border-slate-100 rounded-xl hover:border-orange-200 transition-colors group">
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-tight">{item.partNumber}</p>
+                                                <p className="font-bold text-slate-950 text-xs mt-0.5 line-clamp-1">{item.partName}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-[14px] font-black text-orange-600 tabular-nums">{item.stockLevel}</p>
+                                                <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Left</p>
+                                            </div>
+                                        </div>
+                                        <div className="mt-2 h-1 w-full bg-slate-100 rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-orange-500 rounded-full"
+                                                style={{ width: `${Math.min((item.stockLevel / 10) * 100, 100)}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-12 text-center">
+                                <Activity className="w-8 h-8 text-emerald-500 mb-3 opacity-20" />
+                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Inventory Levels Healthy</p>
+                            </div>
+                        )}
+                    </div>
+                    {financialData?.lowStockItems?.length > 0 && (
+                        <div className="p-4 border-t border-slate-50 bg-slate-50/20">
+                            <button className="w-full py-2 bg-orange-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20">
+                                Initiate Procurement
+                            </button>
                         </div>
-                    ) : (
-                        <RevenueChart data={financialData?.revenueChart || []} />
                     )}
                 </div>
             </div>
