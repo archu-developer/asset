@@ -15,6 +15,7 @@ import ServiceJobs from './pages/SalesService/ServiceJobsPage';
 import SalesHub from './pages/SalesService/SalesHub';
 import NewInvoicePage from './pages/SalesService/NewInvoicePage';
 import NewCustomerPage from './pages/SalesService/NewCustomerPage';
+import EditCustomerPage from './pages/SalesService/EditCustomerPage';
 import InvoiceDetailsPage from './pages/SalesService/InvoiceDetailsPage';
 import IntakeJobPage from './pages/SalesService/IntakeJobPage';
 import ServiceJobDetailPage from './pages/SalesService/ServiceJobDetailPage';
@@ -64,16 +65,21 @@ function AppRoutes() {
         <Route path="sales" element={<SalesHub />} />
         <Route path="sales/new-invoice" element={<NewInvoicePage />} />
         <Route path="sales/new-customer" element={<NewCustomerPage />} />
+        <Route path="sales/customer/edit/:id" element={<EditCustomerPage />} />
         <Route path="sales/view/:id" element={<InvoiceDetailsPage />} />
       </Route>
     </Routes>
   );
 }
 
+import { ToastProvider } from './context/ToastContext';
+
 function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
     </BrowserRouter>
   );
 }

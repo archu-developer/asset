@@ -9,14 +9,18 @@ import {
     Calendar,
     Clock,
     LayoutDashboard,
-    ShoppingCart,
-    IndianRupee
+    IndianRupee,
+    Edit,
+    Trash2
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
     useGetCustomersQuery,
-    useGetInvoicesQuery
+    useGetInvoicesQuery,
+    useDeleteCustomerMutation
 } from '../../store/api/salesAndServiceApiSlice';
+import ConfirmationModal from '../../components/ConfirmationModal';
+import { useToast } from '../../context/ToastContext';
 
 const SalesHub: React.FC = () => {
     const navigate = useNavigate();
@@ -24,17 +28,55 @@ const SalesHub: React.FC = () => {
 
     const { data: customers, isLoading: customersLoading } = useGetCustomersQuery();
     const { data: invoices, isLoading: invoicesLoading } = useGetInvoicesQuery();
+    const [deleteCustomer] = useDeleteCustomerMutation();
+    const { addToast } = useToast();
+
+    // Modal State
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
+
+    const confirmDelete = (id: string) => {
+        setCustomerToDelete(id);
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleDeleteCustomer = async () => {
+        if (!customerToDelete) return;
+
+        try {
+            await deleteCustomer(customerToDelete).unwrap();
+            addToast('Customer profile deleted successfully', 'success');
+            setIsDeleteModalOpen(false);
+            setCustomerToDelete(null);
+        } catch (error: any) {
+            console.error('Failed to delete customer:', error);
+            const errorMessage = error?.data?.Message || 'Failed to delete customer';
+            addToast(errorMessage, 'error');
+            setIsDeleteModalOpen(false);
+        }
+    };
 
     const stats = [
         { label: 'Pending Invoices', value: invoices?.filter((i: any) => i.status === 'Unpaid').length || 0, icon: FileText, color: 'text-primary-500', bg: 'bg-primary-50' },
-        { label: 'Units Sold', value: '1,240', icon: ShoppingCart, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { label: 'Active Customers', value: customers?.length || 0, icon: Users, color: 'text-purple-600', bg: 'bg-purple-50' },
-        { label: 'Total Revenue', value: '₹45.2k', icon: IndianRupee, color: 'text-orange-600', bg: 'bg-orange-50' },
+        { label: 'Total Revenue', value: '₹' + (invoices?.reduce((acc: number, curr: any) => acc + (curr.totalAmount || 0), 0) || 0).toLocaleString(), icon: IndianRupee, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+        { label: 'Active Customers', value: customers?.length || 0, icon: Users, color: 'text-blue-500', bg: 'bg-blue-50' },
+        { label: 'Service Jobs', value: '12', icon: Clock, color: 'text-amber-500', bg: 'bg-amber-50' },
     ];
 
     return (
-        <div className="space-y-8 pb-12">
-            {/* Context Header */}
+        <div className="space-y-8 pb-20">
+            {/* Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteCustomer}
+                title="Delete Customer Profile?"
+                message="This action cannot be undone. All associated data including service history and invoices will be archived."
+                confirmText="Yes, Delete Profile"
+                cancelText="Cancel"
+                type="danger"
+            />
+
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="text-center md:text-left">
                     <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
@@ -281,6 +323,22 @@ const SalesHub: React.FC = () => {
                                             <span className="text-[11px] font-bold text-slate-800 uppercase tracking-widest">Active Client</span>
                                         </div>
                                     </div>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => navigate(`/sales/customer/edit/${customer.id}`)}
+                                            className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-600 hover:text-primary-500"
+                                            title="Edit Customer"
+                                        >
+                                            <Edit className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            onClick={() => confirmDelete(customer.id)}
+                                            className="p-2 hover:bg-red-50 rounded-lg transition-colors text-slate-600 hover:text-red-500"
+                                            title="Delete Customer"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="space-y-4 border-t border-slate-100 pt-6">
                                     <div>
@@ -293,15 +351,16 @@ const SalesHub: React.FC = () => {
                                     </div>
                                     <div>
                                         <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">Geo Location</p>
-                                        <p className="text-xs font-bold text-slate-700 truncate">{customer.address || 'Standard Registered Zone'}</p>
+                                        <p className="text-xs font-bold text-slate-700 truncate">{customer.billingAddress || customer.address || 'Standard Registered Zone'}</p>
                                     </div>
                                 </div>
                             </div>
                         ))
                     )}
                 </div>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 };
 
