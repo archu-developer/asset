@@ -104,7 +104,7 @@ const Layout = () => {
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
                             <div className="flex flex-col">
-                                <span className="font-black text-sm md:text-base tracking-tighter uppercase text-slate-900 leading-none">RK BAJAJ</span>
+                                <span className="font-bold text-sm md:text-base tracking-tighter uppercase text-primary-500 leading-none">RK BAJAJ</span>
                             </div>
                         )}
                     </div>
@@ -196,7 +196,7 @@ const Layout = () => {
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
                                 <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
-                                <p className="text-[8px] md:text-[9px] text-slate-700 font-extrabold uppercase tracking-widest mt-0.5">RK Bajaj Enterprise Root</p>
+                                <p className="text-[8px] md:text-[9px] text-primary-500 font-extrabold uppercase tracking-widest mt-0.5">RK Bajaj Enterprise Root</p>
                             </div>
                             <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
                                 <User className="w-4 h-4 md:w-5 md:h-5 text-white" />

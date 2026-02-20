@@ -38,7 +38,7 @@ const Login = () => {
                             <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-extrabold text-white tracking-tight font-display italic">RK BAJAJ</h2>
+                            <h2 className="text-3xl font-extrabold text-primary-500 tracking-tight font-display italic">RK BAJAJ</h2>
                             <p className="text-primary-400 font-bold uppercase tracking-[0.2em] text-[10px] mt-1">Asset Management</p>
                         </div>
                     </div>
@@ -67,7 +67,7 @@ const Login = () => {
                 </div>
 
                 <div className="absolute bottom-12 left-12 right-12 flex items-center justify-between text-slate-800 text-xs font-bold uppercase tracking-widest">
-                    <span>© 2026 RK BAJAJ</span>
+                    <span className="text-primary-500">© 2026 RK BAJAJ</span>
                     <div className="flex gap-6">
                         <a href="#" className="hover:text-primary-400 transition-colors">Privacy</a>
                         <a href="#" className="hover:text-primary-400 transition-colors">Terms</a>
@@ -82,7 +82,7 @@ const Login = () => {
                         <div className="w-10 h-10 flex items-center justify-center overflow-hidden p-1.5">
                             <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
-                        <span className="font-bold text-xl tracking-tight font-display italic">RK BAJAJ</span>
+                        <span className="font-bold text-xl tracking-tight font-display italic text-primary-500">RK BAJAJ</span>
                     </div>
 
                     <div className="space-y-2">
