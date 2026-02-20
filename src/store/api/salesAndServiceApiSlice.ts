@@ -7,11 +7,30 @@ export const salesAndServiceApiSlice = apiSlice.injectEndpoints({
             query: () => '/sales-service/customers',
             providesTags: ['Customer'],
         }),
+        getCustomer: builder.query<any, string>({
+            query: (id) => `/sales-service/customers/${id}`,
+            providesTags: (_result, _error, id) => [{ type: 'Customer', id }],
+        }),
         createCustomer: builder.mutation<any, any>({
             query: (customer) => ({
                 url: '/sales-service/customers',
                 method: 'POST',
                 body: customer,
+            }),
+            invalidatesTags: ['Customer'],
+        }),
+        updateCustomer: builder.mutation<any, { id: string; data: any }>({
+            query: ({ id, data }) => ({
+                url: `/sales-service/customers/${id}`,
+                method: 'PUT',
+                body: data,
+            }),
+            invalidatesTags: (_result, _error, { id }) => ['Customer', { type: 'Customer', id }],
+        }),
+        deleteCustomer: builder.mutation<any, string>({
+            query: (id) => ({
+                url: `/sales-service/customers/${id}`,
+                method: 'DELETE',
             }),
             invalidatesTags: ['Customer'],
         }),
@@ -109,7 +128,10 @@ export const salesAndServiceApiSlice = apiSlice.injectEndpoints({
 
 export const {
     useGetCustomersQuery,
+    useGetCustomerQuery,
     useCreateCustomerMutation,
+    useUpdateCustomerMutation,
+    useDeleteCustomerMutation,
     useGetInvoicesQuery,
     useGetInvoiceQuery,
     useCreateInvoiceMutation,

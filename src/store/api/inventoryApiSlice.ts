@@ -67,6 +67,14 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Assets', 'Stock', 'Movement'],
         }),
+        updateAsset: builder.mutation({
+            query: ({ id, ...patch }) => ({
+                url: `/assets/${id}`,
+                method: 'PUT',
+                body: patch,
+            }),
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'Assets', id }, 'Assets'],
+        }),
     }),
 });
 
@@ -82,4 +90,5 @@ export const {
     useGetAssetsQuery,
     useGetAssetByIdQuery,
     useTransferAssetsMutation,
+    useUpdateAssetMutation,
 } = inventoryApiSlice;
