@@ -1,0 +1,176 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Wrench, Plus, Trash2, Loader2, Send } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
+import { useCreateIntakeMutation } from '../../store/api/serviceIntakeApiSlice';
+import { useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
+import type { RootState } from '../../store';
+
+interface IntakeItem {
+    partMasterId: number;
+    damagedQuantity: number;
+    failureCategory: string;
+    damageDescription: string;
+}
+
+const failureCategories = [
+    'AccidentalDamage',
+    'ManufacturingDefect',
+    'WearAndTear',
+    'ElectricalFailure',
+    'SoftwareIssue',
+    'Other',
+];
+
+const CreateServiceIntake = () => {
+    const navigate = useNavigate();
+    const { addToast } = useToast();
+    const { user } = useSelector((state: RootState) => state.auth);
+    const branchId = user?.branchId ?? 0;
+    const { data: stock } = useGetBranchStockQuery(branchId, { skip: !branchId });
+    const [createIntake, { isLoading }] = useCreateIntakeMutation();
+
+    const [priority, setPriority] = useState('NORMAL');
+    const [notes, setNotes] = useState('');
+    const [items, setItems] = useState<IntakeItem[]>([{ partMasterId: 0, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
+
+    const addItem = () => {
+        setItems([...items, { partMasterId: 0, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
+    };
+
+    const removeItem = (index: number) => {
+        setItems(items.filter((_, i) => i !== index));
+    };
+
+    const updateItem = (index: number, field: keyof IntakeItem, value: string | number) => {
+        const updated = [...items];
+        updated[index] = { ...updated[index], [field]: value };
+        setItems(updated);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const validItems = items.filter((i) => i.partMasterId > 0 && i.damagedQuantity > 0);
+        if (validItems.length === 0) {
+            addToast('Add at least one valid item', 'error');
+            return;
+        }
+
+        try {
+            await createIntake({
+                priority,
+                notes: notes || undefined,
+                items: validItems.map(i => ({
+                    partMasterId: i.partMasterId,
+                    damagedQuantity: i.damagedQuantity,
+                    failureCategory: i.failureCategory,
+                    damageDescription: i.damageDescription || undefined,
+                })),
+            }).unwrap();
+            addToast('Service intake created as draft', 'success');
+            navigate('/branch/service-intakes');
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to create intake', 'error');
+        }
+    };
+
+    return (
+        <div className="space-y-8 animate-fade-in pb-12">
+            <div>
+                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Report Damaged Parts</h1>
+                <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                    <Wrench className="w-4 h-4 text-primary-500" />
+                    Create a service intake for damaged or defective parts
+                </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-8">
+                {/* Intake Info */}
+                <div className="ent-card bg-white p-8 space-y-6">
+                    <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Intake Details</h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Priority</label>
+                            <select value={priority} onChange={(e) => setPriority(e.target.value)} className="ent-input h-12 w-full">
+                                <option value="NORMAL">Normal</option>
+                                <option value="URGENT">Urgent</option>
+                                <option value="CRITICAL">Critical</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Notes (Optional)</label>
+                            <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="ent-input h-12 w-full" placeholder="Describe the damage situation..." />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Items */}
+                <div className="ent-card bg-white p-8 space-y-6">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Damaged Parts</h2>
+                        <button type="button" onClick={addItem} className="flex items-center gap-2 px-4 h-9 bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors">
+                            <Plus className="w-3.5 h-3.5" /> Add Part
+                        </button>
+                    </div>
+
+                    <div className="space-y-4">
+                        {items.map((item, index) => (
+                            <div key={index} className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                                <div className="flex items-end gap-4">
+                                    <div className="flex-1 space-y-2">
+                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Part</label>
+                                        <select value={item.partMasterId} onChange={(e) => updateItem(index, 'partMasterId', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required>
+                                            <option value={0}>Select part...</option>
+                                            {stock?.map((s: any) => (
+                                                <option key={s.partMasterId} value={s.partMasterId}>
+                                                    {s.partNumber || s.partMaster?.partNumber} — {s.partName || s.partMaster?.partName} (Avail: {s.availableQuantity})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="w-32 space-y-2">
+                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Damaged Qty</label>
+                                        <input type="number" min={1} value={item.damagedQuantity} onChange={(e) => updateItem(index, 'damagedQuantity', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required />
+                                    </div>
+                                    {items.length > 1 && (
+                                        <button type="button" onClick={() => removeItem(index)} className="p-2 hover:bg-red-50 text-red-400 hover:text-red-600 rounded-lg transition-colors mb-0.5">
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Failure Category</label>
+                                        <select value={item.failureCategory} onChange={(e) => updateItem(index, 'failureCategory', e.target.value)} className="ent-input h-10 w-full text-sm">
+                                            {failureCategories.map((cat) => (
+                                                <option key={cat} value={cat}>{cat.replace(/([A-Z])/g, ' $1').trim()}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Description</label>
+                                        <input type="text" value={item.damageDescription} onChange={(e) => updateItem(index, 'damageDescription', e.target.value)} className="ent-input h-10 w-full text-sm" placeholder="Describe the damage..." />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Submit */}
+                <div className="flex gap-4">
+                    <button type="submit" disabled={isLoading} className="flex items-center gap-2 px-8 h-12 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">
+                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> Save as Draft</>}
+                    </button>
+                    <button type="button" onClick={() => navigate('/branch/service-intakes')} className="px-8 h-12 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+};
+
+export default CreateServiceIntake;

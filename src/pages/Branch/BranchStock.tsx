@@ -11,10 +11,12 @@ const BranchStock = () => {
     const { data: stock, isLoading } = useGetBranchStockQuery(branchId, { skip: !branchId });
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredStock = stock?.filter((s: any) =>
-        s.partName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.partNumber?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredStock = stock?.filter((s: any) => {
+        const name = s.partName || s.partMaster?.partName || '';
+        const number = s.partNumber || s.partMaster?.partNumber || '';
+        return name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            number.toLowerCase().includes(searchTerm.toLowerCase());
+    });
 
     const lowStockCount = stock?.filter((s: any) => s.availableQuantity <= (s.minimumStockLevel || 5)).length || 0;
 
@@ -91,8 +93,8 @@ const BranchStock = () => {
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                                 <div>
-                                                    <p className="text-sm font-black text-slate-900">{s.partName}</p>
-                                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{s.partNumber}</p>
+                                                    <p className="text-sm font-black text-slate-900">{s.partName || s.partMaster?.partName}</p>
+                                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{s.partNumber || s.partMaster?.partNumber}</p>
                                                 </div>
                                             </div>
                                         </td>

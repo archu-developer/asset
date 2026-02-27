@@ -10,6 +10,7 @@ import {
     useReviewRequestMutation,
     useFulfillRequestMutation,
 } from '../../store/api/sparePartRequestApiSlice';
+import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 
 const statusColors: Record<string, string> = {
     DRAFT: 'bg-slate-100 text-slate-600',
@@ -25,6 +26,7 @@ const statusColors: Record<string, string> = {
 
 const RequestReview = () => {
     const { data: requests, isLoading } = useGetAllRequestsQuery();
+    const { data: branches } = useGetBranchesQuery();
     const [reviewRequest, { isLoading: isReviewing }] = useReviewRequestMutation();
     const [fulfillRequest, { isLoading: isFulfilling }] = useFulfillRequestMutation();
     const { addToast } = useToast();
@@ -32,6 +34,7 @@ const RequestReview = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('ALL');
     const [detailModal, setDetailModal] = useState<any>(null);
+    const [sourceBranchId, setSourceBranchId] = useState<number | null>(null);
     const [reviewData, setReviewData] = useState<Record<number, { approved: number; status: string; remarks: string }>>({});
 
     const filteredRequests = requests?.filter((r: any) => {
@@ -52,6 +55,9 @@ const RequestReview = () => {
             };
         });
         setReviewData(initial);
+        // Auto-select the first branch that isn't the requesting branch
+        const otherBranches = branches?.filter((b: any) => b.id !== request.branchId);
+        setSourceBranchId(otherBranches?.[0]?.id || null);
     };
 
     const handleReview = async (action: 'approve' | 'reject') => {
@@ -60,17 +66,17 @@ const RequestReview = () => {
             const items = detailModal.items.map((item: any) => ({
                 itemId: item.id,
                 approvedQuantity: action === 'reject' ? 0 : (reviewData[item.id]?.approved ?? item.requestedQuantity),
-                itemStatus: action === 'reject' ? 'REJECTED' : (reviewData[item.id]?.status ?? 'APPROVED'),
                 adminRemarks: reviewData[item.id]?.remarks ?? '',
             }));
 
             await reviewRequest({
                 id: detailModal.id,
-                remarks: action === 'reject' ? 'Request rejected by admin' : 'Reviewed and approved',
+                decision: action === 'reject' ? 'REJECTED' : 'APPROVED',
+                reviewRemarks: action === 'reject' ? 'Request rejected by admin' : 'Reviewed and approved',
                 items,
             }).unwrap();
 
-            addToast(`Request ${action === 'reject' ? 'rejected' : 'reviewed'} successfully`, 'success');
+            addToast(`Request ${action === 'reject' ? 'rejected' : 'approved'} successfully`, 'success');
             setDetailModal(null);
         } catch (err: any) {
             addToast(err?.data?.message || 'Review failed', 'error');
@@ -78,14 +84,16 @@ const RequestReview = () => {
     };
 
     const handleFulfill = async () => {
-        if (!detailModal) return;
+        if (!detailModal || !sourceBranchId) {
+            addToast('Please select a source branch', 'warning');
+            return;
+        }
         try {
             const items = detailModal.items
                 .filter((item: any) => item.itemStatus === 'APPROVED' || item.itemStatus === 'PARTIALLY_FULFILLED')
                 .map((item: any) => ({
                     itemId: item.id,
-                    sourceBranchId: 1, // Default to head branch - in production, admin would select
-                    fulfillQuantity: item.approvedQuantity - (item.fulfilledQuantity || 0),
+                    quantity: item.approvedQuantity - (item.fulfilledQuantity || 0),
                 }));
 
             if (items.length === 0) {
@@ -93,7 +101,7 @@ const RequestReview = () => {
                 return;
             }
 
-            await fulfillRequest({ id: detailModal.id, items }).unwrap();
+            await fulfillRequest({ id: detailModal.id, sourceBranchId, items }).unwrap();
             addToast('Request fulfilled - transfers created', 'success');
             setDetailModal(null);
         } catch (err: any) {
@@ -299,25 +307,42 @@ const RequestReview = () => {
                             </div>
                         </div>
 
-                        <div className="px-8 py-5 border-t border-slate-100 flex gap-3 shrink-0">
-                            {canReview && (
-                                <>
-                                    <button onClick={() => handleReview('approve')} disabled={isReviewing} className="flex-1 h-11 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                                        {isReviewing ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle className="w-4 h-4" /> Approve</>}
-                                    </button>
-                                    <button onClick={() => handleReview('reject')} disabled={isReviewing} className="flex-1 h-11 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
-                                        <XCircle className="w-4 h-4" /> Reject
-                                    </button>
-                                </>
-                            )}
+                        <div className="px-8 py-5 border-t border-slate-100 space-y-3 shrink-0">
                             {canFulfill && (
-                                <button onClick={handleFulfill} disabled={isFulfilling} className="flex-1 h-11 bg-primary-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-600 transition-colors flex items-center justify-center gap-2">
-                                    {isFulfilling ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Fulfill <ArrowRight className="w-3 h-3" /></>}
-                                </button>
+                                <div className="flex items-center gap-3">
+                                    <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest whitespace-nowrap">Source Branch</label>
+                                    <select
+                                        value={sourceBranchId ?? ''}
+                                        onChange={(e) => setSourceBranchId(Number(e.target.value))}
+                                        className="ent-input h-9 flex-1 text-sm"
+                                    >
+                                        <option value="">Select source branch...</option>
+                                        {branches?.filter((b: any) => b.id !== detailModal?.branchId).map((b: any) => (
+                                            <option key={b.id} value={b.id}>{b.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
                             )}
-                            <button onClick={() => setDetailModal(null)} className="px-6 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
-                                Close
-                            </button>
+                            <div className="flex gap-3">
+                                {canReview && (
+                                    <>
+                                        <button onClick={() => handleReview('approve')} disabled={isReviewing} className="flex-1 h-11 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
+                                            {isReviewing ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle className="w-4 h-4" /> Approve</>}
+                                        </button>
+                                        <button onClick={() => handleReview('reject')} disabled={isReviewing} className="flex-1 h-11 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                                            <XCircle className="w-4 h-4" /> Reject
+                                        </button>
+                                    </>
+                                )}
+                                {canFulfill && (
+                                    <button onClick={handleFulfill} disabled={isFulfilling || !sourceBranchId} className="flex-1 h-11 bg-primary-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+                                        {isFulfilling ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Fulfill <ArrowRight className="w-3 h-3" /></>}
+                                    </button>
+                                )}
+                                <button onClick={() => setDetailModal(null)} className="px-6 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
+                                    Close
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -14,7 +14,8 @@ import {
     ClipboardList,
     Truck,
     History,
-    KeyRound
+    KeyRound,
+    Wrench
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
@@ -70,6 +71,7 @@ const Layout = () => {
                     { name: 'User Management', href: '/admin/users', icon: Users },
                     { name: 'Part Requests', href: '/admin/requests', icon: ClipboardList },
                     { name: 'Transfers', href: '/admin/transfers', icon: Truck },
+                    { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
                 ]
             },
         ] : []),
@@ -82,6 +84,7 @@ const Layout = () => {
                     { name: 'My Requests', href: '/branch/requests', icon: ClipboardList },
                     { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
                     { name: 'Transfer History', href: '/branch/history', icon: History },
+                    { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                 ]
             },
         ] : []),
