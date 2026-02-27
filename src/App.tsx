@@ -18,6 +18,7 @@ import ChangePassword from './pages/ChangePassword';
 import AdminGuard from './components/guards/AdminGuard';
 import BranchGuard from './components/guards/BranchGuard';
 import UserManagement from './pages/Admin/UserManagement';
+import CreateUser from './pages/Admin/CreateUser';
 import RequestReview from './pages/Admin/RequestReview';
 import CreateTransfer from './pages/Admin/CreateTransfer';
 import TransferDashboard from './pages/Admin/TransferDashboard';
@@ -78,6 +79,7 @@ function AppRoutes() {
 
         {/* Admin (GLOBAL scope) */}
         <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
+        <Route path="admin/users/create" element={<AdminGuard><CreateUser /></AdminGuard>} />
         <Route path="admin/requests" element={<AdminGuard><RequestReview /></AdminGuard>} />
         <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
         <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />

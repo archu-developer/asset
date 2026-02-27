@@ -1,79 +1,71 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Users, Plus, Search, Shield, GitBranch, Trash2, KeyRound,
-    Loader2, X, Mail, Lock, Eye, EyeOff
+    Loader2, X, Mail, Eye, EyeOff, Pencil
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import {
     useGetUsersQuery,
-    useCreateUserMutation,
     useUpdateUserMutation,
     useDeleteUserMutation,
     useResetPasswordMutation,
 } from '../../store/api/userApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 
-interface UserFormData {
-    name: string;
-    email: string;
-    password: string;
-    role: string;
-    branchId: number | null;
-}
+const ROLES = [
+    { id: 1, name: 'PlatformAdmin', label: 'Platform Admin' },
+    { id: 2, name: 'CompanyAdmin', label: 'Company Admin' },
+    { id: 3, name: 'BranchManager', label: 'Branch Manager' },
+    { id: 4, name: 'StoreKeeper', label: 'Store Keeper' },
+    { id: 5, name: 'Technician', label: 'Technician' },
+];
 
 const UserManagement = () => {
+    const navigate = useNavigate();
     const { data: users, isLoading } = useGetUsersQuery();
     const { data: branches } = useGetBranchesQuery();
-    const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
     const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
     const [deleteUser] = useDeleteUserMutation();
     const [resetPassword, { isLoading: isResetting }] = useResetPasswordMutation();
     const { addToast } = useToast();
 
     const [searchTerm, setSearchTerm] = useState('');
-    const [showModal, setShowModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
     const [editingUser, setEditingUser] = useState<any>(null);
     const [resetModal, setResetModal] = useState<{ open: boolean; userId: number | null; userName: string }>({ open: false, userId: null, userName: '' });
     const [newPasswordValue, setNewPasswordValue] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [deleteModal, setDeleteModal] = useState<{ open: boolean; userId: number | null; userName: string }>({ open: false, userId: null, userName: '' });
 
-    const [form, setForm] = useState<UserFormData>({
-        name: '', email: '', password: '', role: 'StoreKeeper', branchId: null,
+    const [editForm, setEditForm] = useState({
+        username: '',
+        email: '',
+        roleId: 4,
+        branchId: null as number | null,
     });
-
-    const openCreateModal = () => {
-        setEditingUser(null);
-        setForm({ name: '', email: '', password: '', role: 'StoreKeeper', branchId: null });
-        setShowModal(true);
-    };
 
     const openEditModal = (user: any) => {
         setEditingUser(user);
-        setForm({
-            name: user.name,
+        const role = ROLES.find(r => r.name === user.role);
+        setEditForm({
+            username: user.name || user.username,
             email: user.email,
-            password: '',
-            role: user.role,
+            roleId: role?.id ?? 4,
             branchId: user.branchId,
         });
-        setShowModal(true);
+        setShowEditModal(true);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleEditSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            if (editingUser) {
-                await updateUser({ id: editingUser.id, name: form.name, email: form.email, role: form.role, branchId: form.branchId }).unwrap();
-                addToast('User updated successfully', 'success');
-            } else {
-                await createUser(form).unwrap();
-                addToast('User created successfully', 'success');
-            }
-            setShowModal(false);
+            await updateUser({ id: editingUser.id, ...editForm }).unwrap();
+            addToast('User updated successfully', 'success');
+            setShowEditModal(false);
         } catch (err: any) {
-            addToast(err?.data?.message || 'Operation failed', 'error');
+            addToast(err?.data?.message || 'Update failed', 'error');
         }
     };
 
@@ -117,7 +109,7 @@ const UserManagement = () => {
                         Manage system users and access
                     </p>
                 </div>
-                <button onClick={openCreateModal} className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">
+                <button onClick={() => navigate('/admin/users/create')} className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">
                     <Plus className="w-4 h-4" /> New User
                 </button>
             </div>
@@ -210,7 +202,7 @@ const UserManagement = () => {
                                     <td className="text-right px-8">
                                         <div className="flex items-center justify-end gap-1">
                                             <button onClick={() => openEditModal(user)} className="p-2 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 rounded-lg transition-colors" title="Edit">
-                                                <Mail className="w-4 h-4" />
+                                                <Pencil className="w-4 h-4" />
                                             </button>
                                             <button onClick={() => { setResetModal({ open: true, userId: user.id, userName: user.name }); setNewPasswordValue(''); }} className="p-2 hover:bg-amber-50 text-slate-700 hover:text-amber-600 rounded-lg transition-colors" title="Reset Password">
                                                 <KeyRound className="w-4 h-4" />
@@ -227,51 +219,46 @@ const UserManagement = () => {
                 </table>
             </div>
 
-            {/* Create/Edit Modal */}
-            {showModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-                    <div className="relative bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
+            {/* Edit User Modal */}
+            {showEditModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/20" onClick={() => setShowEditModal(false)} />
+                    <div className="relative bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] overflow-hidden">
                         <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100">
-                            <h3 className="text-lg font-black text-slate-950">{editingUser ? 'Edit User' : 'Create New User'}</h3>
-                            <button onClick={() => setShowModal(false)} className="p-2 hover:bg-slate-100 rounded-xl"><X className="w-5 h-5" /></button>
+                            <h3 className="text-lg font-black text-slate-950">Edit User</h3>
+                            <button onClick={() => setShowEditModal(false)} className="p-2 hover:bg-slate-100 rounded-xl"><X className="w-5 h-5" /></button>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-8 space-y-5">
+                        <form onSubmit={handleEditSubmit} className="p-8 space-y-5">
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Full Name</label>
-                                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="ent-input h-11 w-full" required />
+                                <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Full Name</label>
+                                <input type="text" value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} className="ent-input h-11 w-full" required />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Email</label>
-                                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="ent-input h-11 w-full" required />
+                                <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Email</label>
+                                <input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className="ent-input h-11 w-full" required />
                             </div>
-                            {!editingUser && (
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Password</label>
-                                    <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="ent-input h-11 w-full" required />
-                                </div>
-                            )}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Role</label>
-                                <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="ent-input h-11 w-full">
-                                    <option value="Admin">Admin</option>
-                                    <option value="StoreKeeper">Store Keeper</option>
+                                <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Role</label>
+                                <select value={editForm.roleId} onChange={(e) => setEditForm({ ...editForm, roleId: Number(e.target.value) })} className="ent-input h-11 w-full">
+                                    {ROLES.map(role => (
+                                        <option key={role.id} value={role.id}>{role.label}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-950 uppercase tracking-widest">Branch (for Branch Users)</label>
-                                <select value={form.branchId ?? ''} onChange={(e) => setForm({ ...form, branchId: e.target.value ? Number(e.target.value) : null })} className="ent-input h-11 w-full">
-                                    <option value="">No Branch (Global Admin)</option>
+                                <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Branch</label>
+                                <select value={editForm.branchId ?? ''} onChange={(e) => setEditForm({ ...editForm, branchId: e.target.value ? Number(e.target.value) : null })} className="ent-input h-11 w-full">
+                                    <option value="">No Branch (Global Scope)</option>
                                     {branches?.map((b: any) => (
-                                        <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+                                        <option key={b.id} value={b.id}>{b.name} ({b.code || `BR-${b.id}`})</option>
                                     ))}
                                 </select>
                             </div>
                             <div className="flex gap-3 pt-4">
-                                <button type="submit" disabled={isCreating || isUpdating} className="flex-1 h-11 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-500 transition-colors flex items-center justify-center gap-2">
-                                    {(isCreating || isUpdating) ? <Loader2 className="w-4 h-4 animate-spin" /> : (editingUser ? 'Update User' : 'Create User')}
+                                <button type="submit" disabled={isUpdating} className="flex-1 h-11 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-500 transition-colors flex items-center justify-center gap-2">
+                                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Update User'}
                                 </button>
-                                <button type="button" onClick={() => setShowModal(false)} className="flex-1 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
+                                <button type="button" onClick={() => setShowEditModal(false)} className="flex-1 h-11 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
                                     Cancel
                                 </button>
                             </div>
