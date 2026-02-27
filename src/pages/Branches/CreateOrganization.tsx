@@ -97,7 +97,9 @@ const CreateOrganization = () => {
                 email: existingBranch.email || '',
                 secondaryContact: existingBranch.secondaryContact || '',
                 organizationType: existingBranch.organizationType || 'Warehouse',
-                notes: existingBranch.notes || ''
+                notes: existingBranch.notes || '',
+                loginEmail: '',
+                loginPassword: ''
             });
         }
     }, [existingBranch, districtsList]);
