@@ -21,7 +21,8 @@ import {
     useGetRegionsQuery,
     useGetDistrictsQuery,
     useGetBranchesQuery,
-    useDeleteBranchMutation
+    useDeleteBranchMutation,
+    useDeleteDistrictMutation
 } from '../../store/api/organizationApiSlice';
 
 const OrganizationExplorer = () => {
@@ -32,12 +33,14 @@ const OrganizationExplorer = () => {
     const { data: branches, isLoading: branchesLoading, error: branchesError } = useGetBranchesQuery();
 
     const [deleteBranch, { isLoading: isDeleting }] = useDeleteBranchMutation();
+    const [deleteDistrict, { isLoading: isDeletingDistrict }] = useDeleteDistrictMutation();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedDistrictId, setSelectedDistrictId] = useState<number | null>(null);
-    const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; name: string }>({
+    const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: number | null; name: string; type: 'branch' | 'district' }>({
         isOpen: false,
         id: null,
-        name: ''
+        name: '',
+        type: 'branch'
     });
 
     console.log('OrganizationExplorer Render:', {
@@ -56,18 +59,22 @@ const OrganizationExplorer = () => {
         { name: 'Spare Parts Stock', value: '45,820', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
     ];
 
-    const handleDeleteClick = (id: number, name: string) => {
-        setDeleteModal({ isOpen: true, id, name });
+    const handleDeleteClick = (id: number, name: string, type: 'branch' | 'district' = 'branch') => {
+        setDeleteModal({ isOpen: true, id, name, type });
     };
 
     const confirmDelete = async () => {
         if (deleteModal.id) {
             try {
-                await deleteBranch(deleteModal.id).unwrap();
-                setDeleteModal({ isOpen: false, id: null, name: '' });
-            } catch (error) {
-                console.error("Failed to delete branch:", error);
-                alert("Failed to delete organization. Please try again.");
+                if (deleteModal.type === 'district') {
+                    await deleteDistrict(deleteModal.id).unwrap();
+                } else {
+                    await deleteBranch(deleteModal.id).unwrap();
+                }
+                setDeleteModal({ isOpen: false, id: null, name: '', type: 'branch' });
+            } catch (error: any) {
+                console.error(`Failed to delete ${deleteModal.type}:`, error);
+                alert(error?.data?.message || `Failed to delete ${deleteModal.type}. Please try again.`);
             }
         }
     };
@@ -94,32 +101,39 @@ const OrganizationExplorer = () => {
 
             {/* Delete Confirmation Modal */}
             {deleteModal.isOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full animate-in zoom-in-95 duration-200">
-                        <div className="flex flex-col items-center text-center space-y-4">
-                            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
-                                <Trash2 className="w-8 h-8 text-red-600" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Light frosted overlay */}
+                    <div
+                        className="absolute inset-0 bg-black/20"
+                        onClick={() => setDeleteModal({ isOpen: false, id: null, name: '', type: 'branch' })}
+                    />
+                    <div className="relative bg-white rounded-2xl border border-slate-200 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] p-8 max-w-sm w-full">
+                        <div className="flex flex-col items-center text-center space-y-5">
+                            <div className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center border border-red-100">
+                                <Trash2 className="w-6 h-6 text-red-500" />
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-slate-900">Delete Organization?</h3>
-                                <p className="text-sm text-slate-800 mt-2 font-medium">
-                                    Are you sure you want to delete <span className="text-slate-900 font-bold">"{deleteModal.name}"</span>?
-                                    <br />This action cannot be undone.
+                                <h3 className="text-lg font-black text-slate-900">Delete {deleteModal.type === 'district' ? 'District' : 'Branch'}?</h3>
+                                <p className="text-sm text-slate-500 mt-2 font-medium leading-relaxed">
+                                    This will permanently remove <span className="text-slate-800 font-bold">"{deleteModal.name}"</span>. This action cannot be undone.
+                                    {deleteModal.type === 'district' && (
+                                        <><br /><span className="text-amber-500 text-xs font-bold mt-1 inline-block">All branches must be removed first.</span></>
+                                    )}
                                 </p>
                             </div>
-                            <div className="flex gap-3 w-full pt-2">
+                            <div className="flex gap-3 w-full pt-1">
                                 <button
-                                    onClick={() => setDeleteModal({ isOpen: false, id: null, name: '' })}
-                                    className="flex-1 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors"
+                                    onClick={() => setDeleteModal({ isOpen: false, id: null, name: '', type: 'branch' })}
+                                    className="flex-1 h-10 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={confirmDelete}
-                                    disabled={isDeleting}
-                                    className="flex-1 h-11 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-colors shadow-lg shadow-red-500/30 flex items-center justify-center gap-2"
+                                    disabled={isDeleting || isDeletingDistrict}
+                                    className="flex-1 h-10 bg-red-500 text-white rounded-xl text-xs font-bold hover:bg-red-600 transition-all shadow-lg shadow-red-500/20 flex items-center justify-center gap-2"
                                 >
-                                    {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Delete'}
+                                    {(isDeleting || isDeletingDistrict) ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
                                 </button>
                             </div>
                         </div>
@@ -271,7 +285,13 @@ const OrganizationExplorer = () => {
                                     <div key={i} className="w-7 h-7 rounded-lg border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-800 uppercase tabular-nums">U{i}</div>
                                 ))}
                             </div>
-                            <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Active Operations</span>
+                            <button
+                                onClick={(e) => { e.stopPropagation(); handleDeleteClick(d.id, d.name, 'district'); }}
+                                className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                                title="Delete district"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
                         </div>
                     </div>
                 ))}

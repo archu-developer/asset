@@ -11,30 +11,44 @@ import BranchDetails from './pages/Branches/BranchDetails';
 import Procurement from './pages/Procurement/ProcurementPage';
 import CreateRequisitionPage from './pages/Procurement/CreateRequisitionPage';
 import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
-import ServiceJobs from './pages/SalesService/ServiceJobsPage';
-import SalesHub from './pages/SalesService/SalesHub';
-import NewInvoicePage from './pages/SalesService/NewInvoicePage';
-import NewCustomerPage from './pages/SalesService/NewCustomerPage';
-import EditCustomerPage from './pages/SalesService/EditCustomerPage';
-import InvoiceDetailsPage from './pages/SalesService/InvoiceDetailsPage';
-import IntakeJobPage from './pages/SalesService/IntakeJobPage';
-import ServiceJobDetailPage from './pages/SalesService/ServiceJobDetailPage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
 import EditPartPage from './pages/Inventory/EditPartPage';
 import PartDetailsPage from './pages/Inventory/PartDetailsPage';
-import AssetRegistry from './pages/Inventory/AssetRegistry';
-import AssetDetailsPage from './pages/Inventory/AssetDetailsPage';
-import TransferAssetsPage from './pages/Inventory/TransferAssetsPage';
+import ChangePassword from './pages/ChangePassword';
+import AdminGuard from './components/guards/AdminGuard';
+import BranchGuard from './components/guards/BranchGuard';
+import UserManagement from './pages/Admin/UserManagement';
+import RequestReview from './pages/Admin/RequestReview';
+import CreateTransfer from './pages/Admin/CreateTransfer';
+import TransferDashboard from './pages/Admin/TransferDashboard';
+import BranchStock from './pages/Branch/BranchStock';
+import BranchRequests from './pages/Branch/BranchRequests';
+import CreateRequest from './pages/Branch/CreateRequest';
+import BranchTransfers from './pages/Branch/BranchTransfers';
+import BranchHistory from './pages/Branch/BranchHistory';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+  if (!isAuthenticated) return <Navigate to="/login" />;
+  if (user?.mustChangePassword && window.location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" />;
+  }
+  return <>{children}</>;
 };
+
+const HomeRedirect = () => {
+  const { user } = useSelector((state: RootState) => state.auth);
+  if (user?.scope === 'BRANCH') return <Navigate to="/branch/stock" replace />;
+  return <Dashboard />;
+};
+
+import { ToastProvider } from './context/ToastContext';
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LogIn />} />
+      <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
       <Route
         path="/"
         element={
@@ -43,36 +57,41 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route index element={<HomeRedirect />} />
+
+        {/* Inventory */}
         <Route path="inventory" element={<Inventory />} />
-        <Route path="inventory/assets" element={<AssetRegistry />} />
-        <Route path="inventory/assets/transfer" element={<TransferAssetsPage />} />
-        <Route path="inventory/assets/:id" element={<AssetDetailsPage />} />
         <Route path="inventory/view/:id" element={<PartDetailsPage />} />
         <Route path="inventory/define" element={<DefinePartPage />} />
         <Route path="inventory/edit/:id" element={<EditPartPage />} />
+
+        {/* Procurement */}
         <Route path="procurement" element={<Procurement />} />
         <Route path="procurement/new" element={<CreateRequisitionPage />} />
         <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
 
+        {/* Organization */}
         <Route path="branches" element={<Branches />} />
         <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
-        <Route path="service-jobs" element={<ServiceJobs />} />
-        <Route path="service-jobs/intake" element={<IntakeJobPage />} />
-        <Route path="service-jobs/:id" element={<ServiceJobDetailPage />} />
-        <Route path="sales" element={<SalesHub />} />
-        <Route path="sales/new-invoice" element={<NewInvoicePage />} />
-        <Route path="sales/new-customer" element={<NewCustomerPage />} />
-        <Route path="sales/customer/edit/:id" element={<EditCustomerPage />} />
-        <Route path="sales/view/:id" element={<InvoiceDetailsPage />} />
+
+        {/* Admin (GLOBAL scope) */}
+        <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
+        <Route path="admin/requests" element={<AdminGuard><RequestReview /></AdminGuard>} />
+        <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
+        <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
+
+        {/* Branch (BRANCH scope) */}
+        <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
+        <Route path="branch/requests" element={<BranchGuard><BranchRequests /></BranchGuard>} />
+        <Route path="branch/requests/create" element={<BranchGuard><CreateRequest /></BranchGuard>} />
+        <Route path="branch/transfers" element={<BranchGuard><BranchTransfers /></BranchGuard>} />
+        <Route path="branch/history" element={<BranchGuard><BranchHistory /></BranchGuard>} />
       </Route>
     </Routes>
   );
 }
-
-import { ToastProvider } from './context/ToastContext';
 
 function App() {
   return (

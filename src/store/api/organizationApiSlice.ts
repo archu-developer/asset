@@ -80,6 +80,13 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Organization'],
         }),
+        deleteDistrict: builder.mutation<any, number>({
+            query: (id) => ({
+                url: `/organization/districts/${id}`,
+                method: 'DELETE',
+            }),
+            invalidatesTags: ['Organization'],
+        }),
     }),
 });
 
@@ -96,4 +103,5 @@ export const {
     useCreateBranchMutation,
     useUpdateBranchMutation,
     useDeleteBranchMutation,
+    useDeleteDistrictMutation,
 } = organizationApiSlice;

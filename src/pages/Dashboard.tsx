@@ -5,18 +5,10 @@ import {
     IndianRupee,
     ShieldAlert,
     BarChart3,
-    Wrench,
-    Clock,
-    CheckCircle2,
-    Inbox,
-    FileSearch,
-    Gavel
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery } from '../store/api/inventoryFinancialsApiSlice';
-import { useGetPipelineQuery } from '../store/services/serviceJobService';
 import { useState, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 // Helper for smooth curve generation
 const getControlPoint = (current: number[], previous: number[], next: number[], reverse?: boolean) => {
@@ -200,7 +192,6 @@ const RevenueChart = ({ data }: { data: any[] }) => {
 };
 
 const Dashboard = () => {
-    const navigate = useNavigate();
     const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
         pollingInterval: 15000,
         refetchOnFocus: true,
@@ -208,22 +199,7 @@ const Dashboard = () => {
         refetchOnMountOrArgChange: true,
     });
 
-    const { data: pipeline = [], isLoading: isPipelineLoading } = useGetPipelineQuery(undefined, {
-        pollingInterval: 10000
-    });
-
-    const isLoading = isFinancialLoading || isPipelineLoading;
-
-    // Pipeline Analytics
-    const pipelineStats = useMemo(() => {
-        return {
-            requested: pipeline.filter(j => j.status === 'Requested').length,
-            received: pipeline.filter(j => j.status === 'Received').length,
-            inspecting: pipeline.filter(j => j.status === 'Inspecting').length,
-            decisionPending: pipeline.filter(j => j.status === 'DecisionPending').length,
-            activeWork: pipeline.filter(j => ['Approved', 'Replaced', 'Returned'].includes(j.status)).length,
-        };
-    }, [pipeline]);
+    const isLoading = isFinancialLoading;
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
@@ -248,38 +224,16 @@ const Dashboard = () => {
             color: 'text-emerald-500',
             bg: 'bg-emerald-500/10'
         },
-        {
-            label: 'Active Job Protocols',
-            value: isPipelineLoading ? '...' : pipeline.filter(j => j.status !== 'Completed').length.toLocaleString(),
-            change: 'Active',
-            trend: 'neutral',
-            icon: Wrench,
-            color: 'text-indigo-500',
-            bg: 'bg-indigo-500/10'
-        },
-        {
-            label: 'Decision Pending',
-            value: isPipelineLoading ? '...' : pipelineStats.decisionPending.toLocaleString(),
-            change: 'Awaiting Actions',
-            trend: 'down',
-            icon: Gavel,
-            color: 'text-orange-500',
-            bg: 'bg-orange-500/10'
-        },
     ];
 
     return (
         <div className="space-y-8 animate-fade-in pb-12">
 
             {/* High-Fidelity KPIs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                 {kpis.map((kpi) => (
                     <div key={kpi.label}
-                        onClick={() => kpi.label.includes('Job') || kpi.label.includes('Decision') ? navigate('/service-jobs') : null}
-                        className={cn(
-                            "ent-card p-4 md:p-6 group hover:border-primary-500/30 transition-all cursor-pointer",
-                            (kpi.label.includes('Job') || kpi.label.includes('Decision')) && "hover:shadow-lg active:scale-[0.98]"
-                        )}
+                        className="ent-card p-4 md:p-6 group hover:border-primary-500/30 transition-all"
                     >
                         <div className="flex items-start justify-between">
                             <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
@@ -301,85 +255,6 @@ const Dashboard = () => {
                         </div>
                     </div>
                 ))}
-            </div>
-
-            {/* Service Pipeline Overview */}
-            <div className="ent-card overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.3em] flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-primary-500" />
-                        Live Service Pipeline
-                    </h3>
-                    <button onClick={() => navigate('/service-jobs')} className="text-[10px] font-black text-primary-600 uppercase tracking-widest hover:underline">View All Protocols</button>
-                </div>
-                <div className="p-6">
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
-                                    <Inbox className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Requested</span>
-                            </div>
-                            <p className="text-2xl font-black text-slate-900">{pipelineStats.requested}</p>
-                            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-slate-400 rounded-full" style={{ width: `${(pipelineStats.requested / (pipeline.length || 1)) * 100}%` }} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
-                                    <Clock className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Received</span>
-                            </div>
-                            <p className="text-2xl font-black text-slate-900">{pipelineStats.received}</p>
-                            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(pipelineStats.received / (pipeline.length || 1)) * 100}%` }} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
-                                    <FileSearch className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Inspecting</span>
-                            </div>
-                            <p className="text-2xl font-black text-slate-900">{pipelineStats.inspecting}</p>
-                            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-orange-500 rounded-full" style={{ width: `${(pipelineStats.inspecting / (pipeline.length || 1)) * 100}%` }} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
-                                    <Gavel className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Awaiting Decision</span>
-                            </div>
-                            <p className="text-2xl font-black text-slate-900">{pipelineStats.decisionPending}</p>
-                            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-purple-500 rounded-full" style={{ width: `${(pipelineStats.decisionPending / (pipeline.length || 1)) * 100}%` }} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
-                                    <CheckCircle2 className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Active Solutions</span>
-                            </div>
-                            <p className="text-2xl font-black text-slate-900">{pipelineStats.activeWork}</p>
-                            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(pipelineStats.activeWork / (pipeline.length || 1)) * 100}%` }} />
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             {/* Visual Analytics Hub & Low Stock Alerts */}

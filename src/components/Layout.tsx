@@ -9,10 +9,12 @@ import {
     ChevronLeft,
     User,
     ShoppingCart,
-    ArrowLeftRight,
-    Wrench,
     Menu,
-    QrCode
+    Users,
+    ClipboardList,
+    Truck,
+    History,
+    KeyRound
 } from 'lucide-react';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
@@ -44,33 +46,52 @@ const Layout = () => {
         setIsMobileMenuOpen(false);
     }, [location.pathname]);
 
-    const navigationGroups = [
-        {
-            title: null,
-            items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }]
-        },
-        {
-            title: 'RETAIL & SALES',
-            items: [
-                { name: 'Sales Invoice', href: '/sales', icon: ArrowLeftRight },
-                { name: 'Organization', href: '/branches', icon: GitBranch },
-            ]
-        },
-        {
-            title: 'OPERATIONS',
-            items: [
-                { name: 'Stock Inventory', href: '/inventory', icon: Package },
-                { name: 'Transfer Asset', href: '/inventory/assets', icon: QrCode },
-                { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
-            ]
-        },
-        {
-            title: 'SERVICE CENTER',
-            items: [
-                { name: 'Service Jobs', href: '/service-jobs', icon: Wrench },
-            ]
-        },
+    const isGlobal = user?.scope === 'GLOBAL';
+    const isBranch = user?.scope === 'BRANCH';
 
+    const navigationGroups = [
+        // Admin-only sections
+        ...(isGlobal ? [
+            {
+                title: null,
+                items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }]
+            },
+            {
+                title: 'OPERATIONS',
+                items: [
+                    { name: 'Organization', href: '/branches', icon: GitBranch },
+                    { name: 'Stock Inventory', href: '/inventory', icon: Package },
+                    { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
+                ]
+            },
+            {
+                title: 'ADMIN',
+                items: [
+                    { name: 'User Management', href: '/admin/users', icon: Users },
+                    { name: 'Part Requests', href: '/admin/requests', icon: ClipboardList },
+                    { name: 'Transfers', href: '/admin/transfers', icon: Truck },
+                ]
+            },
+        ] : []),
+        // Branch-only sections
+        ...(isBranch ? [
+            {
+                title: 'MY BRANCH',
+                items: [
+                    { name: 'Branch Stock', href: '/branch/stock', icon: Package },
+                    { name: 'My Requests', href: '/branch/requests', icon: ClipboardList },
+                    { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
+                    { name: 'Transfer History', href: '/branch/history', icon: History },
+                ]
+            },
+        ] : []),
+        // Shared
+        {
+            title: 'ACCOUNT',
+            items: [
+                { name: 'Change Password', href: '/change-password', icon: KeyRound },
+            ]
+        },
     ];
 
     const handleLogout = () => {
@@ -195,8 +216,8 @@ const Layout = () => {
                     <div className="flex items-center gap-2 md:gap-6">
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
-                                <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.name || 'Administrator'}</p>
-                                <p className="text-[8px] md:text-[9px] text-primary-500 font-extrabold uppercase tracking-widest mt-0.5">RK Bajaj Enterprise Root</p>
+                                <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.email || 'User'}</p>
+                                <p className="text-[8px] md:text-[9px] text-primary-500 font-extrabold uppercase tracking-widest mt-0.5">{user?.scope === 'BRANCH' ? user?.branchName || 'Branch User' : 'RK Bajaj Admin'}</p>
                             </div>
                             <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
                                 <User className="w-4 h-4 md:w-5 md:h-5 text-white" />

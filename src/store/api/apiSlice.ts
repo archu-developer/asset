@@ -55,6 +55,6 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const apiSlice = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithReauth,
-    tagTypes: ['PartMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets'],
+    tagTypes: ['PartMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets', 'SparePartRequest', 'Transfer'],
     endpoints: () => ({}),
 });

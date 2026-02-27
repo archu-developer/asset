@@ -10,7 +10,10 @@ import {
     Save,
     Loader2,
     CheckCircle2,
-    AlertCircle
+    AlertCircle,
+    KeyRound,
+    Eye,
+    EyeOff
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import {
@@ -66,8 +69,11 @@ const CreateOrganization = () => {
         email: '',
         secondaryContact: '',
         organizationType: 'Warehouse',
-        notes: ''
+        notes: '',
+        loginEmail: '',
+        loginPassword: ''
     });
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (existingBranch) {
@@ -132,6 +138,21 @@ const CreateOrganization = () => {
             newErrors.phoneNumber = 'Invalid phone number format (10-15 digits allowed)';
         }
 
+        // Login credentials validation (create mode only)
+        if (!isEditMode) {
+            if (!formData.loginEmail.trim()) {
+                newErrors.loginEmail = 'Login email is required';
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.loginEmail)) {
+                newErrors.loginEmail = 'Invalid email format';
+            }
+
+            if (!formData.loginPassword.trim()) {
+                newErrors.loginPassword = 'Password is required';
+            } else if (formData.loginPassword.length < 6) {
+                newErrors.loginPassword = 'Password must be at least 6 characters';
+            }
+        }
+
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -144,7 +165,7 @@ const CreateOrganization = () => {
         }
 
         try {
-            const dataToSubmit = {
+            const dataToSubmit: any = {
                 name: formData.name,
                 code: formData.code,
                 location: formData.location,
@@ -156,6 +177,11 @@ const CreateOrganization = () => {
                 organizationType: formData.organizationType || undefined,
                 notes: formData.notes || undefined
             };
+
+            if (!isEditMode && formData.loginEmail && formData.loginPassword) {
+                dataToSubmit.loginEmail = formData.loginEmail;
+                dataToSubmit.loginPassword = formData.loginPassword;
+            }
 
             if (isEditMode && id) {
                 await updateBranch({ id: Number(id), data: dataToSubmit }).unwrap();
@@ -428,6 +454,82 @@ const CreateOrganization = () => {
                             </div>
                         </div>
                     </div>
+
+                    {/* Login Credentials (Create only) */}
+                    {!isEditMode && (
+                        <div className="space-y-6">
+                            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                                <div className="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center">
+                                    <KeyRound className="w-5 h-5 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Login Credentials</h2>
+                                    <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">Branch user account created automatically</p>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Login Email */}
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
+                                        Login Email *
+                                    </label>
+                                    <div className="relative">
+                                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
+                                        <input
+                                            type="email"
+                                            value={formData.loginEmail}
+                                            onChange={(e) => handleChange('loginEmail', e.target.value)}
+                                            placeholder="branch.user@company.com"
+                                            className={cn(
+                                                "w-full h-12 pl-11 pr-4 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                                errors.loginEmail ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
+                                            )}
+                                        />
+                                    </div>
+                                    {errors.loginEmail && (
+                                        <p className="text-xs font-bold text-red-600 ml-1">{errors.loginEmail}</p>
+                                    )}
+                                </div>
+
+                                {/* Login Password */}
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">
+                                        Password *
+                                    </label>
+                                    <div className="relative">
+                                        <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
+                                        <input
+                                            type={showPassword ? 'text' : 'password'}
+                                            value={formData.loginPassword}
+                                            onChange={(e) => handleChange('loginPassword', e.target.value)}
+                                            placeholder="Min 6 characters"
+                                            className={cn(
+                                                "w-full h-12 pl-11 pr-12 bg-slate-50 border-2 rounded-xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 transition-all outline-none",
+                                                errors.loginPassword ? "border-red-500 focus:border-red-600" : "border-slate-200 focus:border-primary-500"
+                                            )}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                                        >
+                                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    {errors.loginPassword && (
+                                        <p className="text-xs font-bold text-red-600 ml-1">{errors.loginPassword}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl">
+                                <p className="text-[10px] font-bold text-amber-700">
+                                    A branch-scoped user will be created with these credentials. The user will be prompted to change their password on first login.
+                                </p>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Additional Notes */}
                     <div className="space-y-6">

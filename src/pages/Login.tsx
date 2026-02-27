@@ -3,23 +3,43 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../store/api/authApiSlice';
 import { setCredentials } from '../store/slices/authSlice';
-import { Shield, Lock, Mail, ArrowRight, Building2, Globe2 } from 'lucide-react';
+import { Shield, Lock, Mail, ArrowRight, Globe2 } from 'lucide-react';
 
 const Login = () => {
     const [email, setEmail] = React.useState('admin@gmail.com');
     const [password, setPassword] = React.useState('Pa$$w0rd');
+    const [error, setError] = React.useState('');
     const [login, { isLoading }] = useLoginMutation();
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError('');
         try {
-            const userData = await login({ email, password }).unwrap();
-            dispatch(setCredentials(userData));
-            navigate('/');
-        } catch (err) {
-            console.error('Failed to login', err);
+            const response = await login({ email, password }).unwrap();
+            const { accessToken, refreshToken, ...rest } = response;
+            const user = {
+                id: rest.id,
+                email: rest.email,
+                role: rest.role,
+                scope: rest.scope,
+                scopeTargetId: rest.scopeTargetId ?? null,
+                branchId: rest.branchId ?? null,
+                branchName: rest.branchName ?? null,
+                mustChangePassword: rest.mustChangePassword ?? false,
+            };
+            dispatch(setCredentials({ user, accessToken, refreshToken }));
+
+            if (user.mustChangePassword) {
+                navigate('/change-password');
+            } else if (user.scope === 'BRANCH') {
+                navigate('/branch/stock');
+            } else {
+                navigate('/');
+            }
+        } catch (err: any) {
+            setError(err?.data?.message || 'Invalid email or password');
         }
     };
 
@@ -91,6 +111,12 @@ const Login = () => {
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        {error && (
+                            <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                                <Lock className="w-5 h-5 text-red-500 shrink-0" />
+                                <p className="text-sm font-bold text-red-700">{error}</p>
+                            </div>
+                        )}
                         <div className="space-y-5">
                             <div className="space-y-2 group">
                                 <label className="text-xs font-bold text-slate-950 uppercase tracking-widest ml-1 transition-colors group-focus-within:text-primary-500">Enterprise Email</label>
@@ -123,14 +149,6 @@ const Login = () => {
                                         required
                                     />
                                 </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 bg-primary-50 p-4 rounded-xl border border-primary-100">
-                            <Building2 className="w-5 h-5 text-primary-500 shrink-0" />
-                            <div>
-                                <p className="text-[10px] font-extrabold text-primary-500 uppercase tracking-[0.1em]">Demo Access</p>
-                                <p className="text-xs text-primary-800 font-medium">{email} / password</p>
                             </div>
                         </div>
 
