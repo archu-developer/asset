@@ -184,7 +184,7 @@ const ServiceIntakeDetail = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="flex flex-col lg:grid lg:grid-cols-3 gap-8">
                 {/* Main Content */}
                 <div className="lg:col-span-2 space-y-8">
                     {/* General Info */}
@@ -194,16 +194,16 @@ const ServiceIntakeDetail = () => {
                             <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Intake Information</h2>
                         </div>
 
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Created Date</p>
                                 <p className="text-sm font-bold text-slate-900">{new Date(intake.createdAt).toLocaleString()}</p>
                             </div>
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Reported By</p>
-                                <p className="text-sm font-bold text-slate-900">{intake.reportedByEmail || 'Branch User'}</p>
+                                <p className="text-sm font-bold text-slate-900 break-words">{intake.reportedByEmail || 'Branch User'}</p>
                             </div>
-                            <div className="col-span-2 md:col-span-1">
+                            <div className="sm:col-span-2 md:col-span-1">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Status</p>
                                 <p className="text-sm font-black text-primary-500">{intake.status?.replace(/_/g, ' ')}</p>
                             </div>
@@ -229,19 +229,19 @@ const ServiceIntakeDetail = () => {
 
                         {intake.items?.map((item: any) => (
                             <div key={item.id} className="ent-card p-8 bg-white space-y-6 hover:border-slate-300 transition-colors group">
-                                <div className="flex items-center justify-between gap-4">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center group-hover:bg-primary-50 group-hover:border-primary-100 transition-colors">
+                                        <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center group-hover:bg-primary-50 group-hover:border-primary-100 transition-colors shrink-0">
                                             <Activity className="w-6 h-6 text-slate-400 group-hover:text-primary-500" />
                                         </div>
                                         <div>
-                                            <p className="text-base font-black text-slate-900">{item.partName || `Part #${item.partMasterId}`}</p>
-                                            <p className="text-[11px] font-bold text-slate-500 mt-0.5 tracking-tight">
+                                            <p className="text-base font-black text-slate-900 leading-tight">{item.partName || `Part #${item.partMasterId}`}</p>
+                                            <p className="text-[11px] font-bold text-slate-500 mt-1 tracking-tight">
                                                 PN: <span className="text-slate-900">{item.partNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="px-6 py-3 bg-red-50 border border-red-100 rounded-2xl text-center min-w-[100px]">
+                                    <div className="w-full sm:w-auto px-6 py-3 bg-red-50 border border-red-100 rounded-2xl text-center">
                                         <p className="text-[9px] font-black text-red-400 uppercase tracking-widest mb-0.5">Damaged Qty</p>
                                         <p className="text-2xl font-black text-red-600 leading-none">{item.damagedQuantity}</p>
                                     </div>
@@ -255,7 +255,7 @@ const ServiceIntakeDetail = () => {
                                 )}
 
                                 {canReview ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-slate-50">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-slate-50">
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Approve for Replacement</label>
                                             <input
@@ -277,7 +277,7 @@ const ServiceIntakeDetail = () => {
                                                 placeholder="Technical findings..."
                                             />
                                         </div>
-                                        <div className="space-y-2">
+                                        <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                                             <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Admin Remarks</label>
                                             <input
                                                 type="text"

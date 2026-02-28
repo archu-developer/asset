@@ -87,54 +87,56 @@ const ServiceIntakeReview = () => {
             </div>
 
             {/* Intakes Table */}
-            <div className="ent-table-container overflow-hidden border border-slate-200/60 shadow-2xl shadow-slate-200/50 bg-white">
-                <table className="ent-table">
-                    <thead>
-                        <tr>
-                            <th className="px-8 py-5">Intake</th>
-                            <th>Branch</th>
-                            <th>Priority</th>
-                            <th>Items</th>
-                            <th>Status</th>
-                            <th className="text-right px-8">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {isLoading ? (
-                            <tr><td colSpan={6} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
-                        ) : filteredIntakes?.length === 0 ? (
-                            <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No intakes found</td></tr>
-                        ) : (
-                            filteredIntakes?.map((intake: any) => (
-                                <tr key={intake.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => openDetail(intake)}>
-                                    <td className="px-8 py-4">
-                                        <p className="text-sm font-black text-slate-900">{intake.intakeNumber}</p>
-                                        <p className="text-[10px] font-bold text-slate-500 mt-0.5">{new Date(intake.createdAt).toLocaleDateString()}</p>
-                                    </td>
-                                    <td><span className="text-xs font-bold text-slate-700">{intake.branchName}</span></td>
-                                    <td>
-                                        <span className={cn("text-[10px] font-black uppercase px-2 py-1 rounded-full border",
-                                            intake.priority === 'URGENT' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                                                intake.priority === 'CRITICAL' ? 'bg-red-50 text-red-600 border-red-100' :
-                                                    'bg-slate-50 text-slate-600 border-slate-100'
-                                        )}>{intake.priority}</span>
-                                    </td>
-                                    <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} parts</span></td>
-                                    <td>
-                                        <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[intake.status] || 'bg-slate-50 text-slate-600')}>
-                                            {intake.status?.replace(/_/g, ' ')}
-                                        </span>
-                                    </td>
-                                    <td className="text-right px-8">
-                                        <button className="p-2 hover:bg-primary-50 text-slate-700 hover:text-primary-600 rounded-lg transition-colors">
-                                            <Eye className="w-4 h-4" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+            <div className="ent-table-container overflow-x-auto border border-slate-200/60 shadow-2xl shadow-slate-200/50 bg-white rounded-2xl">
+                <div className="min-w-[800px]">
+                    <table className="ent-table w-full">
+                        <thead>
+                            <tr>
+                                <th className="px-8 py-5">Intake</th>
+                                <th>Branch</th>
+                                <th>Priority</th>
+                                <th>Items</th>
+                                <th>Status</th>
+                                <th className="text-right px-8">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {isLoading ? (
+                                <tr><td colSpan={6} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
+                            ) : filteredIntakes?.length === 0 ? (
+                                <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No intakes found</td></tr>
+                            ) : (
+                                filteredIntakes?.map((intake: any) => (
+                                    <tr key={intake.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => openDetail(intake)}>
+                                        <td className="px-8 py-4">
+                                            <p className="text-sm font-black text-slate-900">{intake.intakeNumber}</p>
+                                            <p className="text-[10px] font-bold text-slate-500 mt-0.5">{new Date(intake.createdAt).toLocaleDateString()}</p>
+                                        </td>
+                                        <td><span className="text-xs font-bold text-slate-700">{intake.branchName}</span></td>
+                                        <td>
+                                            <span className={cn("text-[10px] font-black uppercase px-2 py-1 rounded-full border",
+                                                intake.priority === 'URGENT' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                                                    intake.priority === 'CRITICAL' ? 'bg-red-50 text-red-600 border-red-100' :
+                                                        'bg-slate-50 text-slate-600 border-slate-100'
+                                            )}>{intake.priority}</span>
+                                        </td>
+                                        <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} parts</span></td>
+                                        <td>
+                                            <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[intake.status] || 'bg-slate-50 text-slate-600')}>
+                                                {intake.status?.replace(/_/g, ' ')}
+                                            </span>
+                                        </td>
+                                        <td className="text-right px-8">
+                                            <button className="p-2 hover:bg-primary-50 text-slate-700 hover:text-primary-600 rounded-lg transition-colors">
+                                                <Eye className="w-4 h-4" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
         </div>

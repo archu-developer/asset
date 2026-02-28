@@ -119,25 +119,28 @@ const CreateServiceIntake = () => {
                     <div className="space-y-4">
                         {items.map((item, index) => (
                             <div key={index} className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
-                                <div className="flex items-end gap-4">
-                                    <SearchableSelect
-                                        label="Part"
-                                        options={stock?.map((s: any) => ({
-                                            id: s.partMasterId,
-                                            label: s.partName || s.partMaster?.partName,
-                                            subLabel: `${s.partNumber || s.partMaster?.partNumber} (Avail: ${s.availableQuantity})`
-                                        })) || []}
-                                        value={item.partMasterId || ''}
-                                        onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
-                                        placeholder="Select part..."
-                                    />
-                                    <div className="w-32 space-y-2">
-                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Damaged Qty</label>
-                                        <input type="number" min={1} value={item.damagedQuantity} onChange={(e) => updateItem(index, 'damagedQuantity', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required />
+                                <div className="flex flex-col md:flex-row items-stretch md:items-end gap-4">
+                                    <div className="flex-1">
+                                        <SearchableSelect
+                                            label="Part"
+                                            options={stock?.map((s: any) => ({
+                                                id: s.partMasterId,
+                                                label: s.partName || s.partMaster?.partName,
+                                                subLabel: `${s.partNumber || s.partMaster?.partNumber} (Avail: ${s.availableQuantity})`
+                                            })) || []}
+                                            value={item.partMasterId || ''}
+                                            onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
+                                            placeholder="Select part..."
+                                        />
+                                    </div>
+                                    <div className="w-full md:w-32 space-y-2">
+                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest ml-1">Damaged Qty</label>
+                                        <input type="number" min={1} value={item.damagedQuantity} onChange={(e) => updateItem(index, 'damagedQuantity', Number(e.target.value))} className="ent-input h-12 w-full text-base font-black px-4" required />
                                     </div>
                                     {items.length > 1 && (
-                                        <button type="button" onClick={() => removeItem(index)} className="p-2 hover:bg-red-50 text-red-400 hover:text-red-600 rounded-lg transition-colors mb-0.5">
+                                        <button type="button" onClick={() => removeItem(index)} className="h-12 px-4 hover:bg-red-50 text-red-400 hover:text-red-600 border border-slate-200 rounded-xl transition-all flex items-center justify-center gap-2">
                                             <Trash2 className="w-4 h-4" />
+                                            <span className="md:hidden text-[10px] font-black uppercase tracking-widest">Remove</span>
                                         </button>
                                     )}
                                 </div>
@@ -161,11 +164,11 @@ const CreateServiceIntake = () => {
                 </div>
 
                 {/* Submit */}
-                <div className="flex gap-4">
-                    <button type="submit" disabled={isLoading} className="flex items-center gap-2 px-8 h-12 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">
+                <div className="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" disabled={isLoading} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-10 h-14 bg-slate-900 text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10 active:scale-95">
                         {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> Save as Draft</>}
                     </button>
-                    <button type="button" onClick={() => navigate('/branch/service-intakes')} className="px-8 h-12 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
+                    <button type="button" onClick={() => navigate('/branch/service-intakes')} className="flex-1 sm:flex-none px-10 h-14 border-2 border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-slate-50 transition-colors">
                         Cancel
                     </button>
                 </div>

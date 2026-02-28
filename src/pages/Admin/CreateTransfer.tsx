@@ -97,15 +97,15 @@ const CreateTransfer = () => {
                 <div className="ent-card bg-white p-8 space-y-8">
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-x-12 gap-y-8 items-start">
+                    <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
                         {/* Source Selection */}
-                        <div className="space-y-3">
+                        <div className="space-y-3 w-full">
                             <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source Branch (Origin)</label>
                             {adminBranch ? (
                                 <div className="h-14 bg-slate-50 border-2 border-primary-500/20 rounded-2xl px-6 flex items-center gap-4 group transition-all shadow-sm shadow-primary-500/5 hover:border-primary-500/40 cursor-default">
                                     <Building2 className="w-5 h-5 text-primary-500" />
-                                    <div>
-                                        <p className="text-sm font-black text-slate-900 leading-tight">{adminBranch.name}</p>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-black text-slate-900 leading-tight truncate">{adminBranch.name}</p>
                                         <p className="text-[9px] font-bold text-primary-500 uppercase tracking-widest mt-0.5 font-mono">ADMINISTRATIVE HUB</p>
                                     </div>
                                 </div>
@@ -118,25 +118,27 @@ const CreateTransfer = () => {
                         </div>
 
                         {/* Visual Connector */}
-                        <div className="hidden lg:flex flex-col items-center justify-center h-full pt-8 scale-110">
-                            <div className="w-12 h-12 rounded-full bg-primary-50 border-2 border-primary-100 flex items-center justify-center shadow-sm shadow-primary-500/10">
-                                <ArrowRight className="w-6 h-6 text-primary-500" />
+                        <div className="flex lg:flex-col items-center justify-center p-2 lg:pt-8 rotate-90 lg:rotate-0">
+                            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-primary-50 border-2 border-primary-100 flex items-center justify-center shadow-sm shadow-primary-500/10">
+                                <ArrowRight className="w-5 h-5 lg:w-6 lg:h-6 text-primary-500" />
                             </div>
                         </div>
 
                         {/* Target Selection */}
-                        <SearchableSelect
-                            label="Target Branch (Destination)"
-                            options={branches?.filter((b: any) => b.id !== sourceBranchId).map((b: any) => ({
-                                id: b.id,
-                                label: `${b.name} (${b.code})`,
-                                subLabel: b.organizationType || ''
-                            })) || []}
-                            value={targetBranchId || ''}
-                            onChange={(val) => setTargetBranchId(Number(val))}
-                            placeholder="Select destination branch..."
-                            disabled={!branches}
-                        />
+                        <div className="w-full">
+                            <SearchableSelect
+                                label="Target Branch (Destination)"
+                                options={branches?.filter((b: any) => b.id !== sourceBranchId).map((b: any) => ({
+                                    id: b.id,
+                                    label: `${b.name} (${b.code})`,
+                                    subLabel: b.organizationType || ''
+                                })) || []}
+                                value={targetBranchId || ''}
+                                onChange={(val) => setTargetBranchId(Number(val))}
+                                placeholder="Select destination branch..."
+                                disabled={!branches}
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-3 pt-4 border-t border-slate-50">
@@ -165,19 +167,21 @@ const CreateTransfer = () => {
 
                     <div className="space-y-4">
                         {items.map((item, index) => (
-                            <div key={index} className="flex items-center gap-4 bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors group">
-                                <SearchableSelect
-                                    label="Part Master Selection"
-                                    options={parts?.map((p: any) => ({
-                                        id: p.id,
-                                        label: p.partName,
-                                        subLabel: p.partNumber
-                                    })) || []}
-                                    value={item.partMasterId || ''}
-                                    onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
-                                    placeholder="Identify part to transfer..."
-                                />
-                                <div className="w-40 space-y-2.5">
+                            <div key={index} className="flex flex-col md:flex-row items-stretch md:items-center gap-4 bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors group">
+                                <div className="flex-1">
+                                    <SearchableSelect
+                                        label="Part Master Selection"
+                                        options={parts?.map((p: any) => ({
+                                            id: p.id,
+                                            label: p.partName,
+                                            subLabel: p.partNumber
+                                        })) || []}
+                                        value={item.partMasterId || ''}
+                                        onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
+                                        placeholder="Identify part to transfer..."
+                                    />
+                                </div>
+                                <div className="w-full md:w-40 space-y-2.5">
                                     <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Quantity</label>
                                     <input
                                         type="number"
@@ -189,13 +193,14 @@ const CreateTransfer = () => {
                                     />
                                 </div>
                                 {items.length > 1 && (
-                                    <div className="pt-7">
+                                    <div className="md:pt-7">
                                         <button
                                             type="button"
                                             onClick={() => removeItem(index)}
-                                            className="w-12 h-12 flex items-center justify-center bg-white text-red-400 hover:text-red-600 border-2 border-slate-200 hover:border-red-100 hover:bg-red-50 rounded-xl transition-all shadow-sm"
+                                            className="w-full md:w-12 h-12 flex items-center justify-center bg-white text-red-400 hover:text-red-600 border-2 border-slate-200 hover:border-red-100 hover:bg-red-50 rounded-xl transition-all shadow-sm"
                                         >
                                             <Trash2 className="w-5 h-5" />
+                                            <span className="md:hidden ml-2 text-xs font-black uppercase tracking-widest text-inherit">Remove Item</span>
                                         </button>
                                     </div>
                                 )}
@@ -205,12 +210,12 @@ const CreateTransfer = () => {
                 </div>
 
                 {/* Summary */}
-                <div className="flex items-center justify-between bg-slate-900 text-white p-6 rounded-2xl">
-                    <div className="flex items-center gap-3">
-                        <Package className="w-5 h-5 text-primary-400" />
-                        <span className="text-sm font-bold">{items.filter((i) => i.partMasterId > 0).length} item(s) ready to transfer</span>
+                <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-900 text-white p-6 rounded-2xl gap-4">
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <Package className="w-5 h-5 text-primary-400 shrink-0" />
+                        <span className="text-sm font-bold truncate">{items.filter((i) => i.partMasterId > 0).length} item(s) ready to transfer</span>
                     </div>
-                    <button type="submit" disabled={isLoading} className="flex items-center gap-2 px-8 h-11 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors">
+                    <button type="submit" disabled={isLoading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95">
                         {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create & Dispatch</>}
                     </button>
                 </div>
