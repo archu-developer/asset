@@ -24,6 +24,7 @@ import {
     useDeleteBranchMutation,
     useDeleteDistrictMutation
 } from '../../store/api/organizationApiSlice';
+import { useGetInventoryFinancialDashboardQuery } from '../../store/api/inventoryFinancialsApiSlice';
 
 const OrganizationExplorer = () => {
     const navigate = useNavigate();
@@ -31,6 +32,7 @@ const OrganizationExplorer = () => {
     const { data: regions, isLoading: regionsLoading, error: regionsError } = useGetRegionsQuery();
     const { data: districts, isLoading: districtsLoading, error: districtsError } = useGetDistrictsQuery();
     const { data: branches, isLoading: branchesLoading, error: branchesError } = useGetBranchesQuery();
+    const { data: dashboardData } = useGetInventoryFinancialDashboardQuery();
 
     const [deleteBranch, { isLoading: isDeleting }] = useDeleteBranchMutation();
     const [deleteDistrict, { isLoading: isDeletingDistrict }] = useDeleteDistrictMutation();
@@ -56,7 +58,7 @@ const OrganizationExplorer = () => {
     const stats = [
         { name: 'Service Areas (Districts)', value: districts?.length || 0, icon: MapPin, color: 'text-indigo-600', bg: 'bg-indigo-50' },
         { name: 'Warehouses / Branches', value: branches?.length || 0, icon: GitBranch, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { name: 'Spare Parts Stock', value: '45,820', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
+        { name: 'Spare Parts Stock', value: dashboardData?.totalUnitsInStock?.toLocaleString() || '0', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
     ];
 
     const handleDeleteClick = (id: number, name: string, type: 'branch' | 'district' = 'branch') => {
@@ -157,7 +159,7 @@ const OrganizationExplorer = () => {
                         className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10"
                     >
                         <Plus className="w-4 h-4" />
-                        Add Location
+                        Add Branch
                     </button>
                 </div>
             </div>

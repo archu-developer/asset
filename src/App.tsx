@@ -14,12 +14,14 @@ import ReceiveProcurementPage from './pages/Procurement/ReceiveProcurementPage';
 import DefinePartPage from './pages/Inventory/DefinePartPage';
 import EditPartPage from './pages/Inventory/EditPartPage';
 import PartDetailsPage from './pages/Inventory/PartDetailsPage';
+import EditAssetPage from './pages/Inventory/EditAssetPage';
 import ChangePassword from './pages/ChangePassword';
 import AdminGuard from './components/guards/AdminGuard';
 import BranchGuard from './components/guards/BranchGuard';
 import UserManagement from './pages/Admin/UserManagement';
 import CreateUser from './pages/Admin/CreateUser';
 import RequestReview from './pages/Admin/RequestReview';
+import RequestReviewDetail from './pages/Admin/RequestReviewDetail';
 import CreateTransfer from './pages/Admin/CreateTransfer';
 import TransferDashboard from './pages/Admin/TransferDashboard';
 import BranchStock from './pages/Branch/BranchStock';
@@ -69,6 +71,7 @@ function AppRoutes() {
         <Route path="inventory/view/:id" element={<PartDetailsPage />} />
         <Route path="inventory/define" element={<DefinePartPage />} />
         <Route path="inventory/edit/:id" element={<EditPartPage />} />
+        <Route path="inventory/asset/edit/:assetId" element={<EditAssetPage />} />
 
         {/* Procurement */}
         <Route path="procurement" element={<Procurement />} />
@@ -85,6 +88,7 @@ function AppRoutes() {
         <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
         <Route path="admin/users/create" element={<AdminGuard><CreateUser /></AdminGuard>} />
         <Route path="admin/requests" element={<AdminGuard><RequestReview /></AdminGuard>} />
+        <Route path="admin/requests/:id" element={<AdminGuard><RequestReviewDetail /></AdminGuard>} />
         <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
         <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
         <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />

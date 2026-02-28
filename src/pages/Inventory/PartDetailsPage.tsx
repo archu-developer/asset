@@ -7,13 +7,16 @@ import {
     Settings,
     Shield,
     Edit,
-    Trash2
+    Trash2,
+    Loader2
 } from 'lucide-react';
 import {
     useGetPartByIdQuery,
     useGetInventoryHistoryQuery,
-    useDeletePartMasterMutation
+    useDeletePartMasterMutation,
+    useGetAssetsQuery
 } from '../../store/api/inventoryApiSlice';
+import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import { useState } from 'react';
 import ConfirmationModal from '../../components/ConfirmationModal';
@@ -28,6 +31,16 @@ const PartDetailsPage = () => {
     const { data: valuation } = useGetInventoryValuationQuery(partId);
     const [deletePartMaster] = useDeletePartMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetsQuery({ partMasterId: partId });
+    const { data: branches } = useGetBranchesQuery();
+
+    // Filter assets to ensure they belong to this part master
+    const assets = allAssets?.filter((a: any) => a.partMasterId === partId);
+
+    const getBranchName = (id: number) => {
+        return branches?.find(b => b.id === id)?.name || `Branch #${id}`;
+    };
 
     const handleDelete = async () => {
         try {
@@ -78,7 +91,7 @@ const PartDetailsPage = () => {
                         onClick={() => setIsDeleteModalOpen(true)}
                         className="flex items-center gap-2 h-11 px-6 bg-white border border-red-200 rounded-xl text-xs font-black text-red-600 uppercase tracking-widest hover:bg-red-50 transition-colors"
                     >
-                        <Trash2 className="w-4 h-4" /> Decommission
+                        <Trash2 className="w-4 h-4" /> Delete
                     </button>
                 </div>
             </div>
@@ -117,24 +130,112 @@ const PartDetailsPage = () => {
                     </section>
 
                     {/* Technical Specs */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm text-slate-800">
                         <div className="flex items-center gap-2 mb-8">
                             <Settings className="w-4 h-4 text-primary-500" />
-                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Technical Data</h3>
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.2em]">Technical Data</h3>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Internal ID</div>
-                                <p className="text-sm font-black text-slate-900 font-mono">PM-{part?.id?.toString().padStart(5, '0')}</p>
+                                <p className="text-sm font-black font-mono tracking-tight">PM-{part?.id?.toString().padStart(5, '0')}</p>
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Reorder Point</div>
-                                <p className="text-sm font-black text-slate-900">Automatic</p>
+                                <p className="text-sm font-black tracking-tight">Automatic</p>
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Stock</div>
-                                <p className="text-sm font-black text-slate-900">{part?.minimumStockLevel || 10} Units</p>
+                                <p className="text-sm font-black tracking-tight">{part?.minimumStockLevel || 10} Units</p>
                             </div>
+                        </div>
+                    </section>
+
+                    {/* Serialized Units Table */}
+                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                        <div className="flex items-center justify-between mb-8">
+                            <div className="flex items-center gap-2">
+                                <Activity className="w-4 h-4 text-primary-500" />
+                                <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Serialized Asset Units</h3>
+                            </div>
+                            <span className="text-[10px] font-black bg-slate-100 text-slate-600 px-3 py-1 rounded-full uppercase tracking-widest">
+                                {assets?.length || 0} Units Registered
+                            </span>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-separate border-spacing-y-2">
+                                <thead>
+                                    <tr className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">
+                                        <th className="px-4 py-2">Serial Number</th>
+                                        <th className="px-4 py-2">Warranty Details</th>
+                                        <th className="px-4 py-2">Insurance Protocol</th>
+                                        <th className="px-4 py-2">Location</th>
+                                        <th className="px-4 py-2 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {isAssetsLoading ? (
+                                        <tr>
+                                            <td colSpan={4} className="py-8 text-center">
+                                                <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                    <Loader2 className="w-4 h-4 animate-spin" /> Fetching Asset Ledger...
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ) : assets?.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={4} className="py-12 text-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No Serialized Units Found</p>
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        assets?.map((asset: any) => (
+                                            <tr key={asset.id} className="group hover:bg-slate-50 transition-colors">
+                                                <td className="px-4 py-4 bg-slate-50/50 rounded-l-xl border-l border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center font-mono text-[10px] font-black text-primary-500">
+                                                            {asset.assetCode.split('-').pop()}
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{asset.serialNumber}</p>
+                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">{asset.assetCode}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
+                                                    <div className="space-y-1">
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.warrantyProvider}</p>
+                                                        <p className="text-[9px] font-bold text-slate-500">
+                                                            Exp: {asset.warrantyEndDate ? new Date(asset.warrantyEndDate).toLocaleDateString() : 'N/A'}
+                                                        </p>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
+                                                    <div className="space-y-1">
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.insuranceProvider}</p>
+                                                        <p className="text-[9px] font-bold text-slate-500 font-mono">#{asset.insurancePolicyNumber}</p>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
+                                                    <span className="text-[9px] font-black bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-700 uppercase tracking-tighter shadow-sm group-hover:border-primary-200 group-hover:text-primary-600 transition-colors">
+                                                        {getBranchName(asset.currentLocationId)}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 text-right transition-all">
+                                                    <button
+                                                        onClick={() => navigate(`/inventory/asset/edit/${asset.id}`)}
+                                                        className="p-2 hover:bg-primary-50 rounded-lg text-slate-400 hover:text-primary-600 transition-colors"
+                                                        title="Edit Asset Details"
+                                                    >
+                                                        <Edit className="w-4 h-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
                     </section>
                 </div>
@@ -177,8 +278,8 @@ const PartDetailsPage = () => {
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDelete}
-                title="Decommission Part"
-                message={`Are you sure you want to decommission "${part?.partName}"? This will remove it from the global catalog and all associated stock records.`}
+                title="Delete Part"
+                message={`Are you sure you want to delete "${part?.partName}"? This will remove it from the global catalog and all associated stock records.`}
                 confirmText="Permanently Delete"
             />
         </div>
