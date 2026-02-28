@@ -128,7 +128,7 @@ const BranchDetails = () => {
                                 <p className="text-base font-bold text-slate-900 font-mono mt-1">{branch.code}</p>
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em]">Location / Address</label>
+                                <label className="text-[10px] font-black text-slate-700 uppercase tracking-[0.2em]">Branch Address</label>
                                 <div className="flex gap-2 mt-1">
                                     <MapPin className="w-5 h-5 text-slate-700 flex-shrink-0 mt-0.5" />
                                     <p className="text-sm font-medium text-slate-700 leading-relaxed">{branch.location}</p>
@@ -198,7 +198,7 @@ const BranchDetails = () => {
                             </div>
                             <div>
                                 <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Shared Stocks</h2>
-                                <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest mt-0.5">Asset units currently deployed at this location</p>
+                                <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest mt-0.5">Asset units currently deployed at this branch</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    ClipboardList, Plus, Search, Eye, Loader2, X,
-    Package, Send, Ban
+    ClipboardList, Plus, Search, Eye, Loader2,
+    Send, Ban
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
@@ -32,7 +32,6 @@ const BranchRequests = () => {
     const { addToast } = useToast();
 
     const [searchTerm, setSearchTerm] = useState('');
-    const [detailModal, setDetailModal] = useState<any>(null);
 
     const filteredRequests = requests?.filter((r: any) =>
         r.requestNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -102,7 +101,7 @@ const BranchRequests = () => {
                             <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No requests yet. Create your first request.</td></tr>
                         ) : (
                             filteredRequests?.map((req: any) => (
-                                <tr key={req.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => setDetailModal(req)}>
+                                <tr key={req.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/branch/requests/${req.id}`)}>
                                     <td className="px-8 py-4">
                                         <p className="text-sm font-black text-slate-900">{req.requestNumber}</p>
                                     </td>
@@ -132,7 +131,7 @@ const BranchRequests = () => {
                                                     </button>
                                                 </>
                                             )}
-                                            <button onClick={() => setDetailModal(req)} className="p-2 hover:bg-primary-50 text-slate-700 hover:text-primary-600 rounded-lg transition-colors">
+                                            <button onClick={() => navigate(`/branch/requests/${req.id}`)} className="p-2 hover:bg-primary-50 text-slate-700 hover:text-primary-600 rounded-lg transition-colors">
                                                 <Eye className="w-4 h-4" />
                                             </button>
                                         </div>
@@ -143,68 +142,6 @@ const BranchRequests = () => {
                     </tbody>
                 </table>
             </div>
-
-            {/* Detail Modal */}
-            {detailModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setDetailModal(null)} />
-                    <div className="relative bg-white w-full max-w-xl max-h-[80vh] rounded-2xl shadow-2xl overflow-hidden animate-scale-in flex flex-col">
-                        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 shrink-0">
-                            <div>
-                                <h3 className="text-lg font-black text-slate-950">{detailModal.requestNumber}</h3>
-                                <p className="text-xs text-slate-500 font-bold">{detailModal.priority} &middot; {new Date(detailModal.createdAt).toLocaleDateString()}</p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <span className={cn("text-[10px] font-black uppercase px-3 py-1.5 rounded-full border", statusColors[detailModal.status])}>
-                                    {detailModal.status?.replace(/_/g, ' ')}
-                                </span>
-                                <button onClick={() => setDetailModal(null)} className="p-2 hover:bg-slate-100 rounded-xl"><X className="w-5 h-5" /></button>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-8 space-y-4">
-                            {detailModal.notes && (
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm text-slate-800">
-                                    {detailModal.notes}
-                                </div>
-                            )}
-                            {detailModal.reviewRemarks && (
-                                <div className="bg-amber-50 p-4 rounded-xl border border-amber-100">
-                                    <p className="text-[9px] font-black text-amber-600 uppercase tracking-widest mb-1">Admin Remarks</p>
-                                    <p className="text-sm text-amber-800">{detailModal.reviewRemarks}</p>
-                                </div>
-                            )}
-
-                            {detailModal.items?.map((item: any) => (
-                                <div key={item.id} className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
-                                        <div>
-                                            <p className="text-sm font-black text-slate-900">{item.partName || `Part #${item.partMasterId}`}</p>
-                                            <p className="text-[10px] font-bold text-slate-500">{item.partNumber}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right space-y-1">
-                                        <p className="text-xs font-bold text-slate-500">Req: <span className="text-slate-900 font-black">{item.requestedQuantity}</span></p>
-                                        {item.approvedQuantity != null && (
-                                            <p className="text-xs font-bold text-slate-500">Appr: <span className="text-emerald-600 font-black">{item.approvedQuantity}</span></p>
-                                        )}
-                                        {item.fulfilledQuantity > 0 && (
-                                            <p className="text-xs font-bold text-slate-500">Sent: <span className="text-primary-600 font-black">{item.fulfilledQuantity}</span></p>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="px-8 py-5 border-t border-slate-100 shrink-0">
-                            <button onClick={() => setDetailModal(null)} className="w-full h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-950 hover:bg-slate-50 transition-colors">
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

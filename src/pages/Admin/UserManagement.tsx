@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Users, Plus, Search, Shield, GitBranch, Trash2, KeyRound,
-    Loader2, X, Mail, Eye, EyeOff, Pencil
+    Loader2, X, Eye, EyeOff, Pencil
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';

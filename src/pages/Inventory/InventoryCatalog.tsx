@@ -80,7 +80,7 @@ const InventoryCatalog = () => {
                 <div className="flex items-center gap-3">
                     <button onClick={() => navigate('/inventory/define')} className="btn-primary h-11 shadow-primary-500/20 px-6 group w-full md:w-auto">
                         <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
-                        Define New Part
+                        Add New Part
                     </button>
                 </div>
             </div>
@@ -200,7 +200,7 @@ const InventoryCatalog = () => {
                 isOpen={deleteId !== null}
                 onClose={() => setDeleteId(null)}
                 onConfirm={handleDelete}
-                title="Decommission Part"
+                title="Delete Part"
                 message="Are you sure you want to delete this part master? This action is irreversible and will remove all associated stock data."
                 confirmText="Delete Part"
             />

@@ -9,6 +9,7 @@ import {
 import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useState, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Helper for smooth curve generation
 const getControlPoint = (current: number[], previous: number[], next: number[], reverse?: boolean) => {
@@ -192,6 +193,7 @@ const RevenueChart = ({ data }: { data: any[] }) => {
 };
 
 const Dashboard = () => {
+    const navigate = useNavigate();
     const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
         pollingInterval: 15000,
         refetchOnFocus: true,
@@ -328,7 +330,10 @@ const Dashboard = () => {
                     </div>
                     {financialData?.lowStockItems?.length > 0 && (
                         <div className="p-4 border-t border-slate-50 bg-slate-50/20">
-                            <button className="w-full py-2 bg-orange-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20">
+                            <button
+                                onClick={() => navigate('/procurement')}
+                                className="w-full py-2 bg-orange-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20"
+                            >
                                 Initiate Procurement
                             </button>
                         </div>

@@ -52,10 +52,14 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             providesTags: (_result, _error, { partMasterId }) => [{ type: 'PartMaster', id: `HISTORY-${partMasterId}` }],
         }),
-        getAssets: builder.query<any[], { locationType?: number; locationId?: number } | void>({
+        getAssets: builder.query<any[], { locationType?: number; locationId?: number; partMasterId?: number } | void>({
             query: (params) => ({
                 url: '/assets',
-                params: params || {},
+                params: {
+                    locationType: params?.locationType,
+                    locationId: params?.locationId,
+                    partMasterId: params?.partMasterId
+                },
             }),
             providesTags: ['Assets'],
         }),
