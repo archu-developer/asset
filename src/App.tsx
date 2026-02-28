@@ -33,6 +33,7 @@ import BranchHistory from './pages/Branch/BranchHistory';
 import BranchServiceIntakes from './pages/Branch/BranchServiceIntakes';
 import CreateServiceIntake from './pages/Branch/CreateServiceIntake';
 import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
+import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -92,6 +93,7 @@ function AppRoutes() {
         <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
         <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
         <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />
+        <Route path="admin/service-intakes/:id" element={<AdminGuard><ServiceIntakeDetail /></AdminGuard>} />
 
         {/* Branch (BRANCH scope) */}
         <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />

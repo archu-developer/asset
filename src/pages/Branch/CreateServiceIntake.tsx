@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { useCreateIntakeMutation } from '../../store/api/serviceIntakeApiSlice';
 import { useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
 import type { RootState } from '../../store';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 interface IntakeItem {
     partMasterId: number;
@@ -119,17 +120,17 @@ const CreateServiceIntake = () => {
                         {items.map((item, index) => (
                             <div key={index} className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
                                 <div className="flex items-end gap-4">
-                                    <div className="flex-1 space-y-2">
-                                        <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Part</label>
-                                        <select value={item.partMasterId} onChange={(e) => updateItem(index, 'partMasterId', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required>
-                                            <option value={0}>Select part...</option>
-                                            {stock?.map((s: any) => (
-                                                <option key={s.partMasterId} value={s.partMasterId}>
-                                                    {s.partNumber || s.partMaster?.partNumber} — {s.partName || s.partMaster?.partName} (Avail: {s.availableQuantity})
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                    <SearchableSelect
+                                        label="Part"
+                                        options={stock?.map((s: any) => ({
+                                            id: s.partMasterId,
+                                            label: s.partName || s.partMaster?.partName,
+                                            subLabel: `${s.partNumber || s.partMaster?.partNumber} (Avail: ${s.availableQuantity})`
+                                        })) || []}
+                                        value={item.partMasterId || ''}
+                                        onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
+                                        placeholder="Select part..."
+                                    />
                                     <div className="w-32 space-y-2">
                                         <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Damaged Qty</label>
                                         <input type="number" min={1} value={item.damagedQuantity} onChange={(e) => updateItem(index, 'damagedQuantity', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required />
