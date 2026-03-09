@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
     ShoppingCart,
     ArrowLeft,
@@ -40,7 +40,7 @@ const CreateRequisitionPage = () => {
     };
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
@@ -59,7 +59,7 @@ const CreateRequisitionPage = () => {
                 </div>
             </div>
 
-            <div className="max-w-4xl">
+            <div className="w-full">
                 <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
                     <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
                         <h2 className="text-xl font-black text-slate-900 tracking-tight">Requisition Specifications</h2>

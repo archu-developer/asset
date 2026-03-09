@@ -68,7 +68,7 @@ const CreateUser = () => {
     const isBranchRole = form.branchId !== null;
 
     return (
-        <div className="max-w-2xl mx-auto space-y-8 animate-fade-in pb-12">
+        <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex items-center gap-4">
                 <button
@@ -99,8 +99,8 @@ const CreateUser = () => {
                 </div>
 
                 {/* Full Name */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Full Name</label>
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Full Name</label>
                     <div className="relative">
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input
@@ -115,8 +115,8 @@ const CreateUser = () => {
                 </div>
 
                 {/* Email */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Email Address</label>
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Email Address</label>
                     <div className="relative">
                         <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input
@@ -131,8 +131,8 @@ const CreateUser = () => {
                 </div>
 
                 {/* Password */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Password</label>
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Password</label>
                     <div className="relative">
                         <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input
@@ -166,8 +166,8 @@ const CreateUser = () => {
                 </div>
 
                 {/* Role */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Role</label>
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Role</label>
                     <select
                         value={form.roleId}
                         onChange={(e) => setForm({ ...form, roleId: Number(e.target.value) })}
@@ -185,8 +185,8 @@ const CreateUser = () => {
                 </div>
 
                 {/* Branch */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest flex items-center gap-2">
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
                         <GitBranch className="w-3.5 h-3.5" /> Branch Assignment
                     </label>
                     <select

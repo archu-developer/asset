@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
     CheckCircle2,
     Loader2,
@@ -82,7 +82,7 @@ const EditPartPage = () => {
     }
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
@@ -101,7 +101,7 @@ const EditPartPage = () => {
                 </div>
             </div>
 
-            <div className="max-w-4xl">
+            <div className="w-full">
                 <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
                     <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
                         <h2 className="text-xl font-black text-slate-900 tracking-tight">Modify Specifications</h2>
@@ -168,41 +168,43 @@ const EditPartPage = () => {
                             />
                         </div>
 
-                        <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100">
-                            <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.2em] mb-6">Financial Intelligence Adjustments</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
-                                    <div className="relative">
-                                        <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
-                                        <input
-                                            required
-                                            type="number"
-                                            step="0.01"
-                                            value={form.baseSellingPrice}
-                                            onChange={(e) => setForm({ ...form, baseSellingPrice: e.target.value })}
-                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
-                                        />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100 flex-1">
+                                <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.2em] mb-6">Financial Adjustments</h3>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
+                                        <div className="relative">
+                                            <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
+                                            <input
+                                                required
+                                                type="number"
+                                                step="0.01"
+                                                value={form.baseSellingPrice}
+                                                onChange={(e) => setForm({ ...form, baseSellingPrice: e.target.value })}
+                                                className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="bg-primary-50/50 rounded-[2rem] p-8 border border-primary-100">
-                            <h3 className="text-[11px] font-black text-primary-400 uppercase tracking-[0.2em] mb-6">Inventory Status</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Current Stock Quantity</label>
-                                    <div className="relative">
-                                        <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
-                                        <input
-                                            type="number"
-                                            value={form.initialQuantity}
-                                            onChange={(e) => setForm({ ...form, initialQuantity: e.target.value })}
-                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
-                                        />
+                            <div className="bg-primary-50/50 rounded-[2rem] p-8 border border-primary-100 flex-1">
+                                <h3 className="text-[11px] font-black text-primary-400 uppercase tracking-[0.2em] mb-6">Inventory Status</h3>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Current Stock Quantity</label>
+                                        <div className="relative">
+                                            <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
+                                            <input
+                                                type="number"
+                                                value={form.initialQuantity}
+                                                onChange={(e) => setForm({ ...form, initialQuantity: e.target.value })}
+                                                className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
+                                            />
+                                        </div>
+                                        <p className="text-[9px] text-slate-700 font-bold uppercase tracking-wider ml-1 mt-1.5">Note: Updating this will create a Stock Adjustment.</p>
                                     </div>
-                                    <p className="text-[9px] text-slate-700 font-bold uppercase tracking-wider ml-1 mt-1.5">Note: Updating this will create a Stock Adjustment transaction.</p>
                                 </div>
                             </div>
                         </div>
