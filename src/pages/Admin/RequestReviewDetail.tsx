@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     ClipboardList, ArrowLeft, Package, CheckCircle, XCircle,
@@ -10,7 +10,7 @@ import {
     useGetRequestByIdQuery,
     useReviewRequestMutation,
     useFulfillRequestMutation,
-} from '../../store/api/sparePartRequestApiSlice';
+} from '../../store/api/assetRequestApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 
 const statusColors: Record<string, string> = {
@@ -173,8 +173,8 @@ const RequestReviewDetail = () => {
                                                 <Package className="w-6 h-6 text-primary-500" />
                                             </div>
                                             <div>
-                                                <p className="text-base font-black text-slate-950">{item.partName || `Part #${item.partMasterId}`}</p>
-                                                <p className="text-xs font-bold text-slate-500 font-mono tracking-tight">{item.partNumber}</p>
+                                                <p className="text-base font-black text-slate-950">{item.assetName || `Asset #${item.assetMasterId}`}</p>
+                                                <p className="text-xs font-bold text-slate-500 font-mono tracking-tight">{item.assetNumber}</p>
                                             </div>
                                         </div>
                                         <div className="text-right">

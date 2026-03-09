@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     ChevronLeft,
@@ -13,7 +13,7 @@ import {
 } from '../../store/api/procurementApiSlice';
 
 interface AssetCreationDto {
-    partMasterId: number;
+    assetMasterId: number;
     serialNumber: string;
     warrantyProvider?: string;
     warrantyStartDate?: string;
@@ -40,7 +40,7 @@ const ReceiveProcurementPage = () => {
         if (procurementRequest) {
             const qty = procurementRequest.quantity || 1;
             const initialAssets = Array.from({ length: qty }).map(() => ({
-                partMasterId: procurementRequest.partMasterId || 0,
+                assetMasterId: procurementRequest.assetMasterId || 0,
                 serialNumber: '',
                 warrantyProvider: '',
                 warrantyStartDate: '',

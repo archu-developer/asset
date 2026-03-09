@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Wrench, Plus, Search, Eye, Loader2, X,
@@ -66,7 +66,7 @@ const BranchServiceIntakes = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Service Intakes</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Wrench className="w-4 h-4 text-primary-500" />
-                        Report damaged or defective parts
+                        Report damaged or defective assets
                     </p>
                 </div>
                 <button onClick={() => navigate('/branch/service-intakes/create')} className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">
@@ -99,7 +99,7 @@ const BranchServiceIntakes = () => {
                         {isLoading ? (
                             <tr><td colSpan={6} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
                         ) : filteredIntakes?.length === 0 ? (
-                            <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No service intakes yet. Report damaged parts.</td></tr>
+                            <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No service intakes yet. Report damaged assets.</td></tr>
                         ) : (
                             filteredIntakes?.map((intake: any) => (
                                 <tr key={intake.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => setDetailModal(intake)}>
@@ -113,7 +113,7 @@ const BranchServiceIntakes = () => {
                                                     'bg-slate-50 text-slate-600 border-slate-100'
                                         )}>{intake.priority}</span>
                                     </td>
-                                    <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} parts</span></td>
+                                    <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} assets</span></td>
                                     <td>
                                         <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[intake.status] || 'bg-slate-50 text-slate-600')}>
                                             {intake.status?.replace(/_/g, ' ')}
@@ -181,8 +181,8 @@ const BranchServiceIntakes = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                             <div>
-                                                <p className="text-sm font-black text-slate-900">{item.partName || `Part #${item.partMasterId}`}</p>
-                                                <p className="text-[10px] font-bold text-slate-500">{item.partNumber}</p>
+                                                <p className="text-sm font-black text-slate-900">{item.assetName || `Asset #${item.assetMasterId}`}</p>
+                                                <p className="text-[10px] font-bold text-slate-500">{item.assetNumber}</p>
                                             </div>
                                         </div>
                                         <div className="text-right space-y-1">

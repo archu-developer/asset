@@ -1,4 +1,4 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+﻿import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 
 const baseQuery = fetchBaseQuery({
@@ -55,6 +55,6 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const apiSlice = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithReauth,
-    tagTypes: ['PartMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets', 'SparePartRequest', 'Transfer', 'ServiceIntake'],
+    tagTypes: ['AssetMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets', 'AssetRequest', 'Transfer', 'ServiceIntake'],
     endpoints: () => ({}),
 });

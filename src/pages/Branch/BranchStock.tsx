@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Package, Search, AlertTriangle, Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -12,8 +12,8 @@ const BranchStock = () => {
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredStock = stock?.filter((s: any) => {
-        const name = s.partName || s.partMaster?.partName || '';
-        const number = s.partNumber || s.partMaster?.partNumber || '';
+        const name = s.assetName || s.assetMaster?.assetName || '';
+        const number = s.assetNumber || s.assetMaster?.assetNumber || '';
         return name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             number.toLowerCase().includes(searchTerm.toLowerCase());
     });
@@ -35,7 +35,7 @@ const BranchStock = () => {
                 <div className="ent-card p-5 bg-white flex items-center gap-4">
                     <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center"><Package className="w-6 h-6 text-indigo-600" /></div>
                     <div>
-                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Total Parts</p>
+                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Total Assets</p>
                         <p className="text-2xl font-black text-slate-950">{stock?.length || 0}</p>
                     </div>
                 </div>
@@ -61,7 +61,7 @@ const BranchStock = () => {
             <div className="ent-card p-3 bg-slate-50 border-slate-200/60">
                 <div className="relative">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
-                    <input type="text" placeholder="Search parts..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <input type="text" placeholder="Search assets..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
             </div>
 
@@ -70,7 +70,7 @@ const BranchStock = () => {
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Part</th>
+                            <th className="px-8 py-5">Asset</th>
                             <th>Available</th>
                             <th>Reserved</th>
                             <th>Min Level</th>
@@ -88,13 +88,13 @@ const BranchStock = () => {
                             filteredStock?.map((s: any) => {
                                 const isLow = s.availableQuantity <= (s.minimumStockLevel || 5);
                                 return (
-                                    <tr key={s.id || s.partMasterId} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr key={s.id || s.assetMasterId} className="hover:bg-slate-50/50 transition-colors">
                                         <td className="px-8 py-4">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                                 <div>
-                                                    <p className="text-sm font-black text-slate-900">{s.partName || s.partMaster?.partName}</p>
-                                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{s.partNumber || s.partMaster?.partNumber}</p>
+                                                    <p className="text-sm font-black text-slate-900">{s.assetName || s.assetMaster?.assetName}</p>
+                                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{s.assetNumber || s.assetMaster?.assetNumber}</p>
                                                 </div>
                                             </div>
                                         </td>

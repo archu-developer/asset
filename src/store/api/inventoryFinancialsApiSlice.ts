@@ -1,13 +1,13 @@
-import { apiSlice } from './apiSlice';
+﻿import { apiSlice } from './apiSlice';
 
 export const inventoryFinancialsApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getInventoryValuation: builder.query<{ inventoryValue: number }, number>({
-            query: (partMasterId) => `/inventory-financials/part/${partMasterId}/valuation`,
+            query: (assetMasterId) => `/inventory-financials/asset/${assetMasterId}/valuation`,
             providesTags: ['Financial'],
         }),
         getPartProfitMargin: builder.query<{ profitMarginPercentage: number }, number>({
-            query: (partMasterId) => `/inventory-financials/part/${partMasterId}/margin`,
+            query: (assetMasterId) => `/inventory-financials/asset/${assetMasterId}/margin`,
             providesTags: ['Financial'],
         }),
         recordScrapping: builder.mutation({

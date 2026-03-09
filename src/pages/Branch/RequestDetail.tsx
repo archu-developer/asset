@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+﻿import { useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft, ClipboardList, Package, Send, Ban, Loader2
 } from 'lucide-react';
@@ -8,7 +8,7 @@ import {
     useGetMyRequestsQuery,
     useSubmitRequestMutation,
     useCancelRequestMutation,
-} from '../../store/api/sparePartRequestApiSlice';
+} from '../../store/api/assetRequestApiSlice';
 
 const statusColors: Record<string, string> = {
     DRAFT: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -118,7 +118,7 @@ const RequestDetail = () => {
                     </div>
                     <div>
                         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Items</p>
-                        <p className="text-sm font-black text-slate-900">{request.items?.length || 0} parts</p>
+                        <p className="text-sm font-black text-slate-900">{request.items?.length || 0} assets</p>
                     </div>
                     <div>
                         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Created</p>
@@ -151,7 +151,7 @@ const RequestDetail = () => {
             <div className="ent-card bg-white overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                     <Package className="w-4 h-4 text-primary-500" />
-                    <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Requested Parts</h2>
+                    <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Requested Assets</h2>
                 </div>
                 <div className="divide-y divide-slate-100">
                     {request.items?.length === 0 ? (
@@ -164,9 +164,9 @@ const RequestDetail = () => {
                                         <Package className="w-5 h-5 text-primary-500" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-black text-slate-900">{item.partName || `Part #${item.partMasterId}`}</p>
-                                        {item.partNumber && (
-                                            <p className="text-[10px] font-bold text-slate-500 mt-0.5">{item.partNumber}</p>
+                                        <p className="text-sm font-black text-slate-900">{item.assetName || `Asset #${item.assetMasterId}`}</p>
+                                        {item.assetNumber && (
+                                            <p className="text-[10px] font-bold text-slate-500 mt-0.5">{item.assetNumber}</p>
                                         )}
                                     </div>
                                 </div>

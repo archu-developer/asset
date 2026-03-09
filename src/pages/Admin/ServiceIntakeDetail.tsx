@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     CheckCircle, XCircle, Loader2,
@@ -115,7 +115,7 @@ const ServiceIntakeDetail = () => {
             }
 
             await replaceIntake({ id: intake.id, sourceBranchId, items }).unwrap();
-            addToast('Parts replaced — stock transferred successfully', 'success');
+            addToast('Assets replaced — stock transferred successfully', 'success');
             navigate('/admin/service-intakes');
         } catch (err: any) {
             addToast(err?.data?.message || 'Replacement failed', 'error');
@@ -222,7 +222,7 @@ const ServiceIntakeDetail = () => {
                         <div className="flex items-center justify-between px-2">
                             <h3 className="text-sm font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">
                                 <Package className="w-4 h-4 text-primary-500" />
-                                Damaged Parts & Inspection
+                                Damaged Assets & Inspection
                             </h3>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{intake.items?.length || 0} ITEMS TOTAL</span>
                         </div>
@@ -235,9 +235,9 @@ const ServiceIntakeDetail = () => {
                                             <Activity className="w-6 h-6 text-slate-400 group-hover:text-primary-500" />
                                         </div>
                                         <div>
-                                            <p className="text-base font-black text-slate-900 leading-tight">{item.partName || `Part #${item.partMasterId}`}</p>
+                                            <p className="text-base font-black text-slate-900 leading-tight">{item.assetName || `Asset #${item.assetMasterId}`}</p>
                                             <p className="text-[11px] font-bold text-slate-500 mt-1 tracking-tight">
-                                                PN: <span className="text-slate-900">{item.partNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
+                                                PN: <span className="text-slate-900">{item.assetNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -390,7 +390,7 @@ const ServiceIntakeDetail = () => {
                                 </div>
                                 <div>
                                     <p className="text-xs font-black uppercase tracking-widest">Fulfillment</p>
-                                    <p className="text-[10px] font-bold text-slate-400 mt-0.5">Part Replacement Dispatch</p>
+                                    <p className="text-[10px] font-bold text-slate-400 mt-0.5">Asset Replacement Dispatch</p>
                                 </div>
                             </div>
                         </div>
@@ -401,7 +401,7 @@ const ServiceIntakeDetail = () => {
                         <div className="ent-card p-8 bg-white space-y-6">
                             <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                                 <RefreshCw className="w-4 h-4 text-emerald-600" />
-                                <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Part Fulfillment</h2>
+                                <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Asset Fulfillment</h2>
                             </div>
 
                             {canReplace ? (
@@ -439,7 +439,7 @@ const ServiceIntakeDetail = () => {
                                         <CheckCircle className="w-5 h-5 shrink-0" />
                                         <p className="text-xs font-bold uppercase tracking-widest">Replacement Complete</p>
                                     </div>
-                                    <p className="text-xs text-slate-500 italic font-medium">All approved parts have been successfully swapped and inventory reconciled.</p>
+                                    <p className="text-xs text-slate-500 italic font-medium">All approved assets have been successfully swapped and inventory reconciled.</p>
                                 </div>
                             )}
                         </div>

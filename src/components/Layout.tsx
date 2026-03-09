@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -69,7 +69,7 @@ const Layout = () => {
                 title: 'ADMIN',
                 items: [
                     { name: 'User Management', href: '/admin/users', icon: Users },
-                    { name: 'Part Requests', href: '/admin/requests', icon: ClipboardList },
+                    { name: 'Asset Requests', href: '/admin/requests', icon: ClipboardList },
                     { name: 'Transfers', href: '/admin/transfers', icon: Truck },
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
                 ]

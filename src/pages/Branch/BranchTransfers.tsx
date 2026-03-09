@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Truck, Search, CheckCircle, Clock, Loader2, ArrowRight, Package } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
@@ -30,8 +30,8 @@ const BranchTransfers = () => {
     };
 
     const filteredTransfers = transfers?.filter((t: any) =>
-        t.partName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.partNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t.assetName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         t.sourceBranchName?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -87,7 +87,7 @@ const BranchTransfers = () => {
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Part</th>
+                            <th className="px-8 py-5">Asset</th>
                             <th>From</th>
                             <th>Qty</th>
                             <th>Status</th>
@@ -107,8 +107,8 @@ const BranchTransfers = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                             <div>
-                                                <p className="text-sm font-black text-slate-900">{t.partName}</p>
-                                                <p className="text-[10px] font-bold text-slate-500 font-mono">{t.partNumber}</p>
+                                                <p className="text-sm font-black text-slate-900">{t.assetName}</p>
+                                                <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
                                             </div>
                                         </div>
                                     </td>

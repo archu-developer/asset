@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { History, Search, Loader2, ArrowRight, Package, CheckCircle } from 'lucide-react';
 import { useGetMyBranchHistoryQuery } from '../../store/api/transferApiSlice';
 
@@ -7,8 +7,8 @@ const BranchHistory = () => {
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredHistory = history?.filter((t: any) =>
-        t.partName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.partNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t.assetName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         t.sourceBranchName?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -35,7 +35,7 @@ const BranchHistory = () => {
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Part</th>
+                            <th className="px-8 py-5">Asset</th>
                             <th>Route</th>
                             <th>Qty</th>
                             <th>Type</th>
@@ -55,8 +55,8 @@ const BranchHistory = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                             <div>
-                                                <p className="text-sm font-black text-slate-900">{t.partName}</p>
-                                                <p className="text-[10px] font-bold text-slate-500 font-mono">{t.partNumber}</p>
+                                                <p className="text-sm font-black text-slate-900">{t.assetName}</p>
+                                                <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
                                             </div>
                                         </div>
                                     </td>

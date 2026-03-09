@@ -1,4 +1,4 @@
-import {
+﻿import {
     TrendingUp,
     TrendingDown,
     Activity,
@@ -304,8 +304,8 @@ const Dashboard = () => {
                                     <div key={item.id} className="p-3 bg-white border border-slate-100 rounded-xl hover:border-orange-200 transition-colors group">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-tight">{item.partNumber}</p>
-                                                <p className="font-bold text-slate-950 text-xs mt-0.5 line-clamp-1">{item.partName}</p>
+                                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-tight">{item.assetNumber}</p>
+                                                <p className="font-bold text-slate-950 text-xs mt-0.5 line-clamp-1">{item.assetName}</p>
                                             </div>
                                             <div className="text-right">
                                                 <p className="text-[14px] font-black text-orange-600 tabular-nums">{item.stockLevel}</p>

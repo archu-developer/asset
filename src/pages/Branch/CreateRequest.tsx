@@ -1,27 +1,27 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, Plus, Trash2, Loader2, Send } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { useCreateRequestMutation } from '../../store/api/sparePartRequestApiSlice';
+import { useCreateRequestMutation } from '../../store/api/assetRequestApiSlice';
 import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 
 interface RequestItem {
-    partMasterId: number;
+    assetMasterId: number;
     requestedQuantity: number;
 }
 
 const CreateRequest = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
-    const { data: parts } = useGetPartCatalogQuery();
+    const { data: assets } = useGetPartCatalogQuery();
     const [createRequest, { isLoading }] = useCreateRequestMutation();
 
     const [priority, setPriority] = useState('NORMAL');
     const [notes, setNotes] = useState('');
-    const [items, setItems] = useState<RequestItem[]>([{ partMasterId: 0, requestedQuantity: 1 }]);
+    const [items, setItems] = useState<RequestItem[]>([{ assetMasterId: 0, requestedQuantity: 1 }]);
 
     const addItem = () => {
-        setItems([...items, { partMasterId: 0, requestedQuantity: 1 }]);
+        setItems([...items, { assetMasterId: 0, requestedQuantity: 1 }]);
     };
 
     const removeItem = (index: number) => {
@@ -36,7 +36,7 @@ const CreateRequest = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const validItems = items.filter((i) => i.partMasterId > 0 && i.requestedQuantity > 0);
+        const validItems = items.filter((i) => i.assetMasterId > 0 && i.requestedQuantity > 0);
         if (validItems.length === 0) {
             addToast('Add at least one valid item', 'error');
             return;
@@ -57,7 +57,7 @@ const CreateRequest = () => {
                 <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Request</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <ClipboardList className="w-4 h-4 text-primary-500" />
-                    Request spare parts from head office
+                    Request spare assets from head office
                 </p>
             </div>
 
@@ -85,9 +85,9 @@ const CreateRequest = () => {
                 {/* Items */}
                 <div className="ent-card bg-white p-8 space-y-6">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Requested Parts</h2>
+                        <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Requested Assets</h2>
                         <button type="button" onClick={addItem} className="flex items-center gap-2 px-4 h-9 bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors">
-                            <Plus className="w-3.5 h-3.5" /> Add Part
+                            <Plus className="w-3.5 h-3.5" /> Add Asset
                         </button>
                     </div>
 
@@ -95,11 +95,11 @@ const CreateRequest = () => {
                         {items.map((item, index) => (
                             <div key={index} className="flex items-end gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
                                 <div className="flex-1 space-y-2">
-                                    <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Part</label>
-                                    <select value={item.partMasterId} onChange={(e) => updateItem(index, 'partMasterId', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required>
-                                        <option value={0}>Select part...</option>
-                                        {parts?.map((p: any) => (
-                                            <option key={p.id} value={p.id}>{p.partNumber} — {p.partName}</option>
+                                    <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Asset</label>
+                                    <select value={item.assetMasterId} onChange={(e) => updateItem(index, 'assetMasterId', Number(e.target.value))} className="ent-input h-10 w-full text-sm" required>
+                                        <option value={0}>Select asset...</option>
+                                        {assets?.map((p: any) => (
+                                            <option key={p.id} value={p.id}>{p.assetNumber} — {p.assetName}</option>
                                         ))}
                                     </select>
                                 </div>

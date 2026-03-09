@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2 } from 'lucide-react';
 import { useCreateTransferMutation } from '../../store/api/transferApiSlice';
@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext';
 import SearchableSelect from '../../components/common/SearchableSelect';
 
 interface TransferItem {
-    partMasterId: number;
+    assetMasterId: number;
     quantity: number;
 }
 
@@ -16,13 +16,13 @@ const CreateTransfer = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: branches } = useGetBranchesQuery();
-    const { data: parts } = useGetPartCatalogQuery();
+    const { data: assets } = useGetPartCatalogQuery();
     const [createTransfer, { isLoading }] = useCreateTransferMutation();
 
     const [sourceBranchId, setSourceBranchId] = useState<number>(0);
     const [targetBranchId, setTargetBranchId] = useState<number>(0);
     const [remarks, setRemarks] = useState('');
-    const [items, setItems] = useState<TransferItem[]>([{ partMasterId: 0, quantity: 1 }]);
+    const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1 }]);
 
     // Attempt to identify the Admin/Source branch automatically
     const adminBranch = branches?.find(b =>
@@ -38,7 +38,7 @@ const CreateTransfer = () => {
     }, [adminBranch, sourceBranchId]);
 
     const addItem = () => {
-        setItems([...items, { partMasterId: 0, quantity: 1 }]);
+        setItems([...items, { assetMasterId: 0, quantity: 1 }]);
     };
 
     const removeItem = (index: number) => {
@@ -62,7 +62,7 @@ const CreateTransfer = () => {
             addToast('Source and target cannot be the same branch', 'error');
             return;
         }
-        const validItems = items.filter((i) => i.partMasterId > 0 && i.quantity > 0);
+        const validItems = items.filter((i) => i.assetMasterId > 0 && i.quantity > 0);
         if (validItems.length === 0) {
             addToast('Add at least one valid item', 'error');
             return;
@@ -170,15 +170,15 @@ const CreateTransfer = () => {
                             <div key={index} className="flex flex-col md:flex-row items-stretch md:items-center gap-4 bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors group">
                                 <div className="flex-1">
                                     <SearchableSelect
-                                        label="Part Master Selection"
-                                        options={parts?.map((p: any) => ({
+                                        label="Asset Master Selection"
+                                        options={assets?.map((p: any) => ({
                                             id: p.id,
-                                            label: p.partName,
-                                            subLabel: p.partNumber
+                                            label: p.assetName,
+                                            subLabel: p.assetNumber
                                         })) || []}
-                                        value={item.partMasterId || ''}
-                                        onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
-                                        placeholder="Identify part to transfer..."
+                                        value={item.assetMasterId || ''}
+                                        onChange={(val) => updateItem(index, 'assetMasterId', Number(val))}
+                                        placeholder="Identify asset to transfer..."
                                     />
                                 </div>
                                 <div className="w-full md:w-40 space-y-2.5">
@@ -213,7 +213,7 @@ const CreateTransfer = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-900 text-white p-6 rounded-2xl gap-4">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                         <Package className="w-5 h-5 text-primary-400 shrink-0" />
-                        <span className="text-sm font-bold truncate">{items.filter((i) => i.partMasterId > 0).length} item(s) ready to transfer</span>
+                        <span className="text-sm font-bold truncate">{items.filter((i) => i.assetMasterId > 0).length} item(s) ready to transfer</span>
                     </div>
                     <button type="submit" disabled={isLoading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95">
                         {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create & Dispatch</>}

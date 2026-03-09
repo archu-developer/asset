@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+﻿import { useParams, useNavigate } from 'react-router-dom';
 import {
     Activity,
     ArrowLeft,
@@ -13,7 +13,7 @@ import {
 import {
     useGetPartByIdQuery,
     useGetInventoryHistoryQuery,
-    useDeletePartMasterMutation,
+    useDeleteAssetMasterMutation,
     useGetAssetsQuery
 } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
@@ -24,19 +24,19 @@ import ConfirmationModal from '../../components/ConfirmationModal';
 const PartDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const partId = parseInt(id || '0');
+    const assetId = parseInt(id || '0');
 
-    const { data: part, isLoading: isPartLoading } = useGetPartByIdQuery(partId);
-    const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ partMasterId: partId });
-    const { data: valuation } = useGetInventoryValuationQuery(partId);
-    const [deletePartMaster] = useDeletePartMasterMutation();
+    const { data: asset, isLoading: isPartLoading } = useGetPartByIdQuery(assetId);
+    const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ assetMasterId: assetId });
+    const { data: valuation } = useGetInventoryValuationQuery(assetId);
+    const [deleteAssetMaster] = useDeleteAssetMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetsQuery({ partMasterId: partId });
+    const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetsQuery({ assetMasterId: assetId });
     const { data: branches } = useGetBranchesQuery();
 
-    // Filter assets to ensure they belong to this part master
-    const assets = allAssets?.filter((a: any) => a.partMasterId === partId);
+    // Filter assets to ensure they belong to this asset master
+    const assets = allAssets?.filter((a: any) => a.assetMasterId === assetId);
 
     const getBranchName = (id: number) => {
         return branches?.find(b => b.id === id)?.name || `Branch #${id}`;
@@ -44,11 +44,11 @@ const PartDetailsPage = () => {
 
     const handleDelete = async () => {
         try {
-            await deletePartMaster(partId).unwrap();
+            await deleteAssetMaster(assetId).unwrap();
             navigate('/inventory');
         } catch (err) {
-            console.error('Failed to delete part:', err);
-            alert('Failed to delete part. It might be in use by stock or invoices.');
+            console.error('Failed to delete asset:', err);
+            alert('Failed to delete asset. It might be in use by stock or invoices.');
         } finally {
             setIsDeleteModalOpen(false);
         }
@@ -57,7 +57,7 @@ const PartDetailsPage = () => {
     if (isPartLoading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">Synchronizing Part Metadata...</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">Synchronizing Asset Metadata...</div>
             </div>
         );
     }
@@ -74,15 +74,15 @@ const PartDetailsPage = () => {
                         <ArrowLeft className="w-4 h-4" />
                         Back to Catalog
                     </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">{part?.partName}</h1>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">{asset?.assetName}</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
-                        Master Resource Ledger / Part Intelligence Node
+                        Master Resource Ledger / Asset Intelligence Node
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button
-                        onClick={() => navigate(`/inventory/edit/${partId}`)}
+                        onClick={() => navigate(`/inventory/edit/${assetId}`)}
                         className="flex items-center gap-2 h-11 px-6 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-950 uppercase tracking-widest hover:border-primary-500 transition-colors"
                     >
                         <Edit className="w-4 h-4" /> Edit Master
@@ -107,9 +107,9 @@ const PartDetailsPage = () => {
                                 <QrCode className="w-12 h-12 text-white" />
                             </div>
                             <div>
-                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{part?.partNumber}</span>
-                                <h2 className="text-3xl font-black tracking-tight mt-1">{part?.partName}</h2>
-                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{part?.category?.name} / Compatible: {part?.compatibleModels}</p>
+                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{asset?.assetNumber}</span>
+                                <h2 className="text-3xl font-black tracking-tight mt-1">{asset?.assetName}</h2>
+                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
                             </div>
                         </div>
                     </div>
@@ -138,7 +138,7 @@ const PartDetailsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Internal ID</div>
-                                <p className="text-sm font-black font-mono tracking-tight">PM-{part?.id?.toString().padStart(5, '0')}</p>
+                                <p className="text-sm font-black font-mono tracking-tight">PM-{asset?.id?.toString().padStart(5, '0')}</p>
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Reorder Point</div>
@@ -146,7 +146,7 @@ const PartDetailsPage = () => {
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Stock</div>
-                                <p className="text-sm font-black tracking-tight">{part?.minimumStockLevel || 10} Units</p>
+                                <p className="text-sm font-black tracking-tight">{asset?.minimumStockLevel || 10} Units</p>
                             </div>
                         </div>
                     </section>
@@ -278,8 +278,8 @@ const PartDetailsPage = () => {
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDelete}
-                title="Delete Part"
-                message={`Are you sure you want to delete "${part?.partName}"? This will remove it from the global catalog and all associated stock records.`}
+                title="Delete Asset"
+                message={`Are you sure you want to delete "${asset?.assetName}"? This will remove it from the global catalog and all associated stock records.`}
                 confirmText="Permanently Delete"
             />
         </div>

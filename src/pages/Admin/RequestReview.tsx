@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     ClipboardList, Search, Eye, CheckCircle, XCircle,
@@ -7,7 +7,7 @@ import {
 import { cn } from '../../utils/cn';
 import {
     useGetAllRequestsQuery,
-} from '../../store/api/sparePartRequestApiSlice';
+} from '../../store/api/assetRequestApiSlice';
 
 const statusColors: Record<string, string> = {
     DRAFT: 'bg-slate-100 text-slate-600',
@@ -43,7 +43,7 @@ const RequestReview = () => {
         <div className="space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Spare Part Requests</h1>
+                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Asset Requests</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <ClipboardList className="w-4 h-4 text-primary-500" />
                     Review and fulfill branch requests
@@ -119,7 +119,7 @@ const RequestReview = () => {
                                                     'bg-slate-50 text-slate-600 border-slate-100'
                                         )}>{req.priority}</span>
                                     </td>
-                                    <td><span className="text-xs font-bold text-slate-700">{req.items?.length || 0} parts</span></td>
+                                    <td><span className="text-xs font-bold text-slate-700">{req.items?.length || 0} assets</span></td>
                                     <td>
                                         <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[req.status] || 'bg-slate-50 text-slate-600')}>
                                             {req.status?.replace(/_/g, ' ')}

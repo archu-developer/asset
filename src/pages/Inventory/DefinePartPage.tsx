@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
     CheckCircle2,
     Loader2,
@@ -8,15 +8,15 @@ import {
     IndianRupee
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useCreatePartMasterMutation } from '../../store/api/inventoryApiSlice';
+import { useCreateAssetMasterMutation } from '../../store/api/inventoryApiSlice';
 
 const DefinePartPage = () => {
     const navigate = useNavigate();
-    const [createPartMaster, { isLoading: isCreating }] = useCreatePartMasterMutation();
+    const [createAssetMaster, { isLoading: isCreating }] = useCreateAssetMasterMutation();
 
     const [newPart, setNewPart] = useState({
-        partNumber: '',
-        partName: '',
+        assetNumber: '',
+        assetName: '',
         category: '',
         compatibleModel: '',
         weightedAverageCost: '',
@@ -27,9 +27,9 @@ const DefinePartPage = () => {
     const handleCreatePart = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await createPartMaster({
-                partNumber: newPart.partNumber,
-                partName: newPart.partName,
+            await createAssetMaster({
+                assetNumber: newPart.assetNumber,
+                assetName: newPart.assetName,
                 categoryName: newPart.category,
                 compatibleModels: newPart.compatibleModel,
                 weightedAverageCost: parseFloat(newPart.weightedAverageCost) || 0,
@@ -38,7 +38,7 @@ const DefinePartPage = () => {
             }).unwrap();
             navigate('/inventory');
         } catch (err) {
-            console.error('Failed to create part:', err);
+            console.error('Failed to create asset:', err);
         }
     };
 
@@ -54,7 +54,7 @@ const DefinePartPage = () => {
                         <ArrowLeft className="w-4 h-4" />
                         Back to Catalog
                     </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Add Master Part</h1>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Add Master Asset</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
                         Master Resource Ledger / New Record Creation
@@ -66,31 +66,31 @@ const DefinePartPage = () => {
                 <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
                     <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
                         <h2 className="text-xl font-black text-slate-900 tracking-tight">Technical Specification</h2>
-                        <p className="text-[10px] text-slate-800 font-bold uppercase tracking-widest mt-1">Configure global part metadata</p>
+                        <p className="text-[10px] text-slate-800 font-bold uppercase tracking-widest mt-1">Configure global asset metadata</p>
                     </div>
 
                     <form onSubmit={handleCreatePart} className="p-8 space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Part Number *</label>
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Asset Number *</label>
                                 <input
                                     required
                                     type="text"
                                     placeholder="e.g., BJ-ENG-001"
-                                    value={newPart.partNumber}
-                                    onChange={(e) => setNewPart({ ...newPart, partNumber: e.target.value })}
+                                    value={newPart.assetNumber}
+                                    onChange={(e) => setNewPart({ ...newPart, assetNumber: e.target.value })}
                                     className="w-full h-14 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                                 <p className="text-[10px] text-slate-700 italic px-1">Unique identifier in the global Bajaj SKU registry.</p>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Part Name *</label>
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Asset Name *</label>
                                 <input
                                     required
                                     type="text"
                                     placeholder="e.g., Engine Oil Filter"
-                                    value={newPart.partName}
-                                    onChange={(e) => setNewPart({ ...newPart, partName: e.target.value })}
+                                    value={newPart.assetName}
+                                    onChange={(e) => setNewPart({ ...newPart, assetName: e.target.value })}
                                     className="w-full h-14 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                                 <p className="text-[10px] text-slate-700 italic px-1">Standardized descriptive name for logistics.</p>
@@ -105,7 +105,7 @@ const DefinePartPage = () => {
                                     <input
                                         required
                                         type="text"
-                                        placeholder="e.g., Engine Parts"
+                                        placeholder="e.g., Engine Assets"
                                         value={newPart.category}
                                         onChange={(e) => setNewPart({ ...newPart, category: e.target.value })}
                                         className="w-full h-14 pl-12 pr-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
@@ -186,7 +186,7 @@ const DefinePartPage = () => {
                                 ) : (
                                     <>
                                         <CheckCircle2 className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                        Add Master Part
+                                        Add Master Asset
                                     </>
                                 )}
                             </button>

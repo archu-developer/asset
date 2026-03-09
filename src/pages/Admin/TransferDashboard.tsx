@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Truck, Search, Plus, ArrowRight, Loader2, CheckCircle,
@@ -37,8 +37,8 @@ const TransferDashboard = () => {
     };
 
     const filteredTransfers = transfers?.filter((t: any) => {
-        const matchSearch = t.partName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            t.partNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        const matchSearch = t.assetName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            t.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             t.sourceBranchName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             t.targetBranchName?.toLowerCase().includes(searchTerm.toLowerCase());
         const matchStatus = statusFilter === 'ALL' || t.status === statusFilter;
@@ -86,7 +86,7 @@ const TransferDashboard = () => {
             <div className="ent-card p-3 bg-slate-50 border-slate-200/60 flex flex-wrap items-center gap-4">
                 <div className="relative flex-1 min-w-[250px]">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
-                    <input type="text" placeholder="Search by part, branch name..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <input type="text" placeholder="Search by asset, branch name..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="ent-input h-12 w-44">
                     <option value="ALL">All Statuses</option>
@@ -101,7 +101,7 @@ const TransferDashboard = () => {
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Part</th>
+                            <th className="px-8 py-5">Asset</th>
                             <th>Route</th>
                             <th>Qty</th>
                             <th>Type</th>
@@ -119,8 +119,8 @@ const TransferDashboard = () => {
                             filteredTransfers?.map((t: any) => (
                                 <tr key={t.id} className="hover:bg-slate-50/50 transition-colors">
                                     <td className="px-8 py-4">
-                                        <p className="text-sm font-black text-slate-900">{t.partName}</p>
-                                        <p className="text-[10px] font-bold text-slate-500 font-mono">{t.partNumber}</p>
+                                        <p className="text-sm font-black text-slate-900">{t.assetName}</p>
+                                        <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
                                     </td>
                                     <td>
                                         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
