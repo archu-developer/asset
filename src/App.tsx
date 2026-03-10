@@ -34,6 +34,7 @@ import BranchServiceIntakes from './pages/Branch/BranchServiceIntakes';
 import CreateServiceIntake from './pages/Branch/CreateServiceIntake';
 import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
 import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
+import EditUser from './pages/Admin/EditUser';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -88,6 +89,7 @@ function AppRoutes() {
         {/* Admin (GLOBAL scope) */}
         <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
         <Route path="admin/users/create" element={<AdminGuard><CreateUser /></AdminGuard>} />
+        <Route path="admin/users/edit/:id" element={<AdminGuard><EditUser /></AdminGuard>} />
         <Route path="admin/requests" element={<AdminGuard><RequestReview /></AdminGuard>} />
         <Route path="admin/requests/:id" element={<AdminGuard><RequestReviewDetail /></AdminGuard>} />
         <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
