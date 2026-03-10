@@ -252,18 +252,21 @@ const PartDetailsPage = () => {
                                         <div className="space-y-4">
                                             <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-2">Insurance Archives</h4>
                                             <div className="space-y-3">
-                                                {assetUnit.insuranceHistories.map((h: any) => (
-                                                    <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                                        <div className="flex justify-between items-start mb-1">
-                                                            <span className="text-[11px] font-black text-slate-900">{h.insuranceProvider}</span>
-                                                            <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                {assetUnit.insuranceHistories
+                                                    .slice()
+                                                    .sort((a: any, b: any) => new Date(b.archivedAt).getTime() - new Date(a.archivedAt).getTime())
+                                                    .map((h: any) => (
+                                                        <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className="text-[11px] font-black text-slate-900">{h.insuranceProvider}</span>
+                                                                <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                            </div>
+                                                            <p className="text-[10px] font-mono text-primary-600">#{h.insurancePolicyNumber}</p>
+                                                            <p className="text-[9px] text-slate-500 mt-1">
+                                                                {h.insuranceStartDate ? new Date(h.insuranceStartDate).toLocaleDateString() : 'N/A'} - {h.insuranceEndDate ? new Date(h.insuranceEndDate).toLocaleDateString() : 'N/A'}
+                                                            </p>
                                                         </div>
-                                                        <p className="text-[10px] font-mono text-primary-600">#{h.insurancePolicyNumber}</p>
-                                                        <p className="text-[9px] text-slate-500 mt-1">
-                                                            {h.insuranceStartDate ? new Date(h.insuranceStartDate).toLocaleDateString() : 'N/A'} - {h.insuranceEndDate ? new Date(h.insuranceEndDate).toLocaleDateString() : 'N/A'}
-                                                        </p>
-                                                    </div>
-                                                ))}
+                                                    ))}
                                             </div>
                                         </div>
                                     )}
@@ -272,17 +275,20 @@ const PartDetailsPage = () => {
                                         <div className="space-y-4">
                                             <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-2">Warranty Archives</h4>
                                             <div className="space-y-3">
-                                                {assetUnit.warrantyHistories.map((h: any) => (
-                                                    <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                                        <div className="flex justify-between items-start mb-1">
-                                                            <span className="text-[11px] font-black text-slate-900">{h.warrantyProvider}</span>
-                                                            <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                {assetUnit.warrantyHistories
+                                                    .slice()
+                                                    .sort((a: any, b: any) => new Date(b.archivedAt).getTime() - new Date(a.archivedAt).getTime())
+                                                    .map((h: any) => (
+                                                        <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className="text-[11px] font-black text-slate-900">{h.warrantyProvider}</span>
+                                                                <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                            </div>
+                                                            <p className="text-[9px] text-slate-500 mt-1">
+                                                                {h.warrantyStartDate ? new Date(h.warrantyStartDate).toLocaleDateString() : 'N/A'} - {h.warrantyEndDate ? new Date(h.warrantyEndDate).toLocaleDateString() : 'N/A'}
+                                                            </p>
                                                         </div>
-                                                        <p className="text-[9px] text-slate-500 mt-1">
-                                                            {h.warrantyStartDate ? new Date(h.warrantyStartDate).toLocaleDateString() : 'N/A'} - {h.warrantyEndDate ? new Date(h.warrantyEndDate).toLocaleDateString() : 'N/A'}
-                                                        </p>
-                                                    </div>
-                                                ))}
+                                                    ))}
                                             </div>
                                         </div>
                                     )}

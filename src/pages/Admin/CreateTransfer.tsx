@@ -1,7 +1,7 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2 } from 'lucide-react';
-import { useCreateTransferMutation } from '../../store/api/transferApiSlice';
+import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2, Camera, X, ImageIcon, Upload } from 'lucide-react';
+import { useCreateTransferMutation, useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
 import { useToast } from '../../context/ToastContext';
@@ -12,17 +12,27 @@ interface TransferItem {
     quantity: number;
 }
 
+interface ImagePreview {
+    file: File;
+    url: string;
+}
+
+const MAX_IMAGES = 5;
+
 const CreateTransfer = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: branches } = useGetBranchesQuery();
     const { data: assets } = useGetPartCatalogQuery();
     const [createTransfer, { isLoading }] = useCreateTransferMutation();
+    const [uploadImages, { isLoading: isUploading }] = useUploadTransferImagesMutation();
 
     const [sourceBranchId, setSourceBranchId] = useState<number>(0);
     const [targetBranchId, setTargetBranchId] = useState<number>(0);
     const [remarks, setRemarks] = useState('');
     const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1 }]);
+    const [imagePreviews, setImagePreviews] = useState<ImagePreview[]>([]);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Attempt to identify the Admin/Source branch automatically
     const adminBranch = branches?.find(b =>
@@ -51,6 +61,29 @@ const CreateTransfer = () => {
         setItems(updated);
     };
 
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        if (imagePreviews.length + files.length > MAX_IMAGES) {
+            addToast(`Maximum ${MAX_IMAGES} images allowed`, 'error');
+            return;
+        }
+        const newPreviews: ImagePreview[] = files.map(file => ({
+            file,
+            url: URL.createObjectURL(file),
+        }));
+        setImagePreviews(prev => [...prev, ...newPreviews]);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const removeImage = (index: number) => {
+        setImagePreviews(prev => {
+            const updated = [...prev];
+            URL.revokeObjectURL(updated[index].url);
+            updated.splice(index, 1);
+            return updated;
+        });
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -69,18 +102,34 @@ const CreateTransfer = () => {
         }
 
         try {
-            await createTransfer({
+            const result: any = await createTransfer({
                 sourceBranchId,
                 targetBranchId,
                 remarks: remarks || undefined,
                 items: validItems,
             }).unwrap();
+
+            // Upload images if any were selected (for each transfer created)
+            if (imagePreviews.length > 0 && result?.transfers?.length > 0) {
+                const allFiles = imagePreviews.map(p => p.file);
+                // Upload images to the first transfer (all items in one batch)
+                const firstTransferId = result.transfers[0].id;
+                try {
+                    await uploadImages({ transferId: firstTransferId, files: allFiles }).unwrap();
+                } catch {
+                    // Non-blocking — transfer succeeded, just log image error
+                    addToast('Transfer created, but image upload failed', 'warning');
+                }
+            }
+
             addToast('Transfer created and dispatched', 'success');
             navigate('/admin/transfers');
         } catch (err: any) {
             addToast(err?.data?.message || err?.data || 'Transfer failed', 'error');
         }
     };
+
+    const isTargetSubBranch = targetBranchId > 0;
 
     return (
         <div className="space-y-8 animate-fade-in pb-12">
@@ -209,14 +258,104 @@ const CreateTransfer = () => {
                     </div>
                 </div>
 
+                {/* Asset Condition Images — only shown when a target branch is selected */}
+                {isTargetSubBranch && (
+                    <div className="ent-card bg-white p-8 space-y-6">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">
+                                    <Camera className="w-4 h-4 text-primary-500" />
+                                    Asset Condition Images
+                                </h2>
+                                <p className="text-[10px] text-slate-500 font-bold mt-1">
+                                    Document the physical condition of assets at time of transfer (max {MAX_IMAGES} photos)
+                                </p>
+                            </div>
+                            <span className={`text-[10px] font-black px-3 py-1 rounded-full uppercase ${imagePreviews.length >= MAX_IMAGES ? 'bg-orange-100 text-orange-600' : 'bg-slate-100 text-slate-500'}`}>
+                                {imagePreviews.length}/{MAX_IMAGES}
+                            </span>
+                        </div>
+
+                        {/* Image Preview Grid */}
+                        {imagePreviews.length > 0 && (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                                {imagePreviews.map((preview, index) => (
+                                    <div key={index} className="relative group aspect-square rounded-xl overflow-hidden border-2 border-slate-100 hover:border-primary-300 transition-all shadow-sm">
+                                        <img
+                                            src={preview.url}
+                                            alt={`Transfer condition ${index + 1}`}
+                                            className="w-full h-full object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => removeImage(index)}
+                                                className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-2 py-1">
+                                            <span className="text-[9px] font-black text-white uppercase tracking-widest">
+                                                Photo {index + 1}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Upload Button */}
+                        {imagePreviews.length < MAX_IMAGES && (
+                            <div>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    multiple
+                                    className="hidden"
+                                    onChange={handleImageSelect}
+                                    id="transfer-image-upload"
+                                />
+                                <label
+                                    htmlFor="transfer-image-upload"
+                                    className="flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-primary-400 hover:bg-primary-50/30 transition-all group"
+                                >
+                                    <div className="w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+                                        <Upload className="w-6 h-6 text-primary-500" />
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-xs font-black text-slate-800 uppercase tracking-widest">Upload Condition Photos</p>
+                                        <p className="text-[10px] text-slate-500 font-bold mt-1">Click to browse · JPG, PNG, WEBP</p>
+                                    </div>
+                                </label>
+                            </div>
+                        )}
+
+                        {imagePreviews.length === 0 && (
+                            <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                <ImageIcon className="w-4 h-4 text-blue-500 shrink-0" />
+                                <p className="text-[10px] font-bold text-blue-700">
+                                    Optional: Attach photos showing the condition of assets (scratches, damage, wear) to create a verified condition record.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Summary */}
                 <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-900 text-white p-6 rounded-2xl gap-4">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                         <Package className="w-5 h-5 text-primary-400 shrink-0" />
-                        <span className="text-sm font-bold truncate">{items.filter((i) => i.assetMasterId > 0).length} item(s) ready to transfer</span>
+                        <div>
+                            <span className="text-sm font-bold">{items.filter((i) => i.assetMasterId > 0).length} item(s) ready to transfer</span>
+                            {imagePreviews.length > 0 && (
+                                <span className="ml-3 text-[10px] font-black text-primary-400 uppercase tracking-widest">· {imagePreviews.length} condition photo(s) attached</span>
+                            )}
+                        </div>
                     </div>
-                    <button type="submit" disabled={isLoading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95">
-                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create & Dispatch</>}
+                    <button type="submit" disabled={isLoading || isUploading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95 disabled:opacity-50">
+                        {(isLoading || isUploading) ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create &amp; Dispatch</>}
                     </button>
                 </div>
             </form>
