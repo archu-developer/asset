@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import {
     Plus,
@@ -163,7 +163,9 @@ const InventoryCatalog = () => {
                                         </td>
                                         <td className="hidden sm:table-cell">
                                             <div className="flex flex-col">
-                                                <span className="text-[14px] font-black text-slate-900 tabular-nums">₹{asset.sellingPrice?.toLocaleString() || '0.00'}</span>
+                                                <span className="text-[14px] font-black text-slate-900 tabular-nums">
+                                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset.sellingPrice || 0)}
+                                                </span>
                                             </div>
                                         </td>
                                         <td className="text-right px-8">
