@@ -46,8 +46,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const HomeRedirect = () => {
-  const { user } = useSelector((state: RootState) => state.auth);
-  if (user?.scope === 'BRANCH') return <Navigate to="/branch/stock" replace />;
+  // Branch and Global users both get the dashboard.
   return <Dashboard />;
 };
 

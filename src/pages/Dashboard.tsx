@@ -6,10 +6,13 @@ import {
     ShieldCheck,
     ShieldAlert,
     AlertTriangle,
+    Package,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store';
 
 // ── Insurance Expiry severity helpers ──
 const getExpiryStyle = (days: number) => {
@@ -178,6 +181,9 @@ const InsuranceExpiryWidget = () => {
 };
 
 const Dashboard = () => {
+    const { user } = useSelector((state: RootState) => state.auth);
+    const isGlobal = user?.scope === 'GLOBAL';
+
     const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
         refetchOnFocus: true,
         refetchOnReconnect: true,
@@ -199,11 +205,11 @@ const Dashboard = () => {
             bg: 'bg-primary-500/10'
         },
         {
-            label: 'Sold Units',
-            value: isFinancialLoading ? '...' : (financialData?.totalUnitsSold || 0).toLocaleString(),
-            change: 'Sold',
+            label: 'Transferred Units',
+            value: isFinancialLoading ? '...' : (financialData?.totalUnitsTransferred || 0).toLocaleString(),
+            change: 'Transferred',
             trend: 'up',
-            icon: TrendingUp,
+            icon: Package,
             color: 'text-emerald-500',
             bg: 'bg-emerald-500/10'
         },
@@ -213,32 +219,34 @@ const Dashboard = () => {
         <div className="space-y-8 animate-fade-in pb-12">
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                {kpis.map((kpi) => (
-                    <div key={kpi.label}
-                        className="ent-card p-4 md:p-6 group hover:border-primary-500/30 transition-all"
-                    >
-                        <div className="flex items-start justify-between">
-                            <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
-                                <kpi.icon className={cn("w-5 h-5 md:w-6 md:h-6", kpi.color)} />
+            {isGlobal && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                    {kpis.map((kpi) => (
+                        <div key={kpi.label}
+                            className="ent-card p-4 md:p-6 group hover:border-primary-500/30 transition-all"
+                        >
+                            <div className="flex items-start justify-between">
+                                <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
+                                    <kpi.icon className={cn("w-5 h-5 md:w-6 md:h-6", kpi.color)} />
+                                </div>
+                                <div className={cn(
+                                    "flex items-center gap-1 px-1.5 md:px-2 py-1 rounded-full text-[10px] md:text-[11px] font-black",
+                                    kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" :
+                                        kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-950"
+                                )}>
+                                    {kpi.trend === 'up' ? <TrendingUp className="w-3 h-3 md:w-3.5 md:h-3.5" /> :
+                                        kpi.trend === 'down' ? <TrendingDown className="w-3 h-3 md:w-3.5 md:h-3.5" /> : <Activity className="w-3 h-3 md:w-3.5 md:h-3.5" />}
+                                    {kpi.change}
+                                </div>
                             </div>
-                            <div className={cn(
-                                "flex items-center gap-1 px-1.5 md:px-2 py-1 rounded-full text-[10px] md:text-[11px] font-black",
-                                kpi.trend === 'up' ? "bg-emerald-50 text-emerald-600" :
-                                    kpi.trend === 'down' ? "bg-orange-50 text-orange-600" : "bg-slate-50 text-slate-950"
-                            )}>
-                                {kpi.trend === 'up' ? <TrendingUp className="w-3 h-3 md:w-3.5 md:h-3.5" /> :
-                                    kpi.trend === 'down' ? <TrendingDown className="w-3 h-3 md:w-3.5 md:h-3.5" /> : <Activity className="w-3 h-3 md:w-3.5 md:h-3.5" />}
-                                {kpi.change}
+                            <div className="mt-4 md:mt-6">
+                                <p className="text-[9px] md:text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
+                                <h3 className="text-2xl md:text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
                             </div>
                         </div>
-                        <div className="mt-4 md:mt-6">
-                            <p className="text-[9px] md:text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
-                            <h3 className="text-2xl md:text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
-                        </div>
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
 
             {/* Insurance Expiry Alerts Widget */}
             <InsuranceExpiryWidget />

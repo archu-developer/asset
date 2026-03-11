@@ -78,6 +78,10 @@ const Layout = () => {
         // Branch-only sections
         ...(isBranch ? [
             {
+                title: null,
+                items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }]
+            },
+            {
                 title: 'MY BRANCH',
                 items: [
                     { name: 'Branch Stock', href: '/branch/stock', icon: Package },
