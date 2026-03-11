@@ -35,8 +35,9 @@ const BranchAssetDetails = () => {
     });
 
     // Asset Units scoped to the current branch via frontend filter
+    // Now receiving full 'Asset' records which include protection histories
     const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetUnitsQuery(assetId);
-    const assets = allAssets?.filter((a: any) => a.branchId === branchId);
+    const assets = allAssets?.filter((a: any) => a.currentLocationId === branchId && a.currentLocationType === 2);
 
     if (isPartLoading) {
         return (
@@ -157,7 +158,7 @@ const BranchAssetDetails = () => {
                                                         </div>
                                                         <div>
                                                             <p className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{assetUnit.serialNumber}</p>
-                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">UNIT-ID: {assetUnit.id}</p>
+                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">{assetUnit.assetCode}</p>
                                                         </div>
                                                     </div>
                                                 </td>

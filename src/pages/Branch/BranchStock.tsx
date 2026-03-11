@@ -90,7 +90,7 @@ const BranchStock = () => {
                                     <td><span className="text-sm font-bold text-slate-500">{s.reservedQuantity || 0}</span></td>
                                     <td className="px-8 text-right">
                                         <button
-                                            onClick={() => navigate(`/branch/stock/${s.id || s.assetMasterId}`)}
+                                            onClick={() => navigate(`/branch/stock/${s.assetMasterId}`)}
                                             className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl text-xs font-black uppercase tracking-widest transition-colors"
                                         >
                                             View <ArrowRight className="w-3.5 h-3.5" />

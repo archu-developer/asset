@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
     CheckCircle, XCircle, Loader2,
     ArrowLeft, Package, RefreshCw, Info,
-    ShieldCheck, Activity, AlertCircle, ArrowRight
+    ShieldCheck, Activity, AlertCircle, ArrowRight,
+    Camera
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
@@ -13,6 +14,7 @@ import {
     useReplaceIntakeMutation,
 } from '../../store/api/serviceIntakeApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
 import SearchableSelect from '../../components/common/SearchableSelect';
 
 const statusColors: Record<string, string> = {
@@ -45,6 +47,12 @@ const ServiceIntakeDetail = () => {
         insuranceCovered: boolean;
         adminRemarks: string;
     }>>({});
+    const [selectedUnits, setSelectedUnits] = useState<Record<number, number[]>>({});
+
+    const { data: availableUnits } = useGetAssetsQuery(
+        { locationType: 2, locationId: sourceBranchId || 0 },
+        { skip: !sourceBranchId }
+    );
 
     // Initialize review data when intake loads
     useEffect(() => {
@@ -106,6 +114,7 @@ const ServiceIntakeDetail = () => {
                 .map((item: any) => ({
                     itemId: item.id,
                     quantity: (item.approvedQuantity || 0) - (item.replacedQuantity || 0),
+                    assetUnitIds: selectedUnits[item.id] || []
                 }))
                 .filter((i: any) => i.quantity > 0);
 
@@ -201,7 +210,7 @@ const ServiceIntakeDetail = () => {
                             </div>
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Reported By</p>
-                                <p className="text-sm font-bold text-slate-900 break-words">{intake.reportedByEmail || 'Branch User'}</p>
+                                <p className="text-sm font-bold text-slate-900 break-words">{intake.reportedByEmail || intake.reportedByName || 'Branch User'}</p>
                             </div>
                             <div className="sm:col-span-2 md:col-span-1">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Status</p>
@@ -248,9 +257,29 @@ const ServiceIntakeDetail = () => {
                                 </div>
 
                                 {item.damageDescription && (
-                                    <div className="flex gap-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                    <div className="flex gap-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100 mb-4">
                                         <AlertCircle className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                         <p className="text-[13px] text-slate-600 font-medium italic">"{item.damageDescription}"</p>
+                                    </div>
+                                )}
+
+                                {item.transferImages && item.transferImages.length > 0 && (
+                                    <div className="mb-6 space-y-3">
+                                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2">
+                                            <Camera className="w-3 h-3" /> Original Share / Transfer Condition (First Shared)
+                                        </p>
+                                        <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
+                                            <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+                                                {item.transferImages.map((img: any) => (
+                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative shrink-0 w-32 h-32 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                                        <img src={img.imageUrl} alt="Transfer Condition" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                                            <span className="text-[9px] font-bold text-white uppercase truncate">{new Date(img.uploadedAt).toLocaleDateString()}</span>
+                                                        </div>
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
 
@@ -328,7 +357,7 @@ const ServiceIntakeDetail = () => {
                                             <p className="text-base font-black text-slate-900">{item.approvedQuantity || 0}</p>
                                         </div>
                                         <div className="px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
-                                            <p className="text-[9px] font-black text-emerald-400 uppercase tracking-widest mb-0.5">Replaced</p>
+                                            <p className="text-[9px] font-black text-emerald-400 uppercase tracking-widest mb-0.5">Replaced Qty</p>
                                             <p className="text-base font-black text-emerald-700">{item.replacedQuantity || 0}</p>
                                         </div>
                                         <div className="col-span-2 flex items-center gap-2">
@@ -342,6 +371,46 @@ const ServiceIntakeDetail = () => {
                                             <div className="col-span-full space-y-2 mt-2">
                                                 {item.inspectionNotes && <p className="text-xs text-slate-500 italic"><span className="font-bold uppercase text-[9px] tracking-widest not-italic text-slate-400 mr-2">Inspection:</span> {item.inspectionNotes}</p>}
                                                 {item.adminRemarks && <p className="text-xs text-slate-500 italic"><span className="font-bold uppercase text-[9px] tracking-widest not-italic text-slate-400 mr-2">Remarks:</span> {item.adminRemarks}</p>}
+                                            </div>
+                                        )}
+
+                                        {canReplace && (item.approvedQuantity - item.replacedQuantity > 0) && (
+                                            <div className="col-span-full pt-4 border-t border-slate-50 mt-2">
+                                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                    <RefreshCw className="w-3 h-3 text-emerald-600" /> Select Replacement Units (Serialized)
+                                                </p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {availableUnits?.filter((u: any) => u.assetMasterId === item.assetMasterId && u.status === 'InStock').map((unit: any) => {
+                                                        const isSelected = selectedUnits[item.id]?.includes(unit.id);
+                                                        const maxSelectable = item.approvedQuantity - item.replacedQuantity;
+                                                        return (
+                                                            <button
+                                                                key={unit.id}
+                                                                onClick={() => {
+                                                                    const current = selectedUnits[item.id] || [];
+                                                                    if (isSelected) {
+                                                                        setSelectedUnits({ ...selectedUnits, [item.id]: current.filter(id => id !== unit.id) });
+                                                                    } else if (current.length < maxSelectable) {
+                                                                        setSelectedUnits({ ...selectedUnits, [item.id]: [...current, unit.id] });
+                                                                    } else {
+                                                                        addToast(`Maximum ${maxSelectable} units can be selected for replacement`, 'warning');
+                                                                    }
+                                                                }}
+                                                                className={cn(
+                                                                    "px-3 py-2 rounded-xl text-[11px] font-black transition-all border",
+                                                                    isSelected
+                                                                        ? "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-500/20"
+                                                                        : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
+                                                                )}
+                                                            >
+                                                                {unit.serialNumber}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                    {(!availableUnits?.some((u: any) => u.assetMasterId === item.assetMasterId && u.status === 'InStock')) && (
+                                                        <p className="text-[10px] text-slate-400 font-bold italic">No available serialized stock in selected branch.</p>
+                                                    )}
+                                                </div>
                                             </div>
                                         )}
                                     </div>
