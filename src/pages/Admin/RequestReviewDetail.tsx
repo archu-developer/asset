@@ -2,7 +2,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     ClipboardList, ArrowLeft, Package, CheckCircle, XCircle,
-    Loader2, Truck, ArrowRight
+    Loader2, Truck, ArrowRight, Camera, X, Plus
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
@@ -12,6 +12,8 @@ import {
     useFulfillRequestMutation,
 } from '../../store/api/assetRequestApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/inventoryApiSlice';
+import { useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 
 const statusColors: Record<string, string> = {
     DRAFT: 'bg-slate-100 text-slate-600',
@@ -24,6 +26,8 @@ const statusColors: Record<string, string> = {
     PARTIALLY_FULFILLED: 'bg-cyan-50 text-cyan-600 border-cyan-100',
     CANCELLED: 'bg-gray-50 text-gray-500 border-gray-100',
 };
+
+const MAX_IMAGES = 5;
 
 const RequestReviewDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -38,6 +42,9 @@ const RequestReviewDetail = () => {
 
     const [sourceBranchId, setSourceBranchId] = useState<number | null>(null);
     const [reviewData, setReviewData] = useState<Record<number, { approved: number; status: string; remarks: string }>>({});
+    const [selectedUnitIds, setSelectedUnitIds] = useState<Record<number, number[]>>({});
+    const [imagePreviews, setImagePreviews] = useState<Record<string, { file: File; url: string }[]>>({});
+    const [uploadImages] = useUploadTransferImagesMutation();
 
     useEffect(() => {
         if (request) {
@@ -91,7 +98,8 @@ const RequestReviewDetail = () => {
                 .filter((item: any) => item.itemStatus === 'APPROVED' || item.itemStatus === 'PARTIALLY_FULFILLED')
                 .map((item: any) => ({
                     itemId: item.id,
-                    quantity: item.approvedQuantity - (item.fulfilledQuantity || 0),
+                    quantity: selectedUnitIds[item.id]?.length || (item.approvedQuantity - (item.fulfilledQuantity || 0)),
+                    assetUnitIds: selectedUnitIds[item.id] || []
                 }));
 
             if (items.length === 0) {
@@ -99,11 +107,187 @@ const RequestReviewDetail = () => {
                 return;
             }
 
-            await fulfillRequest({ id: request.id, sourceBranchId, items }).unwrap();
-            addToast('Request fulfilled - transfers created', 'success');
+            const result: any = await fulfillRequest({ id: request.id, sourceBranchId, items }).unwrap();
+
+            // Handle Image Uploads for fulfillment transfers
+            if (result?.transfers?.length > 0) {
+                for (const transfer of result.transfers) {
+                    const itemId = transfer.assetRequestItemId;
+                    if (!itemId) continue;
+
+                    const unitIds = selectedUnitIds[itemId] || [];
+                    for (const unitId of unitIds) {
+                        const key = `${itemId}-${unitId}`;
+                        const previews = imagePreviews[key] || [];
+                        if (previews.length > 0) {
+                            try {
+                                await uploadImages({
+                                    transferId: transfer.id,
+                                    files: previews.map(p => p.file),
+                                    assetUnitId: unitId
+                                }).unwrap();
+                            } catch (err) {
+                                console.error(`Failed to upload images for unit ${unitId}`, err);
+                            }
+                        }
+                    }
+                }
+            }
+
+            addToast('Request fulfilled - transfers created with condition images', 'success');
         } catch (err: any) {
             addToast(err?.data?.message || 'Fulfillment failed', 'error');
         }
+    };
+
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>, itemId: number, unitId: number) => {
+        const files = Array.from(e.target.files || []);
+        const key = `${itemId}-${unitId}`;
+        const currentPreviews = imagePreviews[key] || [];
+
+        if (currentPreviews.length + files.length > MAX_IMAGES) {
+            addToast(`Maximum ${MAX_IMAGES} images allowed per unit`, 'error');
+            return;
+        }
+
+        const newPreviews = files.map(file => ({
+            file,
+            url: URL.createObjectURL(file),
+        }));
+
+        setImagePreviews(prev => ({
+            ...prev,
+            [key]: [...currentPreviews, ...newPreviews]
+        }));
+        if (e.target) e.target.value = '';
+    };
+
+    const removeImage = (itemId: number, unitId: number, imageIndex: number) => {
+        const key = `${itemId}-${unitId}`;
+        setImagePreviews(prev => {
+            const current = [...(prev[key] || [])];
+            URL.revokeObjectURL(current[imageIndex].url);
+            current.splice(imageIndex, 1);
+            return { ...prev, [key]: current };
+        });
+    };
+
+    const toggleUnitSelection = (itemId: number, unitId: number) => {
+        setSelectedUnitIds(prev => {
+            const current = prev[itemId] || [];
+            if (current.includes(unitId)) {
+                return { ...prev, [itemId]: current.filter(id => id !== unitId) };
+            } else {
+                return { ...prev, [itemId]: [...current, unitId] };
+            }
+        });
+    };
+
+    const UnitImageSection = ({
+        itemId,
+        unitId,
+        previews,
+        onImageSelect,
+        onRemoveImage
+    }: {
+        itemId: number;
+        unitId: number;
+        previews: { file: File; url: string }[];
+        onImageSelect: (e: React.ChangeEvent<HTMLInputElement>, itemId: number, unitId: number) => void;
+        onRemoveImage: (itemId: number, unitId: number, index: number) => void;
+    }) => {
+        return (
+            <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <Camera className="w-3.5 h-3.5" />
+                        {unitId === 0 ? "General Condition Images" : `Unit ID: ${unitId} Condition`}
+                    </label>
+                    <span className="text-[10px] font-bold text-slate-400">{previews.length}/{MAX_IMAGES}</span>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    {previews.map((img, idx) => (
+                        <div key={idx} className="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 group/img">
+                            <img src={img.url} alt="Transfer condition" className="w-full h-full object-cover" />
+                            <button
+                                onClick={() => onRemoveImage(itemId, unitId, idx)}
+                                className="absolute top-0.5 right-0.5 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover/img:opacity-100 transition-opacity"
+                            >
+                                <X className="w-3 h-3" />
+                            </button>
+                        </div>
+                    ))}
+
+                    {previews.length < MAX_IMAGES && (
+                        <label className="w-16 h-16 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center hover:border-primary-300 hover:bg-primary-50 transition-all cursor-pointer group">
+                            <Plus className="w-4 h-4 text-slate-400 group-hover:text-primary-500" />
+                            <input
+                                type="file"
+                                multiple
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => onImageSelect(e, itemId, unitId)}
+                            />
+                        </label>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    const UnitPicker = ({
+        assetMasterId,
+        branchId,
+        itemId,
+        selectedIds,
+        onToggle
+    }: {
+        assetMasterId: number;
+        branchId: number;
+        itemId: number;
+        selectedIds: number[];
+        onToggle: (itemId: number, unitId: number) => void;
+    }) => {
+        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(assetMasterId, { skip: !assetMasterId || !branchId });
+        const branchUnits = units?.filter((u: any) => u.branchId === branchId && u.status === 'Available') || [];
+
+        if (isUnitsLoading) return <div className="p-4 flex justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary-500" /></div>;
+        if (!assetMasterId) return null;
+
+        return (
+            <div className="mt-4 p-4 bg-white border border-slate-200 rounded-xl space-y-3 shadow-sm animate-fade-in">
+                <div className="flex justify-between items-center px-1">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Select Available Units</h4>
+                    <span className="text-[10px] font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">{selectedIds.length} Selected</span>
+                </div>
+
+                {branchUnits.length === 0 ? (
+                    <p className="text-[10px] text-slate-400 font-bold text-center py-2 bg-slate-50 rounded-lg border border-dashed border-slate-200">No units available at this branch</p>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar text-slate-800">
+                        {branchUnits.map((unit: any) => (
+                            <button
+                                key={unit.id}
+                                onClick={() => onToggle(itemId, unit.id)}
+                                className={cn(
+                                    "flex items-center justify-between p-3 rounded-lg border text-left transition-all",
+                                    selectedIds.includes(unit.id)
+                                        ? "bg-primary-50 border-primary-200 ring-1 ring-primary-100"
+                                        : "bg-slate-50 border-slate-100 hover:border-slate-300"
+                                )}
+                            >
+                                <div>
+                                    <p className="text-[11px] font-black uppercase tracking-tight">{unit.serialNumber}</p>
+                                    <p className="text-[9px] font-bold text-slate-500 font-mono">ID: {unit.id}</p>
+                                </div>
+                                {selectedIds.includes(unit.id) && <CheckCircle className="w-4 h-4 text-primary-500" />}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
     };
 
     if (isRequestLoading) {
@@ -221,21 +405,53 @@ const RequestReviewDetail = () => {
                                     )}
 
                                     {!canReview && item.approvedQuantity != null && (
-                                        <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-slate-200/50">
-                                            <div>
-                                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Approved</p>
-                                                <p className="text-sm font-black text-slate-900">{item.approvedQuantity}</p>
+                                        <div className="space-y-4 pt-4 border-t border-slate-200/50">
+                                            <div className="flex flex-wrap items-center gap-6">
+                                                <div>
+                                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Approved</p>
+                                                    <p className="text-sm font-black text-slate-900">{item.approvedQuantity}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Fulfilled</p>
+                                                    <p className="text-sm font-black text-slate-900">{item.fulfilledQuantity || 0}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Status</p>
+                                                    <span className={cn("inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded border", statusColors[item.itemStatus])}>
+                                                        {item.itemStatus?.replace(/_/g, ' ')}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Fulfilled</p>
-                                                <p className="text-sm font-black text-slate-900">{item.fulfilledQuantity || 0}</p>
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Status</p>
-                                                <span className={cn("inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded border", statusColors[item.itemStatus])}>
-                                                    {item.itemStatus?.replace(/_/g, ' ')}
-                                                </span>
-                                            </div>
+
+                                            {/* Fulfillment UI: Unit Picker & Images */}
+                                            {canFulfill && sourceBranchId && (item.itemStatus === 'APPROVED' || item.itemStatus === 'PARTIALLY_FULFILLED') && (
+                                                <div className="space-y-6 animate-in slide-in-from-top-2 duration-300">
+                                                    <UnitPicker
+                                                        assetMasterId={item.assetMasterId}
+                                                        branchId={sourceBranchId}
+                                                        itemId={item.id}
+                                                        selectedIds={selectedUnitIds[item.id] || []}
+                                                        onToggle={toggleUnitSelection}
+                                                    />
+
+                                                    {/* Image Section for each selected unit */}
+                                                    {(selectedUnitIds[item.id] || []).length > 0 && (
+                                                        <div className="space-y-4 bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                                                            <h5 className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-2">Unit Inspection Photos</h5>
+                                                            {(selectedUnitIds[item.id] || []).map(unitId => (
+                                                                <UnitImageSection
+                                                                    key={`${item.id}-${unitId}`}
+                                                                    itemId={item.id}
+                                                                    unitId={unitId}
+                                                                    previews={imagePreviews[`${item.id}-${unitId}`] || []}
+                                                                    onImageSelect={handleImageSelect}
+                                                                    onRemoveImage={removeImage}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>

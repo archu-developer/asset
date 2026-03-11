@@ -14,7 +14,7 @@ import {
     useGetPartByIdQuery,
     useGetInventoryHistoryQuery,
     useDeleteAssetMasterMutation,
-    useGetAssetsQuery
+    useGetAssetUnitsQuery
 } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
@@ -32,11 +32,8 @@ const PartDetailsPage = () => {
     const [deleteAssetMaster] = useDeleteAssetMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetsQuery({ assetMasterId: assetId });
+    const { data: assets, isLoading: isAssetsLoading } = useGetAssetUnitsQuery(assetId);
     const { data: branches } = useGetBranchesQuery();
-
-    // Filter assets to ensure they belong to this asset master
-    const assets = allAssets?.filter((a: any) => a.assetMasterId === assetId);
 
     const getBranchName = (id: number) => {
         return branches?.find(b => b.id === id)?.name || `Branch #${id}`;
@@ -206,17 +203,17 @@ const PartDetailsPage = () => {
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-l-xl border-l border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center font-mono text-[10px] font-black text-primary-500">
-                                                            {asset.assetCode.split('-').pop()}
+                                                            {asset.id.toString().padStart(3, '0')}
                                                         </div>
                                                         <div>
                                                             <p className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{asset.serialNumber}</p>
-                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">{asset.assetCode}</p>
+                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">UNIT-ID: {asset.id}</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.warrantyProvider}</p>
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">Standard Warranty</p>
                                                         <p className="text-[9px] font-bold text-slate-500">
                                                             Exp: {asset.warrantyEndDate ? new Date(asset.warrantyEndDate).toLocaleDateString() : 'N/A'}
                                                         </p>
@@ -224,13 +221,20 @@ const PartDetailsPage = () => {
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.insuranceProvider}</p>
-                                                        <p className="text-[9px] font-bold text-slate-500 font-mono">#{asset.insurancePolicyNumber}</p>
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">Active Policy</p>
+                                                        <p className="text-[9px] font-bold text-slate-500 font-mono">
+                                                            {asset.insurancePolicyNumber ? `#${asset.insurancePolicyNumber}` : 'NOT INSURED'}
+                                                        </p>
+                                                        {asset.insuranceEndDate && (
+                                                            <p className="text-[8px] font-bold text-slate-400 uppercase">
+                                                                Exp: {new Date(asset.insuranceEndDate).toLocaleDateString()}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <span className="text-[9px] font-black bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-700 uppercase tracking-tighter shadow-sm group-hover:border-primary-200 group-hover:text-primary-600 transition-colors">
-                                                        {getBranchName(asset.currentLocationId)}
+                                                        {getBranchName(asset.branchId)}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 text-right transition-all">

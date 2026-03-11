@@ -17,12 +17,13 @@ export const transferApiSlice = apiSlice.injectEndpoints({
         }),
 
         // Transfer Condition Images
-        uploadTransferImages: builder.mutation<any, { transferId: number; files: File[] }>({
-            query: ({ transferId, files }) => {
+        uploadTransferImages: builder.mutation<any, { transferId: number; files: File[]; assetUnitId?: number }>({
+            query: ({ transferId, files, assetUnitId }) => {
                 const formData = new FormData();
                 files.forEach((file) => formData.append('files', file));
                 return {
                     url: `/transfers/${transferId}/images`,
+                    params: { assetUnitId },
                     method: 'POST',
                     body: formData,
                     formData: true,

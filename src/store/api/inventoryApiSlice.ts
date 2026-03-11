@@ -79,6 +79,10 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: (_result, _error, { id }) => [{ type: 'Assets', id }, 'Assets'],
         }),
+        getAssetUnits: builder.query<any[], number>({
+            query: (assetMasterId) => `/assets/units/${assetMasterId}`,
+            providesTags: ['Assets'],
+        }),
     }),
 });
 
@@ -95,4 +99,5 @@ export const {
     useGetAssetByIdQuery,
     useTransferAssetsMutation,
     useUpdateAssetMutation,
+    useGetAssetUnitsQuery,
 } = inventoryApiSlice;
