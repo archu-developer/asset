@@ -32,6 +32,7 @@ import BranchTransfers from './pages/Branch/BranchTransfers';
 import BranchHistory from './pages/Branch/BranchHistory';
 import BranchServiceIntakes from './pages/Branch/BranchServiceIntakes';
 import CreateServiceIntake from './pages/Branch/CreateServiceIntake';
+import BranchAssetDetails from './pages/Branch/BranchAssetDetails';
 import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
 import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
 import EditUser from './pages/Admin/EditUser';
@@ -98,6 +99,7 @@ function AppRoutes() {
 
         {/* Branch (BRANCH scope) */}
         <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
+        <Route path="branch/stock/:id" element={<BranchGuard><BranchAssetDetails /></BranchGuard>} />
         <Route path="branch/requests" element={<BranchGuard><BranchRequests /></BranchGuard>} />
         <Route path="branch/requests/create" element={<BranchGuard><CreateRequest /></BranchGuard>} />
         <Route path="branch/requests/:id" element={<BranchGuard><RequestDetail /></BranchGuard>} />

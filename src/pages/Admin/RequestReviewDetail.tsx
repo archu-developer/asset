@@ -454,6 +454,29 @@ const RequestReviewDetail = () => {
                                             )}
                                         </div>
                                     )}
+
+                                    {/* Display existing Transfer Images if available */}
+                                    {(item.transferImages?.length || 0) > 0 && (
+                                        <div className="mt-6 pt-6 border-t border-slate-100">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <div className="flex items-center gap-2">
+                                                    <Camera className="w-4 h-4 text-slate-400" />
+                                                    <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Post-Transfer Condition Photos</h4>
+                                                </div>
+                                                <span className="text-[9px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{item.transferImages.length} Photos</span>
+                                            </div>
+                                            <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+                                                {item.transferImages.map((img: any) => (
+                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative shrink-0 w-32 h-32 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                                        <img src={img.imageUrl} alt="Transfer Condition" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                                            <span className="text-[9px] font-bold text-white uppercase truncate">{new Date(img.uploadedAt).toLocaleDateString()}</span>
+                                                        </div>
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                         </div>

@@ -1,5 +1,5 @@
-﻿import { useState } from 'react';
-import { Truck, Search, CheckCircle, Clock, Loader2, ArrowRight, Package } from 'lucide-react';
+﻿import React, { useState } from 'react';
+import { Truck, Search, CheckCircle, Clock, Loader2, ArrowRight, Package, Camera, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -18,6 +18,7 @@ const BranchTransfers = () => {
     const [acknowledgeTransfer, { isLoading: isAcknowledging }] = useAcknowledgeTransferMutation();
     const { addToast } = useToast();
     const [searchTerm, setSearchTerm] = useState('');
+    const [expandedTransfer, setExpandedTransfer] = useState<number | null>(null);
 
     const handleAcknowledge = async (id: number, e: React.MouseEvent) => {
         e.stopPropagation();
@@ -90,6 +91,7 @@ const BranchTransfers = () => {
                             <th className="px-8 py-5">Asset</th>
                             <th>From</th>
                             <th>Qty</th>
+                            <th>Photos</th>
                             <th>Status</th>
                             <th>Dispatch Date</th>
                             <th className="text-right px-8">Actions</th>
@@ -102,41 +104,104 @@ const BranchTransfers = () => {
                             <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-bold text-sm">No incoming transfers</td></tr>
                         ) : (
                             filteredTransfers?.map((t: any) => (
-                                <tr key={t.id} className="hover:bg-slate-50/50 transition-colors">
-                                    <td className="px-8 py-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
-                                            <div>
-                                                <p className="text-sm font-black text-slate-900">{t.assetName}</p>
-                                                <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
+                                <React.Fragment key={t.id}>
+                                    <tr
+                                        onClick={() => setExpandedTransfer(expandedTransfer === t.id ? null : t.id)}
+                                        className="hover:bg-slate-50/50 transition-colors cursor-pointer group"
+                                    >
+                                        <td className="px-8 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
+                                                <div>
+                                                    <p className="text-sm font-black text-slate-900">{t.assetName}</p>
+                                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className="flex items-center gap-1 text-xs font-bold text-slate-700">
-                                            {t.sourceBranchName} <ArrowRight className="w-3 h-3 text-primary-400" />
-                                        </div>
-                                    </td>
-                                    <td><span className="text-sm font-black text-slate-900">{t.quantity}</span></td>
-                                    <td>
-                                        <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[t.status] || 'bg-slate-50 text-slate-600')}>
-                                            {t.status}
-                                        </span>
-                                    </td>
-                                    <td><span className="text-[10px] font-bold text-slate-500">{t.dispatchDate ? new Date(t.dispatchDate).toLocaleDateString() : '—'}</span></td>
-                                    <td className="text-right px-8">
-                                        {t.status === 'DISPATCHED' && (
-                                            <button onClick={(e) => handleAcknowledge(t.id, e)} disabled={isAcknowledging} className="flex items-center gap-1 px-3 h-8 bg-emerald-600 text-white text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-emerald-700 transition-colors ml-auto">
-                                                <CheckCircle className="w-3 h-3" /> Acknowledge
-                                            </button>
-                                        )}
-                                        {t.status === 'RECEIVED' && (
-                                            <span className="text-[10px] font-bold text-emerald-600">
-                                                {t.receivedDate ? new Date(t.receivedDate).toLocaleDateString() : 'Received'}
+                                        </td>
+                                        <td>
+                                            <div className="flex items-center gap-1 text-xs font-bold text-slate-700">
+                                                {t.sourceBranchName} <ArrowRight className="w-3 h-3 text-primary-400" />
+                                            </div>
+                                        </td>
+                                        <td><span className="text-sm font-black text-slate-900">{t.quantity}</span></td>
+                                        <td>
+                                            {(t.images?.length > 0) ? (
+                                                <span className="flex items-center gap-1 text-[10px] font-black text-primary-600">
+                                                    <Camera className="w-3 h-3" /> {t.images.length}
+                                                </span>
+                                            ) : (
+                                                <span className="text-[10px] text-slate-300 font-bold">—</span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[t.status] || 'bg-slate-50 text-slate-600')}>
+                                                {t.status}
                                             </span>
-                                        )}
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td><span className="text-[10px] font-bold text-slate-500">{t.dispatchDate ? new Date(t.dispatchDate).toLocaleDateString() : '—'}</span></td>
+                                        <td className="text-right px-8">
+                                            <div className="flex items-center justify-end gap-3">
+                                                {t.status === 'DISPATCHED' && (
+                                                    <button onClick={(e) => handleAcknowledge(t.id, e)} disabled={isAcknowledging} className="flex items-center gap-1 px-3 h-8 bg-emerald-600 text-white text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-emerald-700 transition-colors">
+                                                        <CheckCircle className="w-3 h-3" /> Acknowledge
+                                                    </button>
+                                                )}
+                                                {t.status === 'RECEIVED' && (
+                                                    <span className="text-[10px] font-bold text-emerald-600">
+                                                        {t.receivedDate ? new Date(t.receivedDate).toLocaleDateString() : 'Received'}
+                                                    </span>
+                                                )}
+                                                {expandedTransfer === t.id ? (
+                                                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                                                ) : (
+                                                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    {/* Expanded Images Row */}
+                                    {expandedTransfer === t.id && (
+                                        <tr className="bg-slate-50/30">
+                                            <td colSpan={7} className="p-0 border-b-2 border-slate-100">
+                                                <div className="px-8 flex items-start gap-8">
+                                                    <div className="w-16 h-[2px] bg-primary-500 mt-6 shadow-[0_0_10px_rgba(20,184,166,0.5)]"></div>
+
+                                                    <div className="flex-1 py-8">
+                                                        <div className="flex items-center gap-3 mb-6">
+                                                            <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center">
+                                                                <Camera className="w-4 h-4 text-slate-500" />
+                                                            </div>
+                                                            <div>
+                                                                <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest">Arrival Condition Photos</h4>
+                                                                <p className="text-[10px] font-bold text-slate-500 mt-0.5">Verified before dispatch</p>
+                                                            </div>
+                                                        </div>
+
+                                                        {(t.images?.length > 0) ? (
+                                                            <div className="flex flex-wrap gap-4">
+                                                                {t.images.map((img: any) => (
+                                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative w-32 h-32 rounded-xl overflow-hidden border-2 border-white shadow-md hover:shadow-xl transition-all group cursor-pointer bg-slate-100 shrink-0">
+                                                                        <img src={img.imageUrl} alt="Transfer Photo" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
+                                                                            <span className="text-[9px] font-black text-white uppercase tracking-wider truncate mb-0.5">{img.caption || "Transfer Photo"}</span>
+                                                                            <span className="text-[8px] font-bold text-white/70 uppercase">{new Date(img.uploadedAt).toLocaleDateString()}</span>
+                                                                        </div>
+                                                                    </a>
+                                                                ))}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex items-center gap-3 p-4 rounded-xl border border-dashed border-slate-200 bg-white inline-flex">
+                                                                <Camera className="w-4 h-4 text-slate-300" />
+                                                                <span className="text-xs font-bold text-slate-400">No condition photos uploaded</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </React.Fragment>
                             ))
                         )}
                     </tbody>

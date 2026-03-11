@@ -1,6 +1,6 @@
 ﻿import { useNavigate, useParams } from 'react-router-dom';
 import {
-    ArrowLeft, ClipboardList, Package, Send, Ban, Loader2
+    ArrowLeft, ClipboardList, Package, Send, Ban, Loader2, Camera
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
@@ -158,33 +158,60 @@ const RequestDetail = () => {
                         <div className="p-8 text-center text-slate-400 font-bold text-sm">No items in this request</div>
                     ) : (
                         request.items?.map((item: any) => (
-                            <div key={item.id} className="p-5 flex items-center justify-between hover:bg-slate-50/60 transition-colors">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
-                                        <Package className="w-5 h-5 text-primary-500" />
+                            <div key={item.id} className="hover:bg-slate-50/60 transition-colors">
+                                <div className="p-5 flex items-center justify-between">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
+                                            <Package className="w-5 h-5 text-primary-500" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-black text-slate-900">{item.assetName || `Asset #${item.assetMasterId}`}</p>
+                                            {item.assetNumber && (
+                                                <p className="text-[10px] font-bold text-slate-500 mt-0.5">{item.assetNumber}</p>
+                                            )}
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-black text-slate-900">{item.assetName || `Asset #${item.assetMasterId}`}</p>
-                                        {item.assetNumber && (
-                                            <p className="text-[10px] font-bold text-slate-500 mt-0.5">{item.assetNumber}</p>
+                                    <div className="text-right space-y-1">
+                                        <p className="text-xs font-bold text-slate-500">
+                                            Requested: <span className="text-slate-900 font-black">{item.requestedQuantity}</span>
+                                        </p>
+                                        {item.approvedQuantity != null && (
+                                            <p className="text-xs font-bold text-slate-500">
+                                                Approved: <span className="text-emerald-600 font-black">{item.approvedQuantity}</span>
+                                            </p>
+                                        )}
+                                        {item.fulfilledQuantity > 0 && (
+                                            <p className="text-xs font-bold text-slate-500">
+                                                Fulfilled: <span className="text-primary-600 font-black">{item.fulfilledQuantity}</span>
+                                            </p>
                                         )}
                                     </div>
                                 </div>
-                                <div className="text-right space-y-1">
-                                    <p className="text-xs font-bold text-slate-500">
-                                        Requested: <span className="text-slate-900 font-black">{item.requestedQuantity}</span>
-                                    </p>
-                                    {item.approvedQuantity != null && (
-                                        <p className="text-xs font-bold text-slate-500">
-                                            Approved: <span className="text-emerald-600 font-black">{item.approvedQuantity}</span>
-                                        </p>
-                                    )}
-                                    {item.fulfilledQuantity > 0 && (
-                                        <p className="text-xs font-bold text-slate-500">
-                                            Fulfilled: <span className="text-primary-600 font-black">{item.fulfilledQuantity}</span>
-                                        </p>
-                                    )}
-                                </div>
+
+                                {/* Display Post-Transfer Images for Branch Users */}
+                                {(item.transferImages?.length || 0) > 0 && (
+                                    <div className="px-5 pb-5">
+                                        <div className="pt-4 border-t border-slate-100">
+                                            <div className="flex items-center justify-between mb-3">
+                                                <div className="flex items-center gap-2">
+                                                    <Camera className="w-4 h-4 text-slate-400" />
+                                                    <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Arrival Condition / Transfer Photos</h4>
+                                                </div>
+                                                <span className="text-[9px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{item.transferImages.length} Photos</span>
+                                            </div>
+                                            <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+                                                {item.transferImages.map((img: any) => (
+                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative shrink-0 w-28 h-28 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                                        <img src={img.imageUrl} alt="Transfer Condition" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                                            <span className="text-[9px] font-bold text-white uppercase truncate">{new Date(img.uploadedAt).toLocaleDateString()}</span>
+                                                        </div>
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         ))
                     )}
@@ -218,7 +245,7 @@ const RequestDetail = () => {
                     </>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 

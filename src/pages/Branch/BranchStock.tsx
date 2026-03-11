@@ -1,10 +1,12 @@
 ﻿import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Package, Search, Loader2 } from 'lucide-react';
+import { Package, Search, Loader2, ArrowRight } from 'lucide-react';
 import type { RootState } from '../../store';
 import { useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
 
 const BranchStock = () => {
+    const navigate = useNavigate();
     const { user } = useSelector((state: RootState) => state.auth);
     const branchId = user?.branchId ?? 0;
     const { data: stock, isLoading } = useGetBranchStockQuery(branchId, { skip: !branchId });
@@ -62,15 +64,16 @@ const BranchStock = () => {
                             <th className="px-8 py-5">Asset</th>
                             <th>Available</th>
                             <th>Reserved</th>
+                            <th className="text-right px-8">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
-                            <tr><td colSpan={3} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
+                            <tr><td colSpan={4} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
                         ) : !branchId ? (
-                            <tr><td colSpan={3} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
+                            <tr><td colSpan={4} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
                         ) : filteredStock?.length === 0 ? (
-                            <tr><td colSpan={3} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
+                            <tr><td colSpan={4} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
                         ) : (
                             filteredStock?.map((s: any) => (
                                 <tr key={s.id || s.assetMasterId} className="hover:bg-slate-50/50 transition-colors">
@@ -85,6 +88,14 @@ const BranchStock = () => {
                                     </td>
                                     <td><span className="text-sm font-black text-slate-900">{s.availableQuantity}</span></td>
                                     <td><span className="text-sm font-bold text-slate-500">{s.reservedQuantity || 0}</span></td>
+                                    <td className="px-8 text-right">
+                                        <button
+                                            onClick={() => navigate(`/branch/stock/${s.id || s.assetMasterId}`)}
+                                            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl text-xs font-black uppercase tracking-widest transition-colors"
+                                        >
+                                            View <ArrowRight className="w-3.5 h-3.5" />
+                                        </button>
+                                    </td>
                                 </tr>
                             ))
                         )}
