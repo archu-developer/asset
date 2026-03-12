@@ -14,11 +14,11 @@ import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateRequisitionPage = () => {
     const navigate = useNavigate();
-    const { data: parts } = useGetPartCatalogQuery();
+    const { data: assets } = useGetPartCatalogQuery();
     const [createRequest, { isLoading: isCreating }] = useCreateProcurementRequestMutation();
 
     const [form, setForm] = useState({
-        partMasterId: '' as number | '',
+        assetMasterId: '' as number | '',
         itemDescription: '',
         quantity: 1,
         estimatedCost: 0
@@ -27,11 +27,11 @@ const CreateRequisitionPage = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const part = parts?.find(p => p.id === form.partMasterId);
+            const asset = assets?.find(p => p.id === form.assetMasterId);
             await createRequest({
                 ...form,
-                partMasterId: form.partMasterId || null,
-                itemDescription: form.itemDescription || part?.partName || 'Unknown Item'
+                assetMasterId: form.assetMasterId || null,
+                itemDescription: form.itemDescription || asset?.assetName || 'Unknown Item'
             }).unwrap();
             navigate('/procurement');
         } catch (err) {
@@ -40,7 +40,7 @@ const CreateRequisitionPage = () => {
     };
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
@@ -59,7 +59,7 @@ const CreateRequisitionPage = () => {
                 </div>
             </div>
 
-            <div className="max-w-4xl">
+            <div className="w-full">
                 <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
                     <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
                         <h2 className="text-xl font-black text-slate-900 tracking-tight">Requisition Specifications</h2>
@@ -71,17 +71,17 @@ const CreateRequisitionPage = () => {
                             <div className="space-y-4">
                                 <SearchableSelect
                                     label="Catalog Reference"
-                                    placeholder="Select Part..."
+                                    placeholder="Select Asset..."
                                     options={[
-                                        { id: '', label: 'Manual Entry (Add New Part)' },
-                                        ...(parts?.map(p => ({
+                                        { id: '', label: 'Manual Entry (Add New Asset)' },
+                                        ...(assets?.map(p => ({
                                             id: p.id,
-                                            label: p.partName,
-                                            subLabel: `Ref: ${p.partNumber}`
+                                            label: p.assetName,
+                                            subLabel: `Ref: ${p.assetNumber}`
                                         })) || [])
                                     ]}
-                                    value={form.partMasterId}
-                                    onChange={(val) => setForm({ ...form, partMasterId: val === '' ? '' : Number(val) })}
+                                    value={form.assetMasterId}
+                                    onChange={(val) => setForm({ ...form, assetMasterId: val === '' ? '' : Number(val) })}
                                 />
                             </div>
 
@@ -101,7 +101,7 @@ const CreateRequisitionPage = () => {
                             </div>
                         </div>
 
-                        {!form.partMasterId && (
+                        {!form.assetMasterId && (
                             <div className="space-y-2 animate-in slide-in-from-top-4 duration-300">
                                 <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Description (Required for Ad-hoc)</label>
                                 <input

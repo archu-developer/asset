@@ -32,8 +32,27 @@ import BranchTransfers from './pages/Branch/BranchTransfers';
 import BranchHistory from './pages/Branch/BranchHistory';
 import BranchServiceIntakes from './pages/Branch/BranchServiceIntakes';
 import CreateServiceIntake from './pages/Branch/CreateServiceIntake';
+import BranchAssetDetails from './pages/Branch/BranchAssetDetails';
 import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
 import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
+import EditUser from './pages/Admin/EditUser';
+
+// Insurance Extensions
+import InsuranceExtensionRequests from './pages/Branch/InsuranceExtensionRequests';
+import InsuranceExtensionDetail from './pages/Branch/InsuranceExtensionDetail';
+import AdminInsuranceExtensions from './pages/Admin/AdminInsuranceExtensions';
+import AdminInsuranceExtensionDetail from './pages/Admin/AdminInsuranceExtensionDetail';
+
+// Lifecycle Management
+import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
+import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
+import RentalManagement from './pages/Lifecycle/RentalManagement';
+import CreateRental from './pages/Lifecycle/CreateRental';
+import ReturnRental from './pages/Lifecycle/ReturnRental';
+import BranchRequestReturn from './pages/Lifecycle/BranchRequestReturn';
+import EmiManagement from './pages/Lifecycle/EmiManagement';
+import CreateEmiSchedule from './pages/Lifecycle/CreateEmiSchedule';
+import ApplyPenalty from './pages/Lifecycle/ApplyPenalty';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -45,8 +64,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const HomeRedirect = () => {
-  const { user } = useSelector((state: RootState) => state.auth);
-  if (user?.scope === 'BRANCH') return <Navigate to="/branch/stock" replace />;
+  // Branch and Global users both get the dashboard.
   return <Dashboard />;
 };
 
@@ -85,18 +103,33 @@ function AppRoutes() {
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
 
+        {/* Lifecycle Management (available to both admin and branch) */}
+        <Route path="lifecycle/units" element={<AssetUnitsPage />} />
+        <Route path="lifecycle/units/:id" element={<AssetUnitDetail />} />
+        <Route path="lifecycle/rentals" element={<RentalManagement />} />
+        <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
+        <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />
+        <Route path="lifecycle/rentals/:id/request-return" element={<BranchGuard><BranchRequestReturn /></BranchGuard>} />
+        <Route path="lifecycle/emi" element={<EmiManagement />} />
+        <Route path="lifecycle/emi/create" element={<AdminGuard><CreateEmiSchedule /></AdminGuard>} />
+        <Route path="lifecycle/emi/penalty/:paymentId" element={<AdminGuard><ApplyPenalty /></AdminGuard>} />
+
         {/* Admin (GLOBAL scope) */}
         <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
         <Route path="admin/users/create" element={<AdminGuard><CreateUser /></AdminGuard>} />
+        <Route path="admin/users/edit/:id" element={<AdminGuard><EditUser /></AdminGuard>} />
         <Route path="admin/requests" element={<AdminGuard><RequestReview /></AdminGuard>} />
         <Route path="admin/requests/:id" element={<AdminGuard><RequestReviewDetail /></AdminGuard>} />
         <Route path="admin/transfers" element={<AdminGuard><TransferDashboard /></AdminGuard>} />
         <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
         <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />
         <Route path="admin/service-intakes/:id" element={<AdminGuard><ServiceIntakeDetail /></AdminGuard>} />
+        <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
+        <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
 
         {/* Branch (BRANCH scope) */}
         <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
+        <Route path="branch/stock/:id" element={<BranchGuard><BranchAssetDetails /></BranchGuard>} />
         <Route path="branch/requests" element={<BranchGuard><BranchRequests /></BranchGuard>} />
         <Route path="branch/requests/create" element={<BranchGuard><CreateRequest /></BranchGuard>} />
         <Route path="branch/requests/:id" element={<BranchGuard><RequestDetail /></BranchGuard>} />
@@ -104,6 +137,8 @@ function AppRoutes() {
         <Route path="branch/history" element={<BranchGuard><BranchHistory /></BranchGuard>} />
         <Route path="branch/service-intakes" element={<BranchGuard><BranchServiceIntakes /></BranchGuard>} />
         <Route path="branch/service-intakes/create" element={<BranchGuard><CreateServiceIntake /></BranchGuard>} />
+        <Route path="branch/insurance-extensions" element={<BranchGuard><InsuranceExtensionRequests /></BranchGuard>} />
+        <Route path="branch/insurance-extensions/:id" element={<BranchGuard><InsuranceExtensionDetail /></BranchGuard>} />
       </Route>
     </Routes>
   );

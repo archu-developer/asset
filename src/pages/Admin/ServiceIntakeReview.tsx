@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Wrench, Search, Eye, CheckCircle, XCircle,
@@ -46,7 +46,7 @@ const ServiceIntakeReview = () => {
                 <h1 className="text-3xl font-black text-slate-900 tracking-tight">Service Intakes</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <Wrench className="w-4 h-4 text-primary-500" />
-                    Review damage reports and replace parts
+                    Review damage reports and replace assets
                 </p>
             </div>
 
@@ -120,7 +120,7 @@ const ServiceIntakeReview = () => {
                                                         'bg-slate-50 text-slate-600 border-slate-100'
                                             )}>{intake.priority}</span>
                                         </td>
-                                        <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} parts</span></td>
+                                        <td><span className="text-xs font-bold text-slate-700">{intake.items?.length || 0} assets</span></td>
                                         <td>
                                             <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[intake.status] || 'bg-slate-50 text-slate-600')}>
                                                 {intake.status?.replace(/_/g, ' ')}

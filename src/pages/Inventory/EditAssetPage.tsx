@@ -21,7 +21,7 @@ const EditAssetPage = () => {
     const id = parseInt(assetId || '0');
 
     const { data: asset, isLoading: isAssetLoading } = useGetAssetByIdQuery(id);
-    const { data: part } = useGetPartByIdQuery(asset?.partMasterId, { skip: !asset?.partMasterId });
+    const { data: assetMaster } = useGetPartByIdQuery(asset?.assetMasterId, { skip: !asset?.assetMasterId });
     const [updateAsset] = useUpdateAssetMutation();
 
     const [formData, setFormData] = useState({
@@ -54,7 +54,7 @@ const EditAssetPage = () => {
         setIsSaving(true);
         try {
             await updateAsset({ id, ...formData }).unwrap();
-            navigate(`/inventory/view/${asset.partMasterId}`);
+            navigate(`/inventory/view/${asset.assetMasterId}`);
         } catch (error) {
             console.error('Failed to update asset:', error);
             alert('Failed to update asset details.');
@@ -110,9 +110,9 @@ const EditAssetPage = () => {
                         </div>
                     </div>
                     <div className="md:text-right">
-                        <span className="text-slate-400 font-black uppercase tracking-widest text-[10px]">Associated Master Part</span>
-                        <p className="text-lg font-black mt-1 text-white">{part?.partName}</p>
-                        <p className="text-[10px] text-primary-400 font-mono font-bold mt-1 uppercase">{part?.partNumber}</p>
+                        <span className="text-slate-400 font-black uppercase tracking-widest text-[10px]">Associated Master Asset</span>
+                        <p className="text-lg font-black mt-1 text-white">{assetMaster?.assetName}</p>
+                        <p className="text-[10px] text-primary-400 font-mono font-bold mt-1 uppercase">{assetMaster?.assetNumber}</p>
                     </div>
                 </div>
             </div>

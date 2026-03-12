@@ -228,7 +228,7 @@ const CreateOrganization = () => {
     }
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -249,7 +249,7 @@ const CreateOrganization = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="max-w-5xl">
+            <form onSubmit={handleSubmit} className="w-full">
                 <div className="ent-card p-8 bg-white space-y-8">
                     {/* Error Alert */}
                     {errors.submit && (

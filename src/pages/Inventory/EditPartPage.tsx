@@ -9,17 +9,17 @@ import {
     IndianRupee
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useGetPartByIdQuery, useUpdatePartMasterMutation } from '../../store/api/inventoryApiSlice';
+import { useGetPartByIdQuery, useUpdateAssetMasterMutation } from '../../store/api/inventoryApiSlice';
 
 const EditPartPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { data: part, isLoading: isFetching, error } = useGetPartByIdQuery(Number(id));
-    const [updatePartMaster, { isLoading: isUpdating }] = useUpdatePartMasterMutation();
+    const { data: asset, isLoading: isFetching, error } = useGetPartByIdQuery(Number(id));
+    const [updateAssetMaster, { isLoading: isUpdating }] = useUpdateAssetMasterMutation();
 
     const [form, setForm] = useState({
-        partNumber: '',
-        partName: '',
+        assetNumber: '',
+        assetName: '',
         category: '',
         compatibleModel: '',
         weightedAverageCost: '',
@@ -29,27 +29,27 @@ const EditPartPage = () => {
     });
 
     useEffect(() => {
-        if (part) {
+        if (asset) {
             setForm({
-                partNumber: part.partNumber || '',
-                partName: part.partName || '',
-                category: (part.category?.name || part.Category?.Name || ''),
-                compatibleModel: (part.compatibleModels || part.CompatibleModels || ''),
-                weightedAverageCost: (part.weightedAverageCost?.toString() || part.WeightedAverageCost?.toString() || '0'),
-                baseSellingPrice: (part.sellingPrice?.toString() || part.SellingPrice?.toString() || '0'),
-                description: (part.description || part.Description || ''),
-                initialQuantity: ((part.branchStocks || part.BranchStocks)?.reduce((acc: number, s: any) => acc + (s.availableQuantity ?? s.AvailableQuantity ?? 0), 0) || 0).toString()
+                assetNumber: asset.assetNumber || '',
+                assetName: asset.assetName || '',
+                category: (asset.category?.name || asset.Category?.Name || ''),
+                compatibleModel: (asset.compatibleModels || asset.CompatibleModels || ''),
+                weightedAverageCost: (asset.weightedAverageCost?.toString() || asset.WeightedAverageCost?.toString() || '0'),
+                baseSellingPrice: (asset.sellingPrice?.toString() || asset.SellingPrice?.toString() || '0'),
+                description: (asset.description || asset.Description || ''),
+                initialQuantity: ((asset.branchStocks || asset.BranchStocks)?.reduce((acc: number, s: any) => acc + (s.availableQuantity ?? s.AvailableQuantity ?? 0), 0) || 0).toString()
             });
         }
-    }, [part]);
+    }, [asset]);
 
     const handleUpdatePart = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await updatePartMaster({
+            await updateAssetMaster({
                 id: Number(id),
-                partNumber: form.partNumber,
-                partName: form.partName,
+                assetNumber: form.assetNumber,
+                assetName: form.assetName,
                 categoryName: form.category,
                 compatibleModels: form.compatibleModel,
                 weightedAverageCost: parseFloat(form.weightedAverageCost) || 0,
@@ -59,7 +59,7 @@ const EditPartPage = () => {
             }).unwrap();
             navigate('/inventory');
         } catch (err) {
-            console.error('Failed to update part:', err);
+            console.error('Failed to update asset:', err);
         }
     };
 
@@ -76,13 +76,13 @@ const EditPartPage = () => {
         return (
             <div className="flex flex-col items-center justify-center h-[60vh] text-red-500">
                 <AlertCircle className="w-12 h-12 mb-4" />
-                <p className="text-sm font-black uppercase tracking-widest">Failed to load part master</p>
+                <p className="text-sm font-black uppercase tracking-widest">Failed to load asset master</p>
             </div>
         );
     }
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
@@ -93,40 +93,40 @@ const EditPartPage = () => {
                         <ArrowLeft className="w-4 h-4" />
                         Back to Catalog
                     </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Edit Master Part</h1>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Edit Master Asset</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-emerald-600" />
-                        Record Modification Protocol / SKU: {part?.partNumber}
+                        Record Modification Protocol / SKU: {asset?.assetNumber}
                     </p>
                 </div>
             </div>
 
-            <div className="max-w-4xl">
+            <div className="w-full">
                 <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
                     <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
                         <h2 className="text-xl font-black text-slate-900 tracking-tight">Modify Specifications</h2>
-                        <p className="text-[10px] text-slate-800 font-bold uppercase tracking-widest mt-1">Update global part metadata and pricing</p>
+                        <p className="text-[10px] text-slate-800 font-bold uppercase tracking-widest mt-1">Update global asset metadata and pricing</p>
                     </div>
 
                     <form onSubmit={handleUpdatePart} className="p-8 space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Part Number *</label>
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Asset Number *</label>
                                 <input
                                     required
                                     type="text"
-                                    value={form.partNumber}
-                                    onChange={(e) => setForm({ ...form, partNumber: e.target.value })}
+                                    value={form.assetNumber}
+                                    onChange={(e) => setForm({ ...form, assetNumber: e.target.value })}
                                     className="w-full h-14 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Part Name *</label>
+                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Asset Name *</label>
                                 <input
                                     required
                                     type="text"
-                                    value={form.partName}
-                                    onChange={(e) => setForm({ ...form, partName: e.target.value })}
+                                    value={form.assetName}
+                                    onChange={(e) => setForm({ ...form, assetName: e.target.value })}
                                     className="w-full h-14 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none"
                                 />
                             </div>
@@ -164,45 +164,47 @@ const EditPartPage = () => {
                                 value={form.description}
                                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                                 className="w-full h-32 p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none resize-none"
-                                placeholder="Enter part description..."
+                                placeholder="Enter asset description..."
                             />
                         </div>
 
-                        <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100">
-                            <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.2em] mb-6">Financial Intelligence Adjustments</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
-                                    <div className="relative">
-                                        <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
-                                        <input
-                                            required
-                                            type="number"
-                                            step="0.01"
-                                            value={form.baseSellingPrice}
-                                            onChange={(e) => setForm({ ...form, baseSellingPrice: e.target.value })}
-                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
-                                        />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100 flex-1">
+                                <h3 className="text-[11px] font-black text-slate-700 uppercase tracking-[0.2em] mb-6">Financial Adjustments</h3>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">MSRP (Selling Price) *</label>
+                                        <div className="relative">
+                                            <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
+                                            <input
+                                                required
+                                                type="number"
+                                                step="0.01"
+                                                value={form.baseSellingPrice}
+                                                onChange={(e) => setForm({ ...form, baseSellingPrice: e.target.value })}
+                                                className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="bg-primary-50/50 rounded-[2rem] p-8 border border-primary-100">
-                            <h3 className="text-[11px] font-black text-primary-400 uppercase tracking-[0.2em] mb-6">Inventory Status</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Current Stock Quantity</label>
-                                    <div className="relative">
-                                        <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
-                                        <input
-                                            type="number"
-                                            value={form.initialQuantity}
-                                            onChange={(e) => setForm({ ...form, initialQuantity: e.target.value })}
-                                            className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
-                                        />
+                            <div className="bg-primary-50/50 rounded-[2rem] p-8 border border-primary-100 flex-1">
+                                <h3 className="text-[11px] font-black text-primary-400 uppercase tracking-[0.2em] mb-6">Inventory Status</h3>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Current Stock Quantity</label>
+                                        <div className="relative">
+                                            <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-500" />
+                                            <input
+                                                type="number"
+                                                value={form.initialQuantity}
+                                                onChange={(e) => setForm({ ...form, initialQuantity: e.target.value })}
+                                                className="w-full h-14 pl-12 pr-4 bg-white border-2 border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all outline-none shadow-sm"
+                                            />
+                                        </div>
+                                        <p className="text-[9px] text-slate-700 font-bold uppercase tracking-wider ml-1 mt-1.5">Note: Updating this will create a Stock Adjustment.</p>
                                     </div>
-                                    <p className="text-[9px] text-slate-700 font-bold uppercase tracking-wider ml-1 mt-1.5">Note: Updating this will create a Stock Adjustment transaction.</p>
                                 </div>
                             </div>
                         </div>

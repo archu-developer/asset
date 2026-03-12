@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+﻿import { useNavigate, useParams } from 'react-router-dom';
 import {
     Building2,
     Phone,
@@ -213,7 +213,7 @@ const BranchDetails = () => {
                             <thead className="bg-[#020617] text-white">
                                 <tr>
                                     <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Asset Code</th>
-                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Part Name</th>
+                                    <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Asset Name</th>
                                     <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Serial Number</th>
                                     <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] opacity-80 text-right">Action</th>
                                 </tr>
@@ -235,8 +235,8 @@ const BranchDetails = () => {
                                                         <Monitor className="w-4 h-4" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-sm font-black text-slate-900 leading-none">{asset.partMaster?.partName}</p>
-                                                        <p className="text-[10px] text-slate-700 font-bold uppercase tracking-tight mt-1">{asset.partMaster?.partNumber}</p>
+                                                        <p className="text-sm font-black text-slate-900 leading-none">{asset.assetMaster?.assetName}</p>
+                                                        <p className="text-[10px] text-slate-700 font-bold uppercase tracking-tight mt-1">{asset.assetMaster?.assetNumber}</p>
                                                     </div>
                                                 </div>
                                             </td>

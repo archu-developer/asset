@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../store/api/authApiSlice';
@@ -68,7 +68,7 @@ const Login = () => {
                             Intelligent Control Over Your <span className="text-primary-500">Asset Network.</span>
                         </h1>
                         <p className="text-slate-700 text-lg leading-relaxed font-medium">
-                            The industry standard for orchestrating, distributing, and optimizing global spare parts inventory. Built for scale, security, and absolute precision.
+                            The industry standard for orchestrating, distributing, and optimizing global spare assets inventory. Built for scale, security, and absolute precision.
                         </p>
                     </div>
 

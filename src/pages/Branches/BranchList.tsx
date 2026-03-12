@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     GitBranch,
@@ -58,7 +58,7 @@ const OrganizationExplorer = () => {
     const stats = [
         { name: 'Service Areas (Districts)', value: districts?.length || 0, icon: MapPin, color: 'text-indigo-600', bg: 'bg-indigo-50' },
         { name: 'Warehouses / Branches', value: branches?.length || 0, icon: GitBranch, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { name: 'Spare Parts Stock', value: dashboardData?.totalUnitsInStock?.toLocaleString() || '0', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
+        { name: 'Assets Stock', value: dashboardData?.totalUnitsInStock?.toLocaleString() || '0', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
     ];
 
     const handleDeleteClick = (id: number, name: string, type: 'branch' | 'district' = 'branch') => {

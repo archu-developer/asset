@@ -3,11 +3,11 @@ import { apiSlice } from './apiSlice';
 export const inventoryFinancialsApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getInventoryValuation: builder.query<{ inventoryValue: number }, number>({
-            query: (partMasterId) => `/inventory-financials/part/${partMasterId}/valuation`,
+            query: (assetMasterId) => `/inventory-financials/asset/${assetMasterId}/valuation`,
             providesTags: ['Financial'],
         }),
         getPartProfitMargin: builder.query<{ profitMarginPercentage: number }, number>({
-            query: (partMasterId) => `/inventory-financials/part/${partMasterId}/margin`,
+            query: (assetMasterId) => `/inventory-financials/asset/${assetMasterId}/margin`,
             providesTags: ['Financial'],
         }),
         recordScrapping: builder.mutation({
@@ -25,7 +25,12 @@ export const inventoryFinancialsApiSlice = apiSlice.injectEndpoints({
         getInventoryFinancialDashboard: builder.query<any, void>({
             query: () => '/inventory-financials/dashboard-summary',
             providesTags: ['Financial'],
-            keepUnusedDataFor: 0, // Don't cache unused data
+            keepUnusedDataFor: 0,
+        }),
+        getInsuranceExpiryAlerts: builder.query<any[], void>({
+            query: () => '/inventory-financials/insurance-expiry-alerts',
+            providesTags: ['Financial'],
+            keepUnusedDataFor: 0,
         }),
     }),
 });
@@ -36,4 +41,5 @@ export const {
     useRecordScrappingMutation,
     useGetDailyInventorySalesQuery,
     useGetInventoryFinancialDashboardQuery,
+    useGetInsuranceExpiryAlertsQuery,
 } = inventoryFinancialsApiSlice;

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Truck, Search, Plus, ArrowRight, Loader2, CheckCircle,
-    Clock, Package, ArrowUpRight
+    Clock, Package, ArrowUpRight, Camera
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { getImageUrl } from '../../utils/imageUrl';
 import { useToast } from '../../context/ToastContext';
 import {
     useGetAllTransfersQuery,
@@ -25,6 +26,9 @@ const TransferDashboard = () => {
     const { addToast } = useToast();
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('ALL');
+    const [expandedId, setExpandedId] = useState<number | null>(null);
+
+    const toggleRow = (id: number) => setExpandedId(prev => prev === id ? null : id);
 
     const handleDispatch = async (id: number, e: React.MouseEvent) => {
         e.stopPropagation();
@@ -37,8 +41,8 @@ const TransferDashboard = () => {
     };
 
     const filteredTransfers = transfers?.filter((t: any) => {
-        const matchSearch = t.partName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            t.partNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        const matchSearch = t.assetName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            t.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             t.sourceBranchName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             t.targetBranchName?.toLowerCase().includes(searchTerm.toLowerCase());
         const matchStatus = statusFilter === 'ALL' || t.status === statusFilter;
@@ -86,7 +90,7 @@ const TransferDashboard = () => {
             <div className="ent-card p-3 bg-slate-50 border-slate-200/60 flex flex-wrap items-center gap-4">
                 <div className="relative flex-1 min-w-[250px]">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-700" />
-                    <input type="text" placeholder="Search by part, branch name..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <input type="text" placeholder="Search by asset, branch name..." className="ent-input pl-11 h-12 bg-white border-transparent focus:border-primary-500 shadow-sm w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="ent-input h-12 w-44">
                     <option value="ALL">All Statuses</option>
@@ -101,7 +105,7 @@ const TransferDashboard = () => {
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Part</th>
+                            <th className="px-8 py-5">Asset</th>
                             <th>Route</th>
                             <th>Qty</th>
                             <th>Type</th>
@@ -117,44 +121,76 @@ const TransferDashboard = () => {
                             <tr><td colSpan={7} className="text-center py-12 text-slate-500 font-bold text-sm">No transfers found</td></tr>
                         ) : (
                             filteredTransfers?.map((t: any) => (
-                                <tr key={t.id} className="hover:bg-slate-50/50 transition-colors">
-                                    <td className="px-8 py-4">
-                                        <p className="text-sm font-black text-slate-900">{t.partName}</p>
-                                        <p className="text-[10px] font-bold text-slate-500 font-mono">{t.partNumber}</p>
-                                    </td>
-                                    <td>
-                                        <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                                            <span>{t.sourceBranchName}</span>
-                                            <ArrowRight className="w-3 h-3 text-primary-500" />
-                                            <span>{t.targetBranchName}</span>
-                                        </div>
-                                    </td>
-                                    <td><span className="text-sm font-black text-slate-900">{t.quantity}</span></td>
-                                    <td>
-                                        <span className={cn("text-[9px] font-black uppercase px-2 py-0.5 rounded border",
-                                            t.transferType === 'ADMIN_ALLOCATION' ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-teal-50 text-teal-600 border-teal-100'
-                                        )}>
-                                            {t.transferType === 'ADMIN_ALLOCATION' ? 'Push' : 'Pull'}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[t.status] || 'bg-slate-50 text-slate-600')}>
-                                            {t.status === 'DISPATCHED' && <Clock className="w-3 h-3 inline mr-1" />}
-                                            {t.status === 'RECEIVED' && <CheckCircle className="w-3 h-3 inline mr-1" />}
-                                            {t.status}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span className="text-[10px] font-bold text-slate-500">{t.dispatchDate ? new Date(t.dispatchDate).toLocaleDateString() : '—'}</span>
-                                    </td>
-                                    <td className="text-right px-8">
-                                        {t.status === 'APPROVED' && (
-                                            <button onClick={(e) => handleDispatch(t.id, e)} disabled={isDispatching} className="flex items-center gap-1 px-3 h-8 bg-indigo-600 text-white text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-indigo-700 transition-colors ml-auto">
-                                                <ArrowUpRight className="w-3 h-3" /> Dispatch
-                                            </button>
-                                        )}
-                                    </td>
-                                </tr>
+                                <>
+                                    <tr key={t.id} onClick={() => toggleRow(t.id)} className={cn("hover:bg-slate-50/50 transition-colors cursor-pointer", expandedId === t.id && 'bg-primary-50/40')}>
+                                        <td className="px-8 py-4">
+                                            <p className="text-sm font-black text-slate-900">{t.assetName}</p>
+                                            <p className="text-[10px] font-bold text-slate-500 font-mono">{t.assetNumber}</p>
+                                        </td>
+                                        <td>
+                                            <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                                                <span>{t.sourceBranchName}</span>
+                                                <ArrowRight className="w-3 h-3 text-primary-500" />
+                                                <span>{t.targetBranchName}</span>
+                                            </div>
+                                        </td>
+                                        <td><span className="text-sm font-black text-slate-900">{t.quantity}</span></td>
+                                        <td>
+                                            <span className={cn("text-[9px] font-black uppercase px-2 py-0.5 rounded border",
+                                                t.transferType === 'ADMIN_ALLOCATION' ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-teal-50 text-teal-600 border-teal-100'
+                                            )}>
+                                                {t.transferType === 'ADMIN_ALLOCATION' ? 'Push' : 'Pull'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span className={cn("text-[10px] font-black uppercase px-2.5 py-1 rounded-full border", statusColors[t.status] || 'bg-slate-50 text-slate-600')}>
+                                                {t.status === 'DISPATCHED' && <Clock className="w-3 h-3 inline mr-1" />}
+                                                {t.status === 'RECEIVED' && <CheckCircle className="w-3 h-3 inline mr-1" />}
+                                                {t.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span className="text-[10px] font-bold text-slate-500">{t.dispatchDate ? new Date(t.dispatchDate).toLocaleDateString() : '—'}</span>
+                                        </td>
+                                        <td>
+                                            {(t.images?.length > 0) ? (
+                                                <span className="flex items-center gap-1 text-[10px] font-black text-primary-600">
+                                                    <Camera className="w-3 h-3" /> {t.images.length}
+                                                </span>
+                                            ) : (
+                                                <span className="text-[10px] text-slate-300 font-bold">—</span>
+                                            )}
+                                        </td>
+                                        <td className="text-right px-8">
+                                            {t.status === 'APPROVED' && (
+                                                <button onClick={(e) => { e.stopPropagation(); handleDispatch(t.id, e); }} disabled={isDispatching} className="flex items-center gap-1 px-3 h-8 bg-indigo-600 text-white text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-indigo-700 transition-colors ml-auto">
+                                                    <ArrowUpRight className="w-3 h-3" /> Dispatch
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                    {/* Expanded image row */}
+                                    {expandedId === t.id && t.images?.length > 0 && (
+                                        <tr className="bg-primary-50/30">
+                                            <td colSpan={8} className="px-8 py-4">
+                                                <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                    <Camera className="w-3.5 h-3.5 text-primary-500" /> Condition Photos at Time of Transfer
+                                                </p>
+                                                <div className="flex gap-3 flex-wrap">
+                                                    {t.images.map((img: any, idx: number) => (
+                                                        <a key={img.id} href={getImageUrl(img.imageUrl)} target="_blank" rel="noreferrer" className="block w-28 h-20 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-primary-400 transition-all shadow-sm group">
+                                                            <img
+                                                                src={getImageUrl(img.imageUrl)}
+                                                                alt={`Condition photo ${idx + 1}`}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                                            />
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
                             ))
                         )}
                     </tbody>

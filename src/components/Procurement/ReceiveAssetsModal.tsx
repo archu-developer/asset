@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { X, Save, Loader2 } from 'lucide-react';
 
 interface AssetCreationDto {
-    partMasterId: number;
+    assetMasterId: number;
     serialNumber: string;
     warrantyProvider?: string;
     warrantyStartDate?: string;
@@ -40,7 +40,7 @@ const ReceiveAssetsModal: React.FC<ReceiveAssetsModalProps> = ({
         if (isOpen && procurementRequest) {
             const qty = procurementRequest.quantity || 1;
             const initialAssets = Array.from({ length: qty }).map(() => ({
-                partMasterId: procurementRequest.partMasterId || 0,
+                assetMasterId: procurementRequest.assetMasterId || 0,
                 serialNumber: '',
                 warrantyProvider: '',
                 warrantyStartDate: '',

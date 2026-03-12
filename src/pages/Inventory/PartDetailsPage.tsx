@@ -13,8 +13,8 @@ import {
 import {
     useGetPartByIdQuery,
     useGetInventoryHistoryQuery,
-    useDeletePartMasterMutation,
-    useGetAssetsQuery
+    useDeleteAssetMasterMutation,
+    useGetAssetUnitsQuery
 } from '../../store/api/inventoryApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
@@ -24,19 +24,16 @@ import ConfirmationModal from '../../components/ConfirmationModal';
 const PartDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const partId = parseInt(id || '0');
+    const assetId = parseInt(id || '0');
 
-    const { data: part, isLoading: isPartLoading } = useGetPartByIdQuery(partId);
-    const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ partMasterId: partId });
-    const { data: valuation } = useGetInventoryValuationQuery(partId);
-    const [deletePartMaster] = useDeletePartMasterMutation();
+    const { data: asset, isLoading: isPartLoading } = useGetPartByIdQuery(assetId);
+    const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ assetMasterId: assetId });
+    const { data: valuation } = useGetInventoryValuationQuery(assetId);
+    const [deleteAssetMaster] = useDeleteAssetMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const { data: allAssets, isLoading: isAssetsLoading } = useGetAssetsQuery({ partMasterId: partId });
+    const { data: assets, isLoading: isAssetsLoading } = useGetAssetUnitsQuery(assetId);
     const { data: branches } = useGetBranchesQuery();
-
-    // Filter assets to ensure they belong to this part master
-    const assets = allAssets?.filter((a: any) => a.partMasterId === partId);
 
     const getBranchName = (id: number) => {
         return branches?.find(b => b.id === id)?.name || `Branch #${id}`;
@@ -44,11 +41,11 @@ const PartDetailsPage = () => {
 
     const handleDelete = async () => {
         try {
-            await deletePartMaster(partId).unwrap();
+            await deleteAssetMaster(assetId).unwrap();
             navigate('/inventory');
         } catch (err) {
-            console.error('Failed to delete part:', err);
-            alert('Failed to delete part. It might be in use by stock or invoices.');
+            console.error('Failed to delete asset:', err);
+            alert('Failed to delete asset. It might be in use by stock or invoices.');
         } finally {
             setIsDeleteModalOpen(false);
         }
@@ -57,7 +54,7 @@ const PartDetailsPage = () => {
     if (isPartLoading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">Synchronizing Part Metadata...</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">Synchronizing Asset Metadata...</div>
             </div>
         );
     }
@@ -74,15 +71,15 @@ const PartDetailsPage = () => {
                         <ArrowLeft className="w-4 h-4" />
                         Back to Catalog
                     </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">{part?.partName}</h1>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">{asset?.assetName}</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
-                        Master Resource Ledger / Part Intelligence Node
+                        Master Resource Ledger / Asset Intelligence Node
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button
-                        onClick={() => navigate(`/inventory/edit/${partId}`)}
+                        onClick={() => navigate(`/inventory/edit/${assetId}`)}
                         className="flex items-center gap-2 h-11 px-6 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-950 uppercase tracking-widest hover:border-primary-500 transition-colors"
                     >
                         <Edit className="w-4 h-4" /> Edit Master
@@ -107,9 +104,9 @@ const PartDetailsPage = () => {
                                 <QrCode className="w-12 h-12 text-white" />
                             </div>
                             <div>
-                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{part?.partNumber}</span>
-                                <h2 className="text-3xl font-black tracking-tight mt-1">{part?.partName}</h2>
-                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{part?.category?.name} / Compatible: {part?.compatibleModels}</p>
+                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{asset?.assetNumber}</span>
+                                <h2 className="text-3xl font-black tracking-tight mt-1">{asset?.assetName}</h2>
+                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
                             </div>
                         </div>
                     </div>
@@ -123,8 +120,19 @@ const PartDetailsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="ent-card p-8 bg-emerald-50/50 border-emerald-100">
                                 <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Network Valuation (Total)</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">₹{valuation?.inventoryValue?.toLocaleString() || '0.00'}</p>
-                                <p className="text-[10px] text-slate-800 mt-2 font-bold italic">Total retail asset value based on Global Quantity</p>
+                                <p className="text-3xl font-black text-slate-950 tabular-nums">
+                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(valuation?.inventoryValue || 0)}
+                                </p>
+                                <p className="text-[10px] text-slate-800 mt-2 font-bold italic">Total retail value based on Global Quantity × MSRP</p>
+                            </div>
+                            <div className="ent-card p-8 bg-slate-50/50 border-slate-100">
+                                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-2">MSRP / Unit Cost (WAC)</p>
+                                <p className="text-3xl font-black text-slate-950 tabular-nums">
+                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.sellingPrice || 0)}
+                                </p>
+                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">
+                                    Cost: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.weightedAverageCost || 0)}
+                                </p>
                             </div>
                         </div>
                     </section>
@@ -138,7 +146,7 @@ const PartDetailsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Internal ID</div>
-                                <p className="text-sm font-black font-mono tracking-tight">PM-{part?.id?.toString().padStart(5, '0')}</p>
+                                <p className="text-sm font-black font-mono tracking-tight">PM-{asset?.id?.toString().padStart(5, '0')}</p>
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Reorder Point</div>
@@ -146,7 +154,7 @@ const PartDetailsPage = () => {
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Stock</div>
-                                <p className="text-sm font-black tracking-tight">{part?.minimumStockLevel || 10} Units</p>
+                                <p className="text-sm font-black tracking-tight">{asset?.minimumStockLevel || 10} Units</p>
                             </div>
                         </div>
                     </section>
@@ -195,17 +203,17 @@ const PartDetailsPage = () => {
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-l-xl border-l border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center font-mono text-[10px] font-black text-primary-500">
-                                                            {asset.assetCode.split('-').pop()}
+                                                            {asset.id.toString().padStart(3, '0')}
                                                         </div>
                                                         <div>
                                                             <p className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{asset.serialNumber}</p>
-                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">{asset.assetCode}</p>
+                                                            <p className="text-[9px] font-bold text-slate-500 font-mono italic">UNIT-ID: {asset.id}</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.warrantyProvider}</p>
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">Standard Warranty</p>
                                                         <p className="text-[9px] font-bold text-slate-500">
                                                             Exp: {asset.warrantyEndDate ? new Date(asset.warrantyEndDate).toLocaleDateString() : 'N/A'}
                                                         </p>
@@ -213,13 +221,20 @@ const PartDetailsPage = () => {
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{asset.insuranceProvider}</p>
-                                                        <p className="text-[9px] font-bold text-slate-500 font-mono">#{asset.insurancePolicyNumber}</p>
+                                                        <p className="text-[10px] font-black text-slate-800 uppercase tracking-tight">Active Policy</p>
+                                                        <p className="text-[9px] font-bold text-slate-500 font-mono">
+                                                            {asset.insurancePolicyNumber ? `#${asset.insurancePolicyNumber}` : 'NOT INSURED'}
+                                                        </p>
+                                                        {asset.insuranceEndDate && (
+                                                            <p className="text-[8px] font-bold text-slate-400 uppercase">
+                                                                Exp: {new Date(asset.insuranceEndDate).toLocaleDateString()}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <span className="text-[9px] font-black bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-700 uppercase tracking-tighter shadow-sm group-hover:border-primary-200 group-hover:text-primary-600 transition-colors">
-                                                        {getBranchName(asset.currentLocationId)}
+                                                        {getBranchName(asset.branchId)}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 text-right transition-all">
@@ -238,6 +253,64 @@ const PartDetailsPage = () => {
                             </table>
                         </div>
                     </section>
+                    {/* Protection History Section */}
+                    {assets?.map((assetUnit: any) => (
+                        ((assetUnit.insuranceHistories?.length || 0) > 0 || (assetUnit.warrantyHistories?.length || 0) > 0) && (
+                            <section key={`history-${assetUnit.id}`} className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm mt-8">
+                                <div className="flex items-center gap-3 mb-8">
+                                    <Shield className="w-4 h-4 text-emerald-600" />
+                                    <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Protection History / {assetUnit.serialNumber}</h3>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    {/* Insurance History */}
+                                    {(assetUnit.insuranceHistories?.length || 0) > 0 && (
+                                        <div className="space-y-4">
+                                            <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-2">Insurance Archives</h4>
+                                            <div className="space-y-3">
+                                                {assetUnit.insuranceHistories
+                                                    .slice()
+                                                    .sort((a: any, b: any) => new Date(b.archivedAt).getTime() - new Date(a.archivedAt).getTime())
+                                                    .map((h: any) => (
+                                                        <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className="text-[11px] font-black text-slate-900">{h.insuranceProvider}</span>
+                                                                <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                            </div>
+                                                            <p className="text-[10px] font-mono text-primary-600">#{h.insurancePolicyNumber}</p>
+                                                            <p className="text-[9px] text-slate-500 mt-1">
+                                                                {h.insuranceStartDate ? new Date(h.insuranceStartDate).toLocaleDateString() : 'N/A'} - {h.insuranceEndDate ? new Date(h.insuranceEndDate).toLocaleDateString() : 'N/A'}
+                                                            </p>
+                                                        </div>
+                                                    ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {/* Warranty History */}
+                                    {(assetUnit.warrantyHistories?.length || 0) > 0 && (
+                                        <div className="space-y-4">
+                                            <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-2">Warranty Archives</h4>
+                                            <div className="space-y-3">
+                                                {assetUnit.warrantyHistories
+                                                    .slice()
+                                                    .sort((a: any, b: any) => new Date(b.archivedAt).getTime() - new Date(a.archivedAt).getTime())
+                                                    .map((h: any) => (
+                                                        <div key={h.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className="text-[11px] font-black text-slate-900">{h.warrantyProvider}</span>
+                                                                <span className="text-[9px] font-bold text-slate-500 uppercase">{new Date(h.archivedAt).toLocaleDateString()}</span>
+                                                            </div>
+                                                            <p className="text-[9px] text-slate-500 mt-1">
+                                                                {h.warrantyStartDate ? new Date(h.warrantyStartDate).toLocaleDateString() : 'N/A'} - {h.warrantyEndDate ? new Date(h.warrantyEndDate).toLocaleDateString() : 'N/A'}
+                                                            </p>
+                                                        </div>
+                                                    ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </section>
+                        )
+                    ))}
                 </div>
 
                 {/* Right Column: Transaction History */}
@@ -278,8 +351,8 @@ const PartDetailsPage = () => {
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDelete}
-                title="Delete Part"
-                message={`Are you sure you want to delete "${part?.partName}"? This will remove it from the global catalog and all associated stock records.`}
+                title="Delete Asset"
+                message={`Are you sure you want to delete "${asset?.assetName}"? This will remove it from the global catalog and all associated stock records.`}
                 confirmText="Permanently Delete"
             />
         </div>

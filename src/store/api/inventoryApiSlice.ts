@@ -1,10 +1,10 @@
-import { apiSlice } from './apiSlice';
+﻿import { apiSlice } from './apiSlice';
 
 export const inventoryApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getPartCatalog: builder.query<any[], void>({
             query: () => '/inventory/catalog',
-            providesTags: ['PartMaster', 'Stock'],
+            providesTags: ['AssetMaster', 'Stock'],
         }),
         getBranchStock: builder.query<any[], number>({
             query: (branchId) => `/inventory/stock/${branchId}`,
@@ -16,49 +16,49 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
         }),
         getPartById: builder.query<any, number>({
             query: (id) => `/inventory/catalog/${id}`,
-            providesTags: (_result, _error, id) => [{ type: 'PartMaster', id }],
+            providesTags: (_result, _error, id) => [{ type: 'AssetMaster', id }],
         }),
         getAssetById: builder.query<any, number>({
             query: (id) => `/assets/id/${id}`,
             providesTags: (_result, _error, id) => [{ type: 'Assets', id }],
         }),
-        createPartMaster: builder.mutation({
+        createAssetMaster: builder.mutation({
             query: (newPart) => ({
                 url: '/inventory/catalog',
                 method: 'POST',
                 body: newPart,
             }),
-            invalidatesTags: ['PartMaster'],
+            invalidatesTags: ['AssetMaster'],
         }),
-        updatePartMaster: builder.mutation({
+        updateAssetMaster: builder.mutation({
             query: ({ id, ...patch }) => ({
                 url: `/inventory/catalog/${id}`,
                 method: 'PUT',
                 body: { id, ...patch },
             }),
-            invalidatesTags: (_result, _error, { id }) => [{ type: 'PartMaster', id }, 'PartMaster'],
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'AssetMaster', id }, 'AssetMaster'],
         }),
-        deletePartMaster: builder.mutation({
+        deleteAssetMaster: builder.mutation({
             query: (id) => ({
                 url: `/inventory/catalog/${id}`,
                 method: 'DELETE',
             }),
-            invalidatesTags: ['PartMaster'],
+            invalidatesTags: ['AssetMaster'],
         }),
-        getInventoryHistory: builder.query<any[], { partMasterId: number; branchId?: number }>({
-            query: ({ partMasterId, branchId }) => ({
-                url: `/inventory/history/${partMasterId}`,
+        getInventoryHistory: builder.query<any[], { assetMasterId: number; branchId?: number }>({
+            query: ({ assetMasterId, branchId }) => ({
+                url: `/inventory/history/${assetMasterId}`,
                 params: { branchId },
             }),
-            providesTags: (_result, _error, { partMasterId }) => [{ type: 'PartMaster', id: `HISTORY-${partMasterId}` }],
+            providesTags: (_result, _error, { assetMasterId }) => [{ type: 'AssetMaster', id: `HISTORY-${assetMasterId}` }],
         }),
-        getAssets: builder.query<any[], { locationType?: number; locationId?: number; partMasterId?: number } | void>({
+        getAssets: builder.query<any[], { locationType?: number; locationId?: number; assetMasterId?: number } | void>({
             query: (params) => ({
                 url: '/assets',
                 params: {
                     locationType: params?.locationType,
                     locationId: params?.locationId,
-                    partMasterId: params?.partMasterId
+                    assetMasterId: params?.assetMasterId
                 },
             }),
             providesTags: ['Assets'],
@@ -79,6 +79,14 @@ export const inventoryApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: (_result, _error, { id }) => [{ type: 'Assets', id }, 'Assets'],
         }),
+        getAssetUnits: builder.query<any[], number>({
+            query: (assetMasterId) => `/assets/units/${assetMasterId}`,
+            providesTags: ['Assets'],
+        }),
+        getAssetUnitImages: builder.query<any[], { assetMasterId: number; branchId: number }>({
+            query: ({ assetMasterId, branchId }) => `/assets/units/${assetMasterId}/images?branchId=${branchId}`,
+            providesTags: ['Assets'],
+        }),
     }),
 });
 
@@ -87,12 +95,14 @@ export const {
     useGetBranchStockQuery,
     useGetAllStockQuery,
     useGetPartByIdQuery,
-    useCreatePartMasterMutation,
-    useUpdatePartMasterMutation,
-    useDeletePartMasterMutation,
+    useCreateAssetMasterMutation,
+    useUpdateAssetMasterMutation,
+    useDeleteAssetMasterMutation,
     useGetInventoryHistoryQuery,
     useGetAssetsQuery,
     useGetAssetByIdQuery,
     useTransferAssetsMutation,
     useUpdateAssetMutation,
+    useGetAssetUnitsQuery,
+    useGetAssetUnitImagesQuery,
 } = inventoryApiSlice;

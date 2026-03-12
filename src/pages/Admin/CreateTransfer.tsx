@@ -1,35 +1,46 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2 } from 'lucide-react';
-import { useCreateTransferMutation } from '../../store/api/transferApiSlice';
+import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2, Camera, X } from 'lucide-react';
+import { useCreateTransferMutation, useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
+import { useGetPartCatalogQuery, useGetAssetUnitsQuery } from '../../store/api/inventoryApiSlice';
 import { useToast } from '../../context/ToastContext';
 import SearchableSelect from '../../components/common/SearchableSelect';
+import { cn } from '../../utils/cn';
 
 interface TransferItem {
-    partMasterId: number;
+    assetMasterId: number;
     quantity: number;
+    assetUnitIds: number[];
 }
+
+interface ImagePreview {
+    file: File;
+    url: string;
+}
+
+const MAX_IMAGES = 5;
 
 const CreateTransfer = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: branches } = useGetBranchesQuery();
-    const { data: parts } = useGetPartCatalogQuery();
+    const { data: assets } = useGetPartCatalogQuery();
     const [createTransfer, { isLoading }] = useCreateTransferMutation();
+    const [uploadImages, { isLoading: isUploading }] = useUploadTransferImagesMutation();
 
     const [sourceBranchId, setSourceBranchId] = useState<number>(0);
     const [targetBranchId, setTargetBranchId] = useState<number>(0);
     const [remarks, setRemarks] = useState('');
-    const [items, setItems] = useState<TransferItem[]>([{ partMasterId: 0, quantity: 1 }]);
+    const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
+    const [imagePreviews, setImagePreviews] = useState<Record<string, ImagePreview[]>>({}); // Key: "itemIndex-unitId" (unitId=0 for global)
 
-    // Attempt to identify the Admin/Source branch automatically
+    // RK BAJAJ is ALWAYS the source — find main warehouse by org type
     const adminBranch = branches?.find(b =>
-        b.name.toLowerCase().includes('rk bajaj') ||
-        b.name.toLowerCase().includes('admin') ||
-        b.name.toLowerCase().includes('central')
-    ) || branches?.[0];
+        b.organizationType?.toLowerCase() === 'mainbranch' ||
+        b.organizationType?.toLowerCase() === 'main' ||
+        b.organizationType?.toLowerCase() === 'warehouse'
+    ) || branches?.find(b => b.name.toLowerCase().includes('rk bajaj')) || branches?.[0];
 
     useEffect(() => {
         if (adminBranch && sourceBranchId === 0) {
@@ -38,17 +49,53 @@ const CreateTransfer = () => {
     }, [adminBranch, sourceBranchId]);
 
     const addItem = () => {
-        setItems([...items, { partMasterId: 0, quantity: 1 }]);
+        setItems([...items, { assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
     };
 
     const removeItem = (index: number) => {
         setItems(items.filter((_, i) => i !== index));
     };
 
-    const updateItem = (index: number, field: keyof TransferItem, value: number) => {
+    const updateItem = (index: number, field: keyof TransferItem, value: any) => {
         const updated = [...items];
         updated[index] = { ...updated[index], [field]: value };
+        // Reset units if asset master changes
+        if (field === 'assetMasterId') {
+            updated[index].assetUnitIds = [];
+        }
         setItems(updated);
+    };
+
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number, unitId: number) => {
+        const files = Array.from(e.target.files || []);
+        const key = `${itemIndex}-${unitId}`;
+        const currentPreviews = imagePreviews[key] || [];
+
+        if (currentPreviews.length + files.length > MAX_IMAGES) {
+            addToast(`Maximum ${MAX_IMAGES} images allowed per unit`, 'error');
+            return;
+        }
+
+        const newPreviews: ImagePreview[] = files.map(file => ({
+            file,
+            url: URL.createObjectURL(file),
+        }));
+
+        setImagePreviews(prev => ({
+            ...prev,
+            [key]: [...currentPreviews, ...newPreviews]
+        }));
+        if (e.target) e.target.value = '';
+    };
+
+    const removeImage = (itemIndex: number, unitId: number, imageIndex: number) => {
+        const key = `${itemIndex}-${unitId}`;
+        setImagePreviews(prev => {
+            const current = [...(prev[key] || [])];
+            URL.revokeObjectURL(current[imageIndex].url);
+            current.splice(imageIndex, 1);
+            return { ...prev, [key]: current };
+        });
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -62,24 +109,169 @@ const CreateTransfer = () => {
             addToast('Source and target cannot be the same branch', 'error');
             return;
         }
-        const validItems = items.filter((i) => i.partMasterId > 0 && i.quantity > 0);
+        const validItems = items.filter((i) => i.assetMasterId > 0 && i.assetUnitIds.length > 0);
         if (validItems.length === 0) {
-            addToast('Add at least one valid item', 'error');
+            addToast('Add at least one valid item with selected units', 'error');
             return;
         }
 
         try {
-            await createTransfer({
+            const result: any = await createTransfer({
                 sourceBranchId,
                 targetBranchId,
                 remarks: remarks || undefined,
-                items: validItems,
+                items: validItems.map(i => ({
+                    assetMasterId: i.assetMasterId,
+                    quantity: i.assetUnitIds.length,
+                    assetUnitIds: i.assetUnitIds
+                })),
             }).unwrap();
-            addToast('Transfer created and dispatched', 'success');
+
+            // Handle Image Uploads for each Unit
+            if (result?.transfers?.length > 0) {
+                for (let i = 0; i < validItems.length; i++) {
+                    const item = validItems[i];
+                    const originalIndex = items.indexOf(item);
+                    const transferId = result.transfers[i]?.id;
+                    if (!transferId) continue;
+
+                    // Upload unit-specific images
+                    for (const unitId of item.assetUnitIds) {
+                        const key = `${originalIndex}-${unitId}`;
+                        const previews = imagePreviews[key] || [];
+                        if (previews.length > 0) {
+                            try {
+                                await uploadImages({
+                                    transferId,
+                                    files: previews.map(p => p.file),
+                                    assetUnitId: unitId
+                                }).unwrap();
+                            } catch (err) {
+                                console.error(`Failed to upload images for unit ${unitId}`, err);
+                            }
+                        }
+                    }
+
+                    // Global images for this item's transfer
+                    const globalKey = `${originalIndex}-0`;
+                    const globalPreviews = imagePreviews[globalKey] || [];
+                    if (globalPreviews.length > 0) {
+                        try {
+                            await uploadImages({
+                                transferId,
+                                files: globalPreviews.map(p => p.file)
+                            }).unwrap();
+                        } catch (err) {
+                            console.error(`Failed to upload global images for transfer ${transferId}`, err);
+                        }
+                    }
+                }
+            }
+
+            addToast('Serialized units transferred and condition records updated', 'success');
             navigate('/admin/transfers');
         } catch (err: any) {
             addToast(err?.data?.message || err?.data || 'Transfer failed', 'error');
         }
+    };
+
+    const isTargetSubBranch = targetBranchId > 0;
+
+    const UnitPicker = ({
+        assetMasterId,
+        branchId,
+        selectedUnitIds,
+        onToggleUnit
+    }: {
+        assetMasterId: number;
+        branchId: number;
+        selectedUnitIds: number[];
+        onToggleUnit: (id: number) => void;
+    }) => {
+        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(assetMasterId, { skip: !assetMasterId || !branchId });
+        const branchUnits = units?.filter((u: any) => u.branchId === branchId && u.status === 'Available') || [];
+
+        if (isUnitsLoading) return <div className="p-4 flex justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary-500" /></div>;
+        if (!assetMasterId) return null;
+
+        return (
+            <div className="mt-4 p-4 bg-white border border-slate-200 rounded-xl space-y-3 shadow-sm animate-fade-in">
+                <div className="flex justify-between items-center px-1">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Select Available Units</h4>
+                    <span className="text-[9px] font-black bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full">{selectedUnitIds.length} Selected</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1 custom-scrollbar">
+                    {branchUnits.length === 0 ? (
+                        <p className="col-span-2 text-[10px] text-slate-400 font-bold italic py-2">No available units found at source branch.</p>
+                    ) : branchUnits.map((u: any) => (
+                        <label key={u.id} className={cn(
+                            "flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all active:scale-[0.98]",
+                            selectedUnitIds.includes(u.id) ? "bg-primary-50 border-primary-500 shadow-sm shadow-primary-500/10" : "bg-slate-50 border-transparent hover:border-slate-200"
+                        )}>
+                            <input
+                                type="checkbox"
+                                className="hidden"
+                                checked={selectedUnitIds.includes(u.id)}
+                                onChange={() => onToggleUnit(u.id)}
+                            />
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[10px] font-black text-slate-900 truncate">{u.serialNumber}</p>
+                                <p className="text-[8px] font-bold text-slate-500 font-mono">ID: {u.id}</p>
+                            </div>
+                            {selectedUnitIds.includes(u.id) && <div className="w-4 h-4 bg-primary-500 rounded-full flex items-center justify-center"><Plus className="w-2.5 h-2.5 text-white rotate-45" /></div>}
+                        </label>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const UnitImageSection = ({ itemIndex, unitId, unitName }: { itemIndex: number, unitId: number, unitName: string }) => {
+        const key = `${itemIndex}-${unitId}`;
+        const previews = imagePreviews[key] || [];
+
+        return (
+            <div className="mt-4 p-4 bg-slate-50/50 border border-slate-100 rounded-xl space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Camera className="w-3.5 h-3.5 text-primary-500" />
+                        <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Condition: {unitName}</h5>
+                    </div>
+                    <span className={cn(
+                        "text-[9px] font-black px-2 py-0.5 rounded-full",
+                        previews.length >= MAX_IMAGES ? "bg-orange-100 text-orange-600" : "bg-slate-200 text-slate-500"
+                    )}>
+                        {previews.length}/{MAX_IMAGES}
+                    </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                    {previews.map((preview, idx) => (
+                        <div key={idx} className="relative w-16 h-16 rounded-lg overflow-hidden border-2 border-white shadow-sm group">
+                            <img src={preview.url} className="w-full h-full object-cover" />
+                            <button
+                                type="button"
+                                onClick={() => removeImage(itemIndex, unitId, idx)}
+                                className="absolute inset-0 bg-red-500/80 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                            >
+                                <X className="w-3 h-3" />
+                            </button>
+                        </div>
+                    ))}
+                    {previews.length < MAX_IMAGES && (
+                        <label className="w-16 h-16 rounded-lg bg-white border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-all group">
+                            <Plus className="w-4 h-4 text-slate-400 group-hover:text-primary-500" />
+                            <input
+                                type="file"
+                                className="hidden"
+                                onChange={(e) => handleImageSelect(e, itemIndex, unitId)}
+                                multiple
+                            />
+                        </label>
+                    )}
+                </div>
+            </div>
+        );
     };
 
     return (
@@ -98,21 +290,23 @@ const CreateTransfer = () => {
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
                     <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
-                        {/* Source Selection */}
+                        {/* Source — Always RK BAJAJ */}
                         <div className="space-y-3 w-full">
-                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source Branch (Origin)</label>
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source (Fixed)</label>
                             {adminBranch ? (
-                                <div className="h-14 bg-slate-50 border-2 border-primary-500/20 rounded-2xl px-6 flex items-center gap-4 group transition-all shadow-sm shadow-primary-500/5 hover:border-primary-500/40 cursor-default">
-                                    <Building2 className="w-5 h-5 text-primary-500" />
+                                <div className="h-14 bg-primary-50 border-2 border-primary-500/30 rounded-2xl px-6 flex items-center gap-4 shadow-sm shadow-primary-500/10 cursor-default">
+                                    <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center shrink-0">
+                                        <Building2 className="w-4 h-4 text-white" />
+                                    </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="text-sm font-black text-slate-900 leading-tight truncate">{adminBranch.name}</p>
-                                        <p className="text-[9px] font-bold text-primary-500 uppercase tracking-widest mt-0.5 font-mono">ADMINISTRATIVE HUB</p>
+                                        <p className="text-[9px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CENTRAL WAREHOUSE · ALL STOCK ORIGINATES HERE</p>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="h-14 bg-slate-50 border-2 border-slate-200 border-dashed rounded-2xl px-6 flex items-center gap-4 text-slate-400">
                                     <Loader2 className="w-5 h-5 animate-spin" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">Identifying Source...</span>
+                                    <span className="text-xs font-bold uppercase tracking-widest">Loading warehouse...</span>
                                 </div>
                             )}
                         </div>
@@ -127,11 +321,16 @@ const CreateTransfer = () => {
                         {/* Target Selection */}
                         <div className="w-full">
                             <SearchableSelect
-                                label="Target Branch (Destination)"
-                                options={branches?.filter((b: any) => b.id !== sourceBranchId).map((b: any) => ({
+                                label="Destination Sub-Branch"
+                                options={branches?.filter((b: any) =>
+                                    b.id !== sourceBranchId &&
+                                    b.organizationType?.toLowerCase() !== 'mainbranch' &&
+                                    b.organizationType?.toLowerCase() !== 'main' &&
+                                    b.organizationType?.toLowerCase() !== 'warehouse'
+                                ).map((b: any) => ({
                                     id: b.id,
                                     label: `${b.name} (${b.code})`,
-                                    subLabel: b.organizationType || ''
+                                    subLabel: b.organizationType || 'Sub-Branch'
                                 })) || []}
                                 value={targetBranchId || ''}
                                 onChange={(val) => setTargetBranchId(Number(val))}
@@ -165,58 +364,100 @@ const CreateTransfer = () => {
                         </button>
                     </div>
 
-                    <div className="space-y-4">
-                        {items.map((item, index) => (
-                            <div key={index} className="flex flex-col md:flex-row items-stretch md:items-center gap-4 bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors group">
-                                <div className="flex-1">
-                                    <SearchableSelect
-                                        label="Part Master Selection"
-                                        options={parts?.map((p: any) => ({
-                                            id: p.id,
-                                            label: p.partName,
-                                            subLabel: p.partNumber
-                                        })) || []}
-                                        value={item.partMasterId || ''}
-                                        onChange={(val) => updateItem(index, 'partMasterId', Number(val))}
-                                        placeholder="Identify part to transfer..."
-                                    />
-                                </div>
-                                <div className="w-full md:w-40 space-y-2.5">
-                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Quantity</label>
-                                    <input
-                                        type="number"
-                                        min={1}
-                                        value={item.quantity}
-                                        onChange={(e) => updateItem(index, 'quantity', Number(e.target.value))}
-                                        className="w-full h-12 px-4 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold focus:border-primary-500 transition-all outline-none"
-                                        required
-                                    />
-                                </div>
-                                {items.length > 1 && (
-                                    <div className="md:pt-7">
-                                        <button
-                                            type="button"
-                                            onClick={() => removeItem(index)}
-                                            className="w-full md:w-12 h-12 flex items-center justify-center bg-white text-red-400 hover:text-red-600 border-2 border-slate-200 hover:border-red-100 hover:bg-red-50 rounded-xl transition-all shadow-sm"
-                                        >
-                                            <Trash2 className="w-5 h-5" />
-                                            <span className="md:hidden ml-2 text-xs font-black uppercase tracking-widest text-inherit">Remove Item</span>
-                                        </button>
+                    <div className="space-y-6">
+                        {items.map((item, index) => {
+                            return (
+                                <div key={index} className="space-y-4 bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors group">
+                                    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
+                                        <div className="flex-1">
+                                            <SearchableSelect
+                                                label="Asset Master Selection"
+                                                options={assets?.map((p: any) => ({
+                                                    id: p.id,
+                                                    label: p.assetName,
+                                                    subLabel: p.assetNumber
+                                                })) || []}
+                                                value={item.assetMasterId || ''}
+                                                onChange={(val) => updateItem(index, 'assetMasterId', Number(val))}
+                                                placeholder="Identify asset to transfer..."
+                                            />
+                                        </div>
+                                        <div className="w-full md:w-32 text-center pt-6">
+                                            <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Quantity</div>
+                                            <div className="text-xl font-black text-slate-900">{item.assetUnitIds.length}</div>
+                                        </div>
+                                        {items.length > 1 && (
+                                            <div className="md:pt-7">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeItem(index)}
+                                                    className="w-full md:w-12 h-12 flex items-center justify-center bg-white text-red-400 hover:text-red-600 border-2 border-slate-200 hover:border-red-100 hover:bg-red-50 rounded-xl transition-all shadow-sm"
+                                                >
+                                                    <Trash2 className="w-5 h-5" />
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
-                                )}
-                            </div>
-                        ))}
+
+                                    {item.assetMasterId > 0 && sourceBranchId > 0 && (
+                                        <UnitPicker
+                                            assetMasterId={item.assetMasterId}
+                                            branchId={sourceBranchId}
+                                            selectedUnitIds={item.assetUnitIds}
+                                            onToggleUnit={(unitId) => {
+                                                const current = [...item.assetUnitIds];
+                                                const idx = current.indexOf(unitId);
+                                                if (idx > -1) current.splice(idx, 1);
+                                                else current.push(unitId);
+                                                updateItem(index, 'assetUnitIds', current);
+                                            }}
+                                        />
+                                    )}
+
+                                    {/* Unit-specific images */}
+                                    {item.assetUnitIds.length > 0 && isTargetSubBranch && (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {item.assetUnitIds.map(uId => {
+                                                // We need to fetch unit serial number if possible, or just use ID
+                                                return <UnitImageSection key={uId} itemIndex={index} unitId={uId} unitName={`UNIT #${uId}`} />;
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
+
+                {/* Global Conditions (Optional) */}
+                {isTargetSubBranch && (
+                    <div className="ent-card bg-white p-8 space-y-6">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">
+                                    <Camera className="w-4 h-4 text-primary-500" />
+                                    General Transfer Photos
+                                </h2>
+                                <p className="text-[10px] text-slate-500 font-bold mt-1">
+                                    Document the overall transit state (packing, truck, etc.)
+                                </p>
+                            </div>
+                        </div>
+                        {/* Use UnitImageSection with unitId=0 for "General" */}
+                        <UnitImageSection itemIndex={-1} unitId={0} unitName="General Arrival/Transit" />
+                    </div>
+                )}
 
                 {/* Summary */}
                 <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-900 text-white p-6 rounded-2xl gap-4">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                         <Package className="w-5 h-5 text-primary-400 shrink-0" />
-                        <span className="text-sm font-bold truncate">{items.filter((i) => i.partMasterId > 0).length} item(s) ready to transfer</span>
+                        <div>
+                            <span className="text-sm font-bold">{items.filter((i) => i.assetMasterId > 0).length} category(s) · {items.reduce((acc, i) => acc + (i.assetUnitIds?.length || 0), 0)} total unit(s)</span>
+                        </div>
                     </div>
-                    <button type="submit" disabled={isLoading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95">
-                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create & Dispatch</>}
+                    <button type="submit" disabled={isLoading || isUploading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 h-12 bg-primary-500 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/20 active:scale-95 disabled:opacity-50">
+                        {(isLoading || isUploading) ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Truck className="w-4 h-4" /> Create &amp; Dispatch</>}
                     </button>
                 </div>
             </form>
