@@ -128,53 +128,61 @@ const Dashboard = () => {
 
     return (
         <div className="space-y-6 animate-fade-in pb-12">
+            {/* Welcome Header */}
+            <div>
+                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
+                    {isGlobal ? 'Admin Dashboard' : 'Dashboard'}
+                </h1>
+                <p className="text-xs md:text-sm text-slate-500 font-medium mt-1">
+                    Welcome back, {user?.email?.split('@')[0] || 'User'}
+                </p>
+            </div>
+
             {/* Admin Dashboard Stats */}
             {isGlobal && dashboard && (
                 <>
                     {/* Primary KPIs */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                         {[
-                            { label: 'Total Revenue', value: formatCurrency(dashboard.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-500/10' },
-                            { label: 'Asset Units', value: dashboard.totalAssetUnits, icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-                            { label: 'Available', value: dashboard.availableUnits, icon: ShieldCheck, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-                            { label: 'In Service', value: dashboard.inServiceUnits, icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+                            { label: 'Total Revenue', value: formatCurrency(dashboard.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-50' },
+                            { label: 'Asset Units', value: dashboard.totalAssetUnits, icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+                            { label: 'Available', value: dashboard.availableUnits, icon: ShieldCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
+                            { label: 'In Service', value: dashboard.inServiceUnits, icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-50' },
                         ].map(kpi => (
-                            <div key={kpi.label} className="ent-card p-4 hover:border-primary-500/30 transition-all">
-                                <div className="flex items-start justify-between">
-                                    <div className={cn("p-2 rounded-xl shadow-inner", kpi.bg)}>
-                                        <kpi.icon className={cn("w-5 h-5", kpi.color)} />
+                            <div key={kpi.label} className="ent-card p-4 md:p-5">
+                                <div className="flex items-center gap-3">
+                                    <div className={cn("p-2 rounded-lg", kpi.bg)}>
+                                        <kpi.icon className={cn("w-4 h-4 md:w-5 md:h-5", kpi.color)} />
                                     </div>
+                                    <p className="text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-widest">{kpi.label}</p>
                                 </div>
-                                <div className="mt-3">
-                                    <p className="text-[9px] font-black text-slate-700 uppercase tracking-[0.2em]">{kpi.label}</p>
-                                    <h3 className="text-2xl font-black text-slate-950 tabular-nums mt-1">{kpi.value}</h3>
-                                </div>
+                                <h3 className="text-xl md:text-2xl font-black text-slate-900 tabular-nums mt-3">{kpi.value}</h3>
                             </div>
                         ))}
                     </div>
 
                     {/* Alert Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                         {[
-                            { label: 'New Requests', value: dashboard.newAssetRequests, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50', onClick: () => navigate('/admin/requests') },
-                            { label: 'Pending Transfers', value: dashboard.pendingTransfers, icon: Truck, color: 'text-indigo-600', bg: 'bg-indigo-50', onClick: () => navigate('/admin/transfers') },
-                            { label: 'Service Intakes', value: dashboard.serviceIntakeRequests, icon: Wrench, color: 'text-orange-600', bg: 'bg-orange-50', onClick: () => navigate('/admin/service-intakes') },
-                            { label: 'EMI Overdue', value: dashboard.emiDueAlerts, icon: CreditCard, color: 'text-red-600', bg: 'bg-red-50', onClick: () => navigate('/lifecycle/emi') },
-                            { label: 'Rental Expiring', value: dashboard.rentalExpiryAlerts, icon: Calendar, color: 'text-amber-600', bg: 'bg-amber-50', onClick: () => navigate('/lifecycle/rentals') },
+                            { label: 'New Requests', value: dashboard.newAssetRequests, icon: FileText, color: 'text-blue-600', borderColor: 'border-blue-200', onClick: () => navigate('/admin/requests') },
+                            { label: 'Pending Transfers', value: dashboard.pendingTransfers, icon: Truck, color: 'text-indigo-600', borderColor: 'border-indigo-200', onClick: () => navigate('/admin/transfers') },
+                            { label: 'Service Intakes', value: dashboard.serviceIntakeRequests, icon: Wrench, color: 'text-orange-600', borderColor: 'border-orange-200', onClick: () => navigate('/admin/service-intakes') },
+                            { label: 'EMI Overdue', value: dashboard.emiDueAlerts, icon: CreditCard, color: 'text-red-600', borderColor: 'border-red-200', onClick: () => navigate('/lifecycle/emi') },
+                            { label: 'Rental Expiring', value: dashboard.rentalExpiryAlerts, icon: Calendar, color: 'text-amber-600', borderColor: 'border-amber-200', onClick: () => navigate('/lifecycle/rentals') },
                         ].map(card => (
                             <button key={card.label} onClick={card.onClick}
-                                className={cn("ent-card p-4 text-left hover:shadow-md transition-all", card.value > 0 && 'ring-1 ring-offset-1 ring-red-200')}>
-                                <card.icon className={cn("w-5 h-5 mb-2", card.color)} />
-                                <p className="text-2xl font-black text-slate-900">{card.value}</p>
-                                <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mt-1">{card.label}</p>
+                                className={cn("ent-card p-3 md:p-4 text-left", card.value > 0 && `border-l-4 ${card.borderColor}`)}>
+                                <card.icon className={cn("w-4 h-4 md:w-5 md:h-5 mb-2", card.color)} />
+                                <p className="text-xl md:text-2xl font-black text-slate-900">{card.value}</p>
+                                <p className="text-[8px] md:text-[9px] font-bold uppercase tracking-widest text-slate-500 mt-1">{card.label}</p>
                             </button>
                         ))}
                     </div>
 
                     {/* Revenue Breakdown */}
-                    <div className="ent-card p-6">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Revenue Breakdown</h3>
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="ent-card p-4 md:p-6">
+                        <h3 className="text-[10px] md:text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Revenue Breakdown</h3>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                             {[
                                 { label: 'Asset Sales', value: dashboard.assetSalesRevenue, color: 'border-primary-500' },
                                 { label: 'EMI Payments', value: dashboard.emiPaymentsRevenue, color: 'border-purple-500' },
@@ -184,7 +192,7 @@ const Dashboard = () => {
                             ].map(rev => (
                                 <div key={rev.label} className={cn("border-l-4 pl-3", rev.color)}>
                                     <p className="text-[9px] font-bold text-slate-400 uppercase">{rev.label}</p>
-                                    <p className="text-lg font-black text-slate-900">{formatCurrency(rev.value)}</p>
+                                    <p className="text-base md:text-lg font-black text-slate-900">{formatCurrency(rev.value)}</p>
                                 </div>
                             ))}
                         </div>

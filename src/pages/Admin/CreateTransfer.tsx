@@ -35,12 +35,12 @@ const CreateTransfer = () => {
     const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
     const [imagePreviews, setImagePreviews] = useState<Record<string, ImagePreview[]>>({}); // Key: "itemIndex-unitId" (unitId=0 for global)
 
-    // Attempt to identify the Admin/Source branch automatically
+    // RK BAJAJ is ALWAYS the source — find main warehouse by org type
     const adminBranch = branches?.find(b =>
-        b.name.toLowerCase().includes('rk bajaj') ||
-        b.name.toLowerCase().includes('admin') ||
-        b.name.toLowerCase().includes('central')
-    ) || branches?.[0];
+        b.organizationType?.toLowerCase() === 'mainbranch' ||
+        b.organizationType?.toLowerCase() === 'main' ||
+        b.organizationType?.toLowerCase() === 'warehouse'
+    ) || branches?.find(b => b.name.toLowerCase().includes('rk bajaj')) || branches?.[0];
 
     useEffect(() => {
         if (adminBranch && sourceBranchId === 0) {
@@ -290,21 +290,23 @@ const CreateTransfer = () => {
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
                     <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
-                        {/* Source Selection */}
+                        {/* Source — Always RK BAJAJ */}
                         <div className="space-y-3 w-full">
-                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source Branch (Origin)</label>
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source (Fixed)</label>
                             {adminBranch ? (
-                                <div className="h-14 bg-slate-50 border-2 border-primary-500/20 rounded-2xl px-6 flex items-center gap-4 group transition-all shadow-sm shadow-primary-500/5 hover:border-primary-500/40 cursor-default">
-                                    <Building2 className="w-5 h-5 text-primary-500" />
+                                <div className="h-14 bg-primary-50 border-2 border-primary-500/30 rounded-2xl px-6 flex items-center gap-4 shadow-sm shadow-primary-500/10 cursor-default">
+                                    <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center shrink-0">
+                                        <Building2 className="w-4 h-4 text-white" />
+                                    </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="text-sm font-black text-slate-900 leading-tight truncate">{adminBranch.name}</p>
-                                        <p className="text-[9px] font-bold text-primary-500 uppercase tracking-widest mt-0.5 font-mono">ADMINISTRATIVE HUB</p>
+                                        <p className="text-[9px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CENTRAL WAREHOUSE · ALL STOCK ORIGINATES HERE</p>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="h-14 bg-slate-50 border-2 border-slate-200 border-dashed rounded-2xl px-6 flex items-center gap-4 text-slate-400">
                                     <Loader2 className="w-5 h-5 animate-spin" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">Identifying Source...</span>
+                                    <span className="text-xs font-bold uppercase tracking-widest">Loading warehouse...</span>
                                 </div>
                             )}
                         </div>
@@ -319,11 +321,16 @@ const CreateTransfer = () => {
                         {/* Target Selection */}
                         <div className="w-full">
                             <SearchableSelect
-                                label="Target Branch (Destination)"
-                                options={branches?.filter((b: any) => b.id !== sourceBranchId).map((b: any) => ({
+                                label="Destination Sub-Branch"
+                                options={branches?.filter((b: any) =>
+                                    b.id !== sourceBranchId &&
+                                    b.organizationType?.toLowerCase() !== 'mainbranch' &&
+                                    b.organizationType?.toLowerCase() !== 'main' &&
+                                    b.organizationType?.toLowerCase() !== 'warehouse'
+                                ).map((b: any) => ({
                                     id: b.id,
                                     label: `${b.name} (${b.code})`,
-                                    subLabel: b.organizationType || ''
+                                    subLabel: b.organizationType || 'Sub-Branch'
                                 })) || []}
                                 value={targetBranchId || ''}
                                 onChange={(val) => setTargetBranchId(Number(val))}

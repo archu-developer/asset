@@ -26,6 +26,14 @@ export default {
                 display: ['Outfit', 'sans-serif'],
                 sans: ['Inter', 'sans-serif'],
             },
+            borderRadius: {
+                'xl': '12px',
+                '2xl': '16px',
+            },
+            boxShadow: {
+                'premium': '0 1px 3px 0 rgb(0 0 0 / 0.04), 0 6px 24px -4px rgb(0 0 0 / 0.06)',
+                'elevated': '0 4px 16px -2px rgb(0 0 0 / 0.08), 0 12px 40px -6px rgb(0 0 0 / 0.06)',
+            },
         },
     },
     plugins: [],

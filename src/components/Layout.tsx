@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -19,6 +19,7 @@ import {
     ScanLine,
     CreditCard,
     Calendar,
+    X,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -32,7 +33,6 @@ const Layout = () => {
     const dispatch = useDispatch();
     const { user } = useSelector((state: RootState) => state.auth);
 
-    // Auto-close sidebar on smaller screens
     useEffect(() => {
         const handleResize = () => {
             if (window.innerWidth < 1024) {
@@ -46,7 +46,6 @@ const Layout = () => {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Close mobile menu on route change
     useEffect(() => {
         setIsMobileMenuOpen(false);
     }, [location.pathname]);
@@ -55,7 +54,6 @@ const Layout = () => {
     const isBranch = user?.scope === 'BRANCH';
 
     const navigationGroups = [
-        // Admin-only sections
         ...(isGlobal ? [
             {
                 title: null,
@@ -87,7 +85,6 @@ const Layout = () => {
                 ]
             },
         ] : []),
-        // Branch-only sections
         ...(isBranch ? [
             {
                 title: null,
@@ -112,7 +109,6 @@ const Layout = () => {
                 ]
             },
         ] : []),
-        // Shared
         {
             title: 'ACCOUNT',
             items: [
@@ -126,72 +122,80 @@ const Layout = () => {
         window.location.href = '/login';
     };
 
+    const isActivePath = (href: string) => {
+        if (href === '/') return location.pathname === '/';
+        return location.pathname.startsWith(href);
+    };
+
     return (
-        <div className="flex h-screen bg-white overflow-hidden font-sans antialiased text-slate-900">
+        <div className="flex h-screen bg-slate-50 overflow-hidden font-sans antialiased text-slate-900">
             {/* Mobile Overlay */}
             {isMobileMenuOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] lg:hidden animate-in fade-in duration-300"
+                    className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] lg:hidden"
                     onClick={() => setIsMobileMenuOpen(false)}
                 />
             )}
 
-            {/* High-End Sidebar */}
+            {/* Sidebar */}
             <aside
                 className={cn(
-                    "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[100] shrink-0 border-r border-slate-200 shadow-xl lg:static flex flex-col overflow-hidden",
-                    isSidebarOpen || isMobileMenuOpen ? "w-[260px] md:w-[280px] translate-x-0" : "w-[0px] lg:w-[80px] -translate-x-full lg:translate-x-0",
-                    isMobileMenuOpen && "translate-x-0 w-[260px] md:w-[280px]"
+                    "fixed inset-y-0 left-0 bg-white text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] z-[100] shrink-0 border-r border-slate-200/80 lg:static flex flex-col overflow-hidden",
+                    isSidebarOpen || isMobileMenuOpen ? "w-[260px] md:w-[264px] translate-x-0" : "w-[0px] lg:w-[72px] -translate-x-full lg:translate-x-0",
+                    isMobileMenuOpen && "translate-x-0 w-[260px] md:w-[264px] shadow-2xl"
                 )}
             >
-                {/* Branding Layer */}
-                <div className="h-16 md:h-20 flex items-center px-6 border-b border-slate-100 bg-white shrink-0">
+                {/* Branding */}
+                <div className="h-16 flex items-center justify-between px-5 border-b border-slate-100 bg-white shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center transform group-hover:scale-105 transition-transform overflow-hidden p-1">
+                        <div className="w-8 h-8 flex items-center justify-center overflow-hidden">
                             <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
-                            <div className="flex flex-col">
-                                <span className="font-bold text-sm md:text-base tracking-tighter uppercase text-primary-500 leading-none">RK BAJAJ</span>
-                            </div>
+                            <span className="font-black text-sm tracking-tight uppercase text-primary-500">RK BAJAJ</span>
                         )}
                     </div>
+                    {isMobileMenuOpen && (
+                        <button onClick={() => setIsMobileMenuOpen(false)} className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100">
+                            <X className="w-4 h-4 text-slate-500" />
+                        </button>
+                    )}
                 </div>
 
-                {/* Intelligent Navigation */}
-                <nav className="flex-1 py-6 overflow-y-auto px-3 space-y-6 custom-scrollbar">
+                {/* Navigation */}
+                <nav className="flex-1 py-4 overflow-y-auto px-3 space-y-5 custom-scrollbar">
                     {navigationGroups.map((group, idx) => (
-                        <div key={idx} className="space-y-1.5">
+                        <div key={idx} className="space-y-0.5">
                             {group.title && (isSidebarOpen || isMobileMenuOpen) && (
-                                <div className="px-4 mb-2">
-                                    <span className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] opacity-50">
+                                <div className="px-3 mb-2 mt-1">
+                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">
                                         {group.title}
                                     </span>
                                 </div>
                             )}
                             {group.items.map((item) => {
-                                const isActive = location.pathname === item.href;
+                                const isActive = isActivePath(item.href);
                                 return (
                                     <Link
                                         key={item.name}
                                         to={item.href}
                                         className={cn(
-                                            "flex items-center group transition-all px-4 py-3 rounded-xl text-sm font-bold relative overflow-hidden",
+                                            "flex items-center group transition-all px-3 py-2.5 rounded-lg text-[13px] font-semibold relative",
                                             isActive
-                                                ? "bg-primary-50 text-primary-500 shadow-sm"
-                                                : "text-slate-800 hover:text-slate-900 hover:bg-slate-50"
+                                                ? "bg-primary-50 text-primary-600"
+                                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                                         )}
                                         title={!isSidebarOpen && !isMobileMenuOpen ? item.name : ""}
                                     >
                                         <item.icon className={cn(
-                                            "w-5 h-5 shrink-0 transition-transform group-hover:scale-110",
-                                            isActive ? "text-primary-500" : "text-slate-700 group-hover:text-primary-500"
+                                            "w-[18px] h-[18px] shrink-0 transition-colors",
+                                            isActive ? "text-primary-500" : "text-slate-400 group-hover:text-slate-600"
                                         )} />
                                         {(isSidebarOpen || isMobileMenuOpen) && (
-                                            <span className="ml-3 truncate tracking-tight">{item.name}</span>
+                                            <span className="ml-3 truncate">{item.name}</span>
                                         )}
                                         {isActive && (
-                                            <div className="absolute left-0 top-3 bottom-3 w-1 bg-primary-500 rounded-r-full" />
+                                            <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-primary-500 rounded-r-full" />
                                         )}
                                     </Link>
                                 );
@@ -200,63 +204,61 @@ const Layout = () => {
                     ))}
                 </nav>
 
-                {/* Meta Operations */}
-                <div className="p-4 bg-white/5 border-t border-white/5 shrink-0">
+                {/* Footer */}
+                <div className="p-3 border-t border-slate-100 shrink-0 space-y-2">
                     <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="hidden lg:flex w-full items-center gap-3 text-slate-700 hover:text-primary-500 transition-all px-4 py-3 rounded-xl hover:bg-slate-50 group"
+                        className="hidden lg:flex w-full items-center gap-3 text-slate-500 hover:text-slate-700 transition-all px-3 py-2.5 rounded-lg hover:bg-slate-50"
                     >
-                        <ChevronLeft className={cn("w-5 h-5 transition-transform duration-500", !isSidebarOpen && "rotate-180")} />
-                        {isSidebarOpen && <span className="text-[12px] font-bold uppercase tracking-widest text-inherit text-left">Collapse</span>}
+                        <ChevronLeft className={cn("w-[18px] h-[18px] transition-transform duration-500", !isSidebarOpen && "rotate-180")} />
+                        {isSidebarOpen && <span className="text-[11px] font-bold uppercase tracking-widest">Collapse</span>}
                     </button>
                     {(isSidebarOpen || isMobileMenuOpen) && (
-                        <div className="mt-4 p-3 bg-red-500/10 rounded-xl border border-red-500/10 mb-2">
-                            <button
-                                onClick={handleLogout}
-                                className="w-full flex items-center gap-3 text-red-400 hover:text-red-300 transition-all font-bold"
-                            >
-                                <LogOut className="w-5 h-5" />
-                                <span className="text-[12px] uppercase tracking-[0.1em]">Terminate</span>
-                            </button>
-                        </div>
+                        <button
+                            onClick={handleLogout}
+                            className="w-full flex items-center gap-3 text-red-500 hover:text-red-600 hover:bg-red-50 transition-all font-semibold px-3 py-2.5 rounded-lg"
+                        >
+                            <LogOut className="w-[18px] h-[18px]" />
+                            <span className="text-[11px] uppercase tracking-widest">Sign Out</span>
+                        </button>
                     )}
                 </div>
             </aside>
 
-            {/* Viewport Core */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-slate-50">
-                {/* Visual Accent Overlay */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-primary-500 z-[70]" />
+            {/* Main Content */}
+            <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+                {/* Top accent line */}
+                <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary-500 via-primary-400 to-primary-600 z-[70]" />
 
-                {/* Premium Control Header */}
-                <header className="h-16 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30 shadow-sm">
-                    <div className="flex items-center gap-4">
+                {/* Header */}
+                <header className="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 md:px-6 shrink-0 z-30">
+                    <div className="flex items-center gap-3">
                         <button
-                            className="lg:hidden p-2 hover:bg-slate-50 border border-slate-200 shadow-sm rounded-xl transition-all active:scale-95 bg-white"
+                            className="lg:hidden p-2 hover:bg-slate-50 border border-slate-200 rounded-lg transition-all active:scale-95"
                             onClick={() => setIsMobileMenuOpen(true)}
                         >
-                            <Menu className="w-5 h-5 md:w-6 md:h-6 text-slate-900" />
+                            <Menu className="w-5 h-5 text-slate-700" />
                         </button>
-                        <div className="hidden sm:block h-6 md:h-8 w-px bg-slate-200"></div>
                     </div>
 
-                    <div className="flex items-center gap-2 md:gap-6">
+                    <div className="flex items-center gap-3 md:gap-5">
                         <NotificationPanel />
-                        <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
+                        <div className="h-8 w-px bg-slate-200 hidden sm:block" />
+                        <div className="flex items-center gap-3 group cursor-pointer">
                             <div className="text-right hidden sm:block">
-                                <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.email || 'User'}</p>
-                                <p className="text-[8px] md:text-[9px] text-primary-500 font-extrabold uppercase tracking-widest mt-0.5">{user?.scope === 'BRANCH' ? user?.branchName || 'Branch User' : 'RK Bajaj Admin'}</p>
+                                <p className="text-[12px] font-bold text-slate-900 leading-tight group-hover:text-primary-500 transition-colors">{user?.email || 'User'}</p>
+                                <p className="text-[9px] text-slate-500 font-semibold uppercase tracking-widest mt-0.5">{user?.scope === 'BRANCH' ? user?.branchName || 'Branch User' : 'Admin'}</p>
                             </div>
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-slate-900 flex items-center justify-center border-2 border-white shadow-lg shadow-slate-200 transform group-hover:scale-110 transition-transform">
-                                <User className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                            <div className="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center shadow-sm shadow-primary-500/20 group-hover:shadow-primary-500/40 transition-shadow">
+                                <User className="w-4 h-4 text-white" />
                             </div>
                         </div>
                     </div>
                 </header>
 
-                {/* Primary Interaction Layer */}
-                <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
-                    <div className="max-w-[1600px] mx-auto min-h-full">
+                {/* Page Content */}
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                    <div className="max-w-[1400px] mx-auto min-h-full">
                         <Outlet />
                     </div>
                 </main>
