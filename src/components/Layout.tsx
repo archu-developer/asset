@@ -15,8 +15,12 @@ import {
     Truck,
     History,
     KeyRound,
-    Wrench
+    Wrench,
+    ScanLine,
+    CreditCard,
+    Calendar,
 } from 'lucide-react';
+import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
 import { type RootState } from '../store';
 import { cn } from '../utils/cn';
@@ -74,6 +78,14 @@ const Layout = () => {
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
                 ]
             },
+            {
+                title: 'LIFECYCLE',
+                items: [
+                    { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
+                    { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
+                    { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
+                ]
+            },
         ] : []),
         // Branch-only sections
         ...(isBranch ? [
@@ -89,6 +101,14 @@ const Layout = () => {
                     { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
+                ]
+            },
+            {
+                title: 'LIFECYCLE',
+                items: [
+                    { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
+                    { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
+                    { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]
             },
         ] : []),
@@ -221,6 +241,7 @@ const Layout = () => {
                     </div>
 
                     <div className="flex items-center gap-2 md:gap-6">
+                        <NotificationPanel />
                         <div className="flex items-center gap-2 md:gap-4 pl-2 group cursor-pointer">
                             <div className="text-right hidden sm:block">
                                 <p className="text-[12px] md:text-[13px] font-black text-slate-900 leading-tight group-hover:text-primary-500 transition-colors uppercase">{user?.email || 'User'}</p>

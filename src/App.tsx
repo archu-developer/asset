@@ -37,6 +37,12 @@ import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
 import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
 import EditUser from './pages/Admin/EditUser';
 
+// Lifecycle Management
+import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
+import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
+import RentalManagement from './pages/Lifecycle/RentalManagement';
+import EmiManagement from './pages/Lifecycle/EmiManagement';
+
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   if (!isAuthenticated) return <Navigate to="/login" />;
@@ -85,6 +91,12 @@ function AppRoutes() {
         <Route path="branches/create" element={<CreateOrganization />} />
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
+
+        {/* Lifecycle Management (available to both admin and branch) */}
+        <Route path="lifecycle/units" element={<AssetUnitsPage />} />
+        <Route path="lifecycle/units/:id" element={<AssetUnitDetail />} />
+        <Route path="lifecycle/rentals" element={<RentalManagement />} />
+        <Route path="lifecycle/emi" element={<EmiManagement />} />
 
         {/* Admin (GLOBAL scope) */}
         <Route path="admin/users" element={<AdminGuard><UserManagement /></AdminGuard>} />
