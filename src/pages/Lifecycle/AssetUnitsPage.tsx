@@ -23,7 +23,7 @@ const purchaseTypeColor: Record<string, string> = {
 
 const AssetUnitsPage = () => {
     const navigate = useNavigate();
-    const { user } = useSelector((state: RootState) => state.auth);
+    useSelector((state: RootState) => state.auth);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
 

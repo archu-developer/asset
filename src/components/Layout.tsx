@@ -74,6 +74,7 @@ const Layout = () => {
                     { name: 'Asset Requests', href: '/admin/requests', icon: ClipboardList },
                     { name: 'Transfers', href: '/admin/transfers', icon: Truck },
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
+                    { name: 'Insurance Extensions', href: '/admin/insurance-extensions', icon: CreditCard },
                 ]
             },
             {
@@ -98,6 +99,7 @@ const Layout = () => {
                     { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
+                    { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
                 ]
             },
             {

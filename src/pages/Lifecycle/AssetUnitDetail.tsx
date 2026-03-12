@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useGetAssetUnitDetailQuery, useExtendInsuranceMutation } from '../../store/api/assetLifecycleApiSlice';
+import { useGetAssetUnitDetailQuery } from '../../store/api/assetLifecycleApiSlice';
+import { useCreateInsuranceExtensionMutation } from '../../store/api/insuranceExtensionApiSlice';
 import { useToast } from '../../context/ToastContext';
 import { cn } from '../../utils/cn';
+import { getImageUrl } from '../../utils/imageUrl';
 import {
-    ArrowLeft, Shield, ShieldCheck, Clock, MapPin, Wrench, CreditCard,
-    Calendar, FileText, Image, History, AlertTriangle, CheckCircle2, XCircle
+    ArrowLeft, Shield, ShieldCheck, Clock, MapPin, CreditCard,
+    Calendar, FileText, Image, History, X
 } from 'lucide-react';
 
 const statusColor: Record<string, string> = {
@@ -37,10 +39,10 @@ const AssetUnitDetail = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: asset, isLoading } = useGetAssetUnitDetailQuery(Number(id));
-    const [extendInsurance] = useExtendInsuranceMutation();
+    const [createExtension, { isLoading: isCreating }] = useCreateInsuranceExtensionMutation();
     const [activeTab, setActiveTab] = useState('overview');
     const [showInsuranceModal, setShowInsuranceModal] = useState(false);
-    const [insuranceForm, setInsuranceForm] = useState({ newEndDate: '', newPolicyNumber: '', extensionCost: '' });
+    const [extForm, setExtForm] = useState({ requestedNewEndDate: '', newPolicyNumber: '', insuranceProvider: '', notes: '' });
 
     if (isLoading) return (
         <div className="flex items-center justify-center py-24">
@@ -58,19 +60,22 @@ const AssetUnitDetail = () => {
     const insuranceAlert = getInsuranceAlert(asset.insuranceRemainingDays);
     const warrantyAlert = getInsuranceAlert(asset.warrantyRemainingDays);
 
-    const handleExtendInsurance = async () => {
+    const handleSubmitExtension = async () => {
+        if (!extForm.requestedNewEndDate) return;
         try {
-            await extendInsurance({
-                id: asset.id,
-                newEndDate: insuranceForm.newEndDate,
-                newPolicyNumber: insuranceForm.newPolicyNumber || undefined,
-                extensionCost: insuranceForm.extensionCost ? Number(insuranceForm.extensionCost) : undefined,
+            await createExtension({
+                assetUnitId: asset.id,
+                requestedNewEndDate: extForm.requestedNewEndDate,
+                newPolicyNumber: extForm.newPolicyNumber || undefined,
+                insuranceProvider: extForm.insuranceProvider || undefined,
+                notes: extForm.notes || undefined,
             }).unwrap();
-            addToast('Insurance extended successfully', 'success');
+            addToast('Insurance extension request submitted', 'success');
             setShowInsuranceModal(false);
-            setInsuranceForm({ newEndDate: '', newPolicyNumber: '', extensionCost: '' });
+            setExtForm({ requestedNewEndDate: '', newPolicyNumber: '', insuranceProvider: '', notes: '' });
+            navigate('/branch/insurance-extensions');
         } catch (err: any) {
-            addToast(err?.data?.message || 'Failed to extend insurance', 'error');
+            addToast(err?.data?.message || 'Failed to submit request', 'error');
         }
     };
 
@@ -242,7 +247,7 @@ const AssetUnitDetail = () => {
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                                 {asset.transferImages?.map((img: any) => (
                                     <div key={img.id} className="group relative aspect-square rounded-lg overflow-hidden border border-slate-200">
-                                        <img src={`${import.meta.env.VITE_API_BASE_URL?.replace('/api', '')}${img.imageUrl}`}
+                                        <img src={getImageUrl(img.imageUrl)}
                                             alt={img.caption || 'Transfer image'}
                                             className="w-full h-full object-cover" />
                                         {img.caption && (
@@ -352,37 +357,63 @@ const AssetUnitDetail = () => {
                 )}
             </div>
 
-            {/* Insurance Extension Modal */}
+            {/* Insurance Extension Request Modal */}
             {showInsuranceModal && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center"
-                    onClick={() => setShowInsuranceModal(false)}>
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6" onClick={e => e.stopPropagation()}>
-                        <h3 className="text-sm font-black text-slate-900 mb-4">Extend Insurance</h3>
-                        <div className="space-y-3">
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl">
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-2">
+                                <Shield className="w-5 h-5 text-primary-500" />
+                                <h2 className="text-[13px] font-black text-slate-900 uppercase tracking-tight">Request Insurance Extension</h2>
+                            </div>
+                            <button onClick={() => setShowInsuranceModal(false)}
+                                className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
+                                <X className="w-4 h-4 text-slate-600" />
+                            </button>
+                        </div>
+                        <div className="space-y-1 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset Unit</p>
+                            <p className="text-[12px] font-black text-slate-900 font-mono">{asset.serialNumber}</p>
+                            {asset.insuranceEndDate && (
+                                <p className="text-[11px] text-slate-500 font-bold">Current expiry: {fmtDate(asset.insuranceEndDate)}</p>
+                            )}
+                        </div>
+                        <div className="space-y-4">
                             <div>
-                                <label className="text-[10px] font-bold text-slate-500 uppercase">New End Date *</label>
-                                <input type="date" value={insuranceForm.newEndDate}
-                                    onChange={e => setInsuranceForm(f => ({ ...f, newEndDate: e.target.value }))}
-                                    className="ent-input mt-1 w-full" />
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">New Insurance End Date *</label>
+                                <input type="date" value={extForm.requestedNewEndDate}
+                                    onChange={e => setExtForm(f => ({ ...f, requestedNewEndDate: e.target.value }))}
+                                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-[12px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-300" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Insurance Provider</label>
+                                    <input type="text" placeholder="e.g. LIC, HDFC..." value={extForm.insuranceProvider}
+                                        onChange={e => setExtForm(f => ({ ...f, insuranceProvider: e.target.value }))}
+                                        className="w-full border border-slate-200 rounded-xl px-4 py-3 text-[12px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-300" />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">New Policy Number</label>
+                                    <input type="text" placeholder="Policy #..." value={extForm.newPolicyNumber}
+                                        onChange={e => setExtForm(f => ({ ...f, newPolicyNumber: e.target.value }))}
+                                        className="w-full border border-slate-200 rounded-xl px-4 py-3 text-[12px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-300" />
+                                </div>
                             </div>
                             <div>
-                                <label className="text-[10px] font-bold text-slate-500 uppercase">New Policy Number</label>
-                                <input type="text" value={insuranceForm.newPolicyNumber}
-                                    onChange={e => setInsuranceForm(f => ({ ...f, newPolicyNumber: e.target.value }))}
-                                    className="ent-input mt-1 w-full" placeholder="Optional" />
-                            </div>
-                            <div>
-                                <label className="text-[10px] font-bold text-slate-500 uppercase">Extension Cost</label>
-                                <input type="number" value={insuranceForm.extensionCost}
-                                    onChange={e => setInsuranceForm(f => ({ ...f, extensionCost: e.target.value }))}
-                                    className="ent-input mt-1 w-full" placeholder="0.00" />
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Notes</label>
+                                <textarea rows={2} placeholder="Any additional notes..." value={extForm.notes}
+                                    onChange={e => setExtForm(f => ({ ...f, notes: e.target.value }))}
+                                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-[12px] font-bold text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-primary-300" />
                             </div>
                         </div>
                         <div className="flex gap-3 mt-6">
-                            <button onClick={() => setShowInsuranceModal(false)} className="flex-1 py-2 bg-slate-100 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200">Cancel</button>
-                            <button onClick={handleExtendInsurance} disabled={!insuranceForm.newEndDate}
-                                className="flex-1 py-2 btn-primary text-xs font-bold disabled:opacity-50">
-                                Extend
+                            <button onClick={handleSubmitExtension} disabled={isCreating || !extForm.requestedNewEndDate}
+                                className="flex-1 py-3 bg-primary-500 hover:bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50">
+                                {isCreating ? 'Submitting...' : 'Submit Request'}
+                            </button>
+                            <button onClick={() => setShowInsuranceModal(false)}
+                                className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-black uppercase tracking-widest rounded-xl transition-colors">
+                                Cancel
                             </button>
                         </div>
                     </div>

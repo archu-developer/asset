@@ -1,7 +1,4 @@
 import {
-    TrendingUp,
-    TrendingDown,
-    Activity,
     IndianRupee,
     ShieldCheck,
     ShieldAlert,
@@ -12,7 +9,6 @@ import {
     Wrench,
     CreditCard,
     Calendar,
-    Shield,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
@@ -116,7 +112,7 @@ const Dashboard = () => {
     const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
         refetchOnFocus: true, refetchOnReconnect: true, refetchOnMountOrArgChange: true,
     });
-    const { data: dashboard, isLoading: isDashLoading } = useGetLifecycleDashboardQuery(undefined, {
+    const { data: dashboard } = useGetLifecycleDashboardQuery(undefined, {
         skip: !isGlobal, refetchOnMountOrArgChange: true,
     });
     const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });

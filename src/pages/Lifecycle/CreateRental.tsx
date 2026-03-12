@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, Building2, Package, IndianRupee, Loader2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Building2, Package, IndianRupee, Loader2, Camera, X } from 'lucide-react';
 import { useCreateRentalMutation } from '../../store/api/rentalApiSlice';
-import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
+import { useGetAssetUnitsQuery, useUploadAssetUnitImagesMutation } from '../../store/api/assetLifecycleApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useToast } from '../../context/ToastContext';
 
@@ -12,6 +12,9 @@ const CreateRental = () => {
     const { data: units } = useGetAssetUnitsQuery({ status: 'Available' });
     const { data: branches } = useGetBranchesQuery(undefined);
     const [createRental, { isLoading }] = useCreateRentalMutation();
+    const [uploadImages] = useUploadAssetUnitImagesMutation();
+    const [images, setImages] = useState<File[]>([]);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [form, setForm] = useState({
         assetUnitId: '',
@@ -24,6 +27,17 @@ const CreateRental = () => {
     const selectedUnit = units?.find((u: any) => u.id === Number(form.assetUnitId));
     const selectedBranch = branches?.find((b: any) => b.id === Number(form.branchId));
 
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        setImages(prev => {
+            const combined = [...prev, ...files];
+            return combined.slice(0, 5);
+        });
+        e.target.value = '';
+    };
+
+    const removeImage = (index: number) => setImages(prev => prev.filter((_, i) => i !== index));
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
@@ -34,6 +48,15 @@ const CreateRental = () => {
                 rentalEndDate: form.rentalEndDate,
                 monthlyAmount: Number(form.monthlyAmount),
             }).unwrap();
+            if (images.length > 0) {
+                try {
+                    await uploadImages({ assetUnitId: Number(form.assetUnitId), files: images }).unwrap();
+                } catch {
+                    addToast('Rental created but image upload failed', 'error');
+                    navigate('/lifecycle/rentals');
+                    return;
+                }
+            }
             addToast('Rental agreement created successfully', 'success');
             navigate('/lifecycle/rentals');
         } catch (err: any) {
@@ -164,6 +187,32 @@ const CreateRental = () => {
                             </div>
                         </div>
                     )}
+                </div>
+
+                {/* Condition Photos */}
+                <div className="ent-card p-5 md:p-8 space-y-4">
+                    <h2 className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <Camera className="w-4 h-4 text-primary-500" /> Asset Condition Photos <span className="text-slate-400 font-medium normal-case tracking-normal">(optional, max 5)</span>
+                    </h2>
+                    <div className="flex flex-wrap gap-3">
+                        {images.map((file, i) => (
+                            <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                <img src={URL.createObjectURL(file)} alt="" className="w-full h-full object-cover" />
+                                <button type="button" onClick={() => removeImage(i)}
+                                    className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </div>
+                        ))}
+                        {images.length < 5 && (
+                            <button type="button" onClick={() => fileInputRef.current?.click()}
+                                className="w-24 h-24 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center gap-1 hover:border-primary-400 hover:bg-primary-50/30 transition-colors text-slate-400 hover:text-primary-500">
+                                <Camera className="w-5 h-5" />
+                                <span className="text-[9px] font-bold uppercase tracking-widest">Add</span>
+                            </button>
+                        )}
+                    </div>
+                    <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                 </div>
 
                 {/* Actions */}

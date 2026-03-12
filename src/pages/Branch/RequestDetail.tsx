@@ -3,6 +3,7 @@ import {
     ArrowLeft, ClipboardList, Package, Send, Ban, Loader2, Camera
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { getImageUrl } from '../../utils/imageUrl';
 import { useToast } from '../../context/ToastContext';
 import {
     useGetMyRequestsQuery,
@@ -201,8 +202,8 @@ const RequestDetail = () => {
                                             </div>
                                             <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
                                                 {item.transferImages.map((img: any) => (
-                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative shrink-0 w-28 h-28 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
-                                                        <img src={img.imageUrl} alt="Transfer Condition" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                    <a key={img.id} href={getImageUrl(img.imageUrl)} target="_blank" rel="noreferrer" className="block relative shrink-0 w-28 h-28 rounded-xl overflow-hidden border border-slate-200 shadow-sm group">
+                                                        <img src={getImageUrl(img.imageUrl)} alt="Transfer Condition" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
                                                             <span className="text-[9px] font-bold text-white uppercase truncate">{new Date(img.uploadedAt).toLocaleDateString()}</span>
                                                         </div>

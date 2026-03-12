@@ -40,6 +40,20 @@ export const assetLifecycleApiSlice = apiSlice.injectEndpoints({
             query: () => '/asset-lifecycle/dashboard',
             providesTags: ['Dashboard'],
         }),
+
+        // Unit Images
+        uploadAssetUnitImages: builder.mutation({
+            query: ({ assetUnitId, files }: { assetUnitId: number; files: File[] }) => {
+                const formData = new FormData();
+                files.forEach(f => formData.append('files', f));
+                return {
+                    url: `/asset-lifecycle/units/${assetUnitId}/images`,
+                    method: 'POST',
+                    body: formData,
+                };
+            },
+            invalidatesTags: ['AssetUnit', 'Lifecycle'],
+        }),
     }),
 });
 
@@ -50,4 +64,5 @@ export const {
     useGetLifecycleEventsQuery,
     useExtendInsuranceMutation,
     useGetLifecycleDashboardQuery,
+    useUploadAssetUnitImagesMutation,
 } = assetLifecycleApiSlice;

@@ -37,6 +37,12 @@ import ServiceIntakeReview from './pages/Admin/ServiceIntakeReview';
 import ServiceIntakeDetail from './pages/Admin/ServiceIntakeDetail';
 import EditUser from './pages/Admin/EditUser';
 
+// Insurance Extensions
+import InsuranceExtensionRequests from './pages/Branch/InsuranceExtensionRequests';
+import InsuranceExtensionDetail from './pages/Branch/InsuranceExtensionDetail';
+import AdminInsuranceExtensions from './pages/Admin/AdminInsuranceExtensions';
+import AdminInsuranceExtensionDetail from './pages/Admin/AdminInsuranceExtensionDetail';
+
 // Lifecycle Management
 import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
 import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
@@ -116,6 +122,8 @@ function AppRoutes() {
         <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
         <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />
         <Route path="admin/service-intakes/:id" element={<AdminGuard><ServiceIntakeDetail /></AdminGuard>} />
+        <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
+        <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
 
         {/* Branch (BRANCH scope) */}
         <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
@@ -127,6 +135,8 @@ function AppRoutes() {
         <Route path="branch/history" element={<BranchGuard><BranchHistory /></BranchGuard>} />
         <Route path="branch/service-intakes" element={<BranchGuard><BranchServiceIntakes /></BranchGuard>} />
         <Route path="branch/service-intakes/create" element={<BranchGuard><CreateServiceIntake /></BranchGuard>} />
+        <Route path="branch/insurance-extensions" element={<BranchGuard><InsuranceExtensionRequests /></BranchGuard>} />
+        <Route path="branch/insurance-extensions/:id" element={<BranchGuard><InsuranceExtensionDetail /></BranchGuard>} />
       </Route>
     </Routes>
   );

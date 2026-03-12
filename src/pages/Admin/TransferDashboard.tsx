@@ -5,6 +5,7 @@ import {
     Clock, Package, ArrowUpRight, Camera
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { getImageUrl } from '../../utils/imageUrl';
 import { useToast } from '../../context/ToastContext';
 import {
     useGetAllTransfersQuery,
@@ -177,9 +178,9 @@ const TransferDashboard = () => {
                                                 </p>
                                                 <div className="flex gap-3 flex-wrap">
                                                     {t.images.map((img: any, idx: number) => (
-                                                        <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block w-28 h-20 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-primary-400 transition-all shadow-sm group">
+                                                        <a key={img.id} href={getImageUrl(img.imageUrl)} target="_blank" rel="noreferrer" className="block w-28 h-20 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-primary-400 transition-all shadow-sm group">
                                                             <img
-                                                                src={img.imageUrl}
+                                                                src={getImageUrl(img.imageUrl)}
                                                                 alt={`Condition photo ${idx + 1}`}
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                                             />

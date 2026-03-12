@@ -63,17 +63,18 @@ const BranchStock = () => {
                         <tr>
                             <th className="px-8 py-5">Asset</th>
                             <th>Available</th>
-                            <th>Reserved</th>
+                            <th>On Rental/EMI</th>
+                            <th>Transferred</th>
                             <th className="text-right px-8">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
-                            <tr><td colSpan={4} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
+                            <tr><td colSpan={5} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
                         ) : !branchId ? (
-                            <tr><td colSpan={4} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
+                            <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
                         ) : filteredStock?.length === 0 ? (
-                            <tr><td colSpan={4} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
+                            <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
                         ) : (
                             filteredStock?.map((s: any) => (
                                 <tr key={s.id || s.assetMasterId} className="hover:bg-slate-50/50 transition-colors">
@@ -86,8 +87,9 @@ const BranchStock = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td><span className="text-sm font-black text-slate-900">{s.availableQuantity}</span></td>
-                                    <td><span className="text-sm font-bold text-slate-500">{s.reservedQuantity || 0}</span></td>
+                                    <td><span className="text-sm font-black text-emerald-700">{s.availableQuantity ?? 0}</span></td>
+                                    <td><span className="text-sm font-bold text-amber-600">{s.reservedQuantity ?? 0}</span></td>
+                                    <td><span className="text-sm font-bold text-blue-600">{s.transferredQuantity ?? 0}</span></td>
                                     <td className="px-8 text-right">
                                         <button
                                             onClick={() => navigate(`/branch/stock/${s.assetMasterId}`)}

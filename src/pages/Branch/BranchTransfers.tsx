@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { Truck, Search, CheckCircle, Clock, Loader2, ArrowRight, Package, Camera, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { getImageUrl } from '../../utils/imageUrl';
 import { useToast } from '../../context/ToastContext';
 import {
     useGetMyBranchTransfersQuery,
@@ -181,8 +182,8 @@ const BranchTransfers = () => {
                                                         {(t.images?.length > 0) ? (
                                                             <div className="flex flex-wrap gap-4">
                                                                 {t.images.map((img: any) => (
-                                                                    <a key={img.id} href={img.imageUrl} target="_blank" rel="noreferrer" className="block relative w-32 h-32 rounded-xl overflow-hidden border-2 border-white shadow-md hover:shadow-xl transition-all group cursor-pointer bg-slate-100 shrink-0">
-                                                                        <img src={img.imageUrl} alt="Transfer Photo" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                                    <a key={img.id} href={getImageUrl(img.imageUrl)} target="_blank" rel="noreferrer" className="block relative w-32 h-32 rounded-xl overflow-hidden border-2 border-white shadow-md hover:shadow-xl transition-all group cursor-pointer bg-slate-100 shrink-0">
+                                                                        <img src={getImageUrl(img.imageUrl)} alt="Transfer Photo" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
                                                                             <span className="text-[9px] font-black text-white uppercase tracking-wider truncate mb-0.5">{img.caption || "Transfer Photo"}</span>
                                                                             <span className="text-[8px] font-bold text-white/70 uppercase">{new Date(img.uploadedAt).toLocaleDateString()}</span>

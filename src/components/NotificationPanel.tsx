@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useGetNotificationsQuery, useGetUnreadCountQuery, useMarkAsReadMutation, useMarkAllAsReadMutation } from '../store/api/notificationApiSlice';
 import { cn } from '../utils/cn';
-import { Bell, Check, CheckCheck, X } from 'lucide-react';
+import { Bell, CheckCheck, X } from 'lucide-react';
 
 const typeIcon: Record<string, string> = {
     AssetRequest: '📋', ServiceIntake: '🔧', InsuranceExpiry: '🛡️',
