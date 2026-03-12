@@ -12,6 +12,7 @@ const statusColor: Record<string, string> = {
     Returned: 'bg-slate-100 text-slate-700 border-slate-200',
     Terminated: 'bg-red-100 text-red-700 border-red-200',
     PenaltyApplied: 'bg-red-100 text-red-700 border-red-200',
+    PendingReturn: 'bg-amber-100 text-amber-700 border-amber-200',
 };
 
 const RentalManagement = () => {
@@ -61,6 +62,7 @@ const RentalManagement = () => {
                     className="ent-input w-full sm:w-44">
                     <option value="">All Statuses</option>
                     <option value="Active">Active</option>
+                    <option value="PendingReturn">Pending Return</option>
                     <option value="Returned">Returned</option>
                     <option value="PenaltyApplied">Penalty Applied</option>
                 </select>
@@ -90,7 +92,7 @@ const RentalManagement = () => {
                                     <th className="text-right">Penalty</th>
                                     <th className="text-center">Remaining</th>
                                     <th className="text-center">Status</th>
-                                    {isAdmin && <th className="text-center">Action</th>}
+                                    <th className="text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,19 +114,23 @@ const RentalManagement = () => {
                                         </td>
                                         <td className="text-center">
                                             <span className={cn("ent-badge", statusColor[r.status] || 'bg-slate-100')}>
-                                                {r.status}
+                                                {r.status === 'PendingReturn' ? 'Pending Return' : r.status}
                                             </span>
                                         </td>
-                                        {isAdmin && (
-                                            <td className="text-center">
-                                                {r.status === 'Active' && (
-                                                    <button onClick={() => navigate(`/lifecycle/rentals/${r.id}/return`)}
-                                                        className="text-[10px] font-bold text-primary-500 hover:underline flex items-center gap-1 mx-auto">
-                                                        <RotateCcw className="w-3 h-3" /> Return
-                                                    </button>
-                                                )}
-                                            </td>
-                                        )}
+                                        <td className="text-center">
+                                            {!isAdmin && r.status === 'Active' && (
+                                                <button onClick={() => navigate(`/lifecycle/rentals/${r.id}/request-return`)}
+                                                    className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1 mx-auto">
+                                                    <RotateCcw className="w-3 h-3" /> Request Return
+                                                </button>
+                                            )}
+                                            {isAdmin && r.status === 'PendingReturn' && (
+                                                <button onClick={() => navigate(`/lifecycle/rentals/${r.id}/return`)}
+                                                    className="text-[10px] font-bold text-primary-500 hover:underline flex items-center gap-1 mx-auto">
+                                                    <RotateCcw className="w-3 h-3" /> Process Return
+                                                </button>
+                                            )}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -140,7 +146,7 @@ const RentalManagement = () => {
                                             <p className="text-[10px] text-slate-400 font-mono">{r.serialNumber}</p>
                                         </div>
                                         <span className={cn("ent-badge", statusColor[r.status] || 'bg-slate-100')}>
-                                            {r.status}
+                                            {r.status === 'PendingReturn' ? 'Pending Return' : r.status}
                                         </span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2 text-[10px]">
@@ -154,7 +160,13 @@ const RentalManagement = () => {
                                             </span>
                                         </div>
                                     </div>
-                                    {isAdmin && r.status === 'Active' && (
+                                    {!isAdmin && r.status === 'Active' && (
+                                        <button onClick={() => navigate(`/lifecycle/rentals/${r.id}/request-return`)}
+                                            className="w-full py-2 bg-amber-50 text-amber-700 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-amber-100 transition-colors">
+                                            Request Return
+                                        </button>
+                                    )}
+                                    {isAdmin && r.status === 'PendingReturn' && (
                                         <button onClick={() => navigate(`/lifecycle/rentals/${r.id}/return`)}
                                             className="w-full py-2 bg-primary-50 text-primary-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-100 transition-colors">
                                             Process Return

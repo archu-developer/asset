@@ -49,6 +49,7 @@ import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
 import RentalManagement from './pages/Lifecycle/RentalManagement';
 import CreateRental from './pages/Lifecycle/CreateRental';
 import ReturnRental from './pages/Lifecycle/ReturnRental';
+import BranchRequestReturn from './pages/Lifecycle/BranchRequestReturn';
 import EmiManagement from './pages/Lifecycle/EmiManagement';
 import CreateEmiSchedule from './pages/Lifecycle/CreateEmiSchedule';
 import ApplyPenalty from './pages/Lifecycle/ApplyPenalty';
@@ -108,6 +109,7 @@ function AppRoutes() {
         <Route path="lifecycle/rentals" element={<RentalManagement />} />
         <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />
+        <Route path="lifecycle/rentals/:id/request-return" element={<BranchGuard><BranchRequestReturn /></BranchGuard>} />
         <Route path="lifecycle/emi" element={<EmiManagement />} />
         <Route path="lifecycle/emi/create" element={<AdminGuard><CreateEmiSchedule /></AdminGuard>} />
         <Route path="lifecycle/emi/penalty/:paymentId" element={<AdminGuard><ApplyPenalty /></AdminGuard>} />

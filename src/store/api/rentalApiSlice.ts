@@ -40,6 +40,22 @@ export const rentalApiSlice = apiSlice.injectEndpoints({
             query: (branchId: number) => `/rentals/branch/${branchId}`,
             providesTags: ['Rental'],
         }),
+        requestReturnRental: builder.mutation({
+            query: ({ id, ...body }: { id: number; returnRequestNotes?: string }) => ({
+                url: `/rentals/${id}/request-return`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Rental'],
+        }),
+        uploadReturnImages: builder.mutation({
+            query: ({ id, files }: { id: number; files: File[] }) => {
+                const formData = new FormData();
+                files.forEach(f => formData.append('files', f));
+                return { url: `/rentals/${id}/return-images`, method: 'POST', body: formData };
+            },
+            invalidatesTags: ['Rental'],
+        }),
     }),
 });
 
@@ -50,4 +66,6 @@ export const {
     useGetRentalByIdQuery,
     useGetExpiringRentalsQuery,
     useGetBranchRentalsQuery,
+    useRequestReturnRentalMutation,
+    useUploadReturnImagesMutation,
 } = rentalApiSlice;
