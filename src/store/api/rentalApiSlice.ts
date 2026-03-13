@@ -56,6 +56,29 @@ export const rentalApiSlice = apiSlice.injectEndpoints({
             },
             invalidatesTags: ['Rental'],
         }),
+        requestRentalExtension: builder.mutation({
+            query: ({ id, ...body }: { id: number; requestedNewEndDate: string; extensionAmount: number; notes?: string }) => ({
+                url: `/rentals/${id}/request-extension`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Rental', 'RentalExtension'],
+        }),
+        approveRentalExtension: builder.mutation({
+            query: ({ id, ...body }: { id: number; decision: string; reviewRemarks?: string }) => ({
+                url: `/rentals/extensions/${id}/approve`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Rental', 'RentalExtension', 'Dashboard'],
+        }),
+        getRentalExtensions: builder.query({
+            query: (status?: string) => ({
+                url: '/rentals/extensions',
+                params: status ? { status } : undefined,
+            }),
+            providesTags: ['RentalExtension'],
+        }),
     }),
 });
 
@@ -68,4 +91,7 @@ export const {
     useGetBranchRentalsQuery,
     useRequestReturnRentalMutation,
     useUploadReturnImagesMutation,
+    useRequestRentalExtensionMutation,
+    useApproveRentalExtensionMutation,
+    useGetRentalExtensionsQuery,
 } = rentalApiSlice;

@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import {
-    Plus,
     Search,
     Package,
     Settings,
@@ -76,12 +75,6 @@ const InventoryCatalog = () => {
                         <Shield className="w-4 h-4 text-primary-500" />
                         RK Bajaj Genuine Assets
                     </p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/inventory/define')} className="btn-primary h-11 shadow-primary-500/20 px-6 group w-full md:w-auto">
-                        <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
-                        Add New Asset
-                    </button>
                 </div>
             </div>
 
