@@ -104,8 +104,8 @@ function AppRoutes() {
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
 
         {/* Lifecycle Management (available to both admin and branch) */}
-        <Route path="lifecycle/units" element={<AssetUnitsPage />} />
-        <Route path="lifecycle/units/:id" element={<AssetUnitDetail />} />
+        <Route path="lifecycle/units" element={<AdminGuard><AssetUnitsPage /></AdminGuard>} />
+        <Route path="lifecycle/units/:id" element={<AdminGuard><AssetUnitDetail /></AdminGuard>} />
         <Route path="lifecycle/rentals" element={<RentalManagement />} />
         <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />

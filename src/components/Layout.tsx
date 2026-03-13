@@ -105,7 +105,6 @@ const Layout = () => {
             {
                 title: 'LIFECYCLE',
                 items: [
-                    { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
                     { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
                     { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]

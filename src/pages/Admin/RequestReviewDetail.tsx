@@ -422,6 +422,22 @@ const RequestReviewDetail = () => {
                                                         {item.itemStatus?.replace(/_/g, ' ')}
                                                     </span>
                                                 </div>
+                                                {item.sellingPrice > 0 && (
+                                                    <div>
+                                                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Unit Price</p>
+                                                        <p className="text-sm font-black text-primary-600">
+                                                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(item.sellingPrice)}
+                                                        </p>
+                                                    </div>
+                                                )}
+                                                {item.sellingPrice > 0 && item.approvedQuantity > 0 && (
+                                                    <div className="ml-auto bg-primary-50 border border-primary-100 rounded-xl px-4 py-2">
+                                                        <p className="text-[10px] font-black text-primary-500 uppercase tracking-widest mb-0.5">Total Value</p>
+                                                        <p className="text-base font-black text-primary-700">
+                                                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(item.sellingPrice * item.approvedQuantity)}
+                                                        </p>
+                                                    </div>
+                                                )}
                                             </div>
 
                                             {/* Fulfillment UI: Unit Picker & Images */}
@@ -524,6 +540,33 @@ const RequestReviewDetail = () => {
                                             ))}
                                         </select>
                                     </div>
+                                    {request.items?.some((item: any) => item.sellingPrice > 0) && (
+                                        <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Fulfillment Value</p>
+                                            {request.items
+                                                .filter((item: any) => item.itemStatus === 'APPROVED' || item.itemStatus === 'PARTIALLY_FULFILLED')
+                                                .map((item: any) => (
+                                                    <div key={item.id} className="flex justify-between text-[10px] font-bold text-slate-700 mb-1">
+                                                        <span>{item.assetName} × {item.approvedQuantity - (item.fulfilledQuantity || 0)}</span>
+                                                        <span className="text-primary-600 font-black">
+                                                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
+                                                                item.sellingPrice * (item.approvedQuantity - (item.fulfilledQuantity || 0))
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            <div className="border-t border-slate-200 mt-2 pt-2 flex justify-between">
+                                                <span className="text-[10px] font-black text-slate-700 uppercase">Total</span>
+                                                <span className="text-sm font-black text-primary-600">
+                                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
+                                                        request.items
+                                                            .filter((item: any) => item.itemStatus === 'APPROVED' || item.itemStatus === 'PARTIALLY_FULFILLED')
+                                                            .reduce((sum: number, item: any) => sum + item.sellingPrice * (item.approvedQuantity - (item.fulfilledQuantity || 0)), 0)
+                                                    )}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
                                     <button
                                         onClick={handleFulfill}
                                         disabled={isFulfilling || !sourceBranchId}
