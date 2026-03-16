@@ -43,6 +43,34 @@ import InsuranceExtensionDetail from './pages/Branch/InsuranceExtensionDetail';
 import AdminInsuranceExtensions from './pages/Admin/AdminInsuranceExtensions';
 import AdminInsuranceExtensionDetail from './pages/Admin/AdminInsuranceExtensionDetail';
 
+// Vendor Management
+import VendorList from './pages/Vendors/VendorList';
+import CreateVendor from './pages/Vendors/CreateVendor';
+import VendorContracts from './pages/Vendors/VendorContracts';
+import CreateVendorContract from './pages/Vendors/CreateVendorContract';
+
+// Asset Procurement
+import AssetProcurementList from './pages/Procurement2/AssetProcurementList';
+import CreateAssetProcurement from './pages/Procurement2/CreateAssetProcurement';
+import InvoicePrint from './pages/Procurement2/InvoicePrint';
+
+// Maintenance
+import AMCList from './pages/Maintenance/AMCList';
+import CreateAMC from './pages/Maintenance/CreateAMC';
+import MaintenanceSchedules from './pages/Maintenance/MaintenanceSchedules';
+import CreateMaintenanceSchedule from './pages/Maintenance/CreateMaintenanceSchedule';
+import CompleteMaintenancePage from './pages/Maintenance/CompleteMaintenancePage';
+import MaintenanceHistory from './pages/Maintenance/MaintenanceHistory';
+import MaintenanceReport from './pages/Maintenance/MaintenanceReport';
+
+// Depreciation
+import DepreciationList from './pages/Depreciation/DepreciationList';
+import CreateDepreciation from './pages/Depreciation/CreateDepreciation';
+
+// Audit
+import AuditList from './pages/Audit/AuditList';
+import CreateAuditRecord from './pages/Audit/CreateAuditRecord';
+
 // Lifecycle Management
 import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
 import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
@@ -96,6 +124,35 @@ function AppRoutes() {
         <Route path="procurement" element={<Procurement />} />
         <Route path="procurement/new" element={<CreateRequisitionPage />} />
         <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
+
+        {/* Vendor Management */}
+        <Route path="vendors" element={<AdminGuard><VendorList /></AdminGuard>} />
+        <Route path="vendors/create" element={<AdminGuard><CreateVendor /></AdminGuard>} />
+        <Route path="vendors/edit/:id" element={<AdminGuard><CreateVendor /></AdminGuard>} />
+        <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
+        <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
+
+        {/* Asset Procurement */}
+        <Route path="procurement/asset" element={<AdminGuard><AssetProcurementList /></AdminGuard>} />
+        <Route path="procurement/asset/create" element={<AdminGuard><CreateAssetProcurement /></AdminGuard>} />
+        <Route path="procurement/asset/:id/invoice" element={<AdminGuard><InvoicePrint /></AdminGuard>} />
+
+        {/* Maintenance */}
+        <Route path="maintenance/amc" element={<AdminGuard><AMCList /></AdminGuard>} />
+        <Route path="maintenance/amc/create" element={<AdminGuard><CreateAMC /></AdminGuard>} />
+        <Route path="maintenance/schedules" element={<AdminGuard><MaintenanceSchedules /></AdminGuard>} />
+        <Route path="maintenance/schedules/create" element={<AdminGuard><CreateMaintenanceSchedule /></AdminGuard>} />
+        <Route path="maintenance/schedules/:id/complete" element={<AdminGuard><CompleteMaintenancePage /></AdminGuard>} />
+        <Route path="maintenance/history" element={<AdminGuard><MaintenanceHistory /></AdminGuard>} />
+        <Route path="maintenance/report" element={<AdminGuard><MaintenanceReport /></AdminGuard>} />
+
+        {/* Depreciation */}
+        <Route path="depreciation" element={<AdminGuard><DepreciationList /></AdminGuard>} />
+        <Route path="depreciation/create" element={<AdminGuard><CreateDepreciation /></AdminGuard>} />
+
+        {/* Audit */}
+        <Route path="audit" element={<AdminGuard><AuditList /></AdminGuard>} />
+        <Route path="audit/create" element={<AdminGuard><CreateAuditRecord /></AdminGuard>} />
 
         {/* Organization */}
         <Route path="branches" element={<Branches />} />

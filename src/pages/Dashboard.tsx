@@ -15,6 +15,7 @@ import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuer
 import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSlice';
 import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
 import { useGetOverduePaymentsQuery } from '../store/api/emiApiSlice';
+import { useGetMaintenanceAlertsQuery } from '../store/api/maintenanceApiSlice';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -117,6 +118,7 @@ const Dashboard = () => {
     });
     const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });
     const { data: overduePayments } = useGetOverduePaymentsQuery(undefined, { skip: !isGlobal });
+    const { data: maintenanceAlerts } = useGetMaintenanceAlertsQuery(undefined, { skip: !isGlobal, refetchOnMountOrArgChange: true });
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
@@ -156,6 +158,39 @@ const Dashboard = () => {
                             </div>
                         ))}
                     </div>
+
+                    {/* Maintenance Alert Cards */}
+                    {maintenanceAlerts && (maintenanceAlerts.overdueCount > 0 || maintenanceAlerts.dueTodayCount > 0 || maintenanceAlerts.upcoming15DaysCount > 0) && (
+                        <div className="flex flex-wrap gap-3">
+                            {maintenanceAlerts.overdueCount > 0 && (
+                                <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors">
+                                    <Wrench className="w-4 h-4 text-red-500" />
+                                    <div className="text-left">
+                                        <span className="text-lg font-black text-red-700">{maintenanceAlerts.overdueCount}</span>
+                                        <p className="text-[9px] font-black text-red-500 uppercase tracking-widest">Overdue</p>
+                                    </div>
+                                </button>
+                            )}
+                            {maintenanceAlerts.dueTodayCount > 0 && (
+                                <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-orange-50 border border-orange-200 rounded-xl hover:bg-orange-100 transition-colors">
+                                    <Wrench className="w-4 h-4 text-orange-500" />
+                                    <div className="text-left">
+                                        <span className="text-lg font-black text-orange-700">{maintenanceAlerts.dueTodayCount}</span>
+                                        <p className="text-[9px] font-black text-orange-500 uppercase tracking-widest">Due Today</p>
+                                    </div>
+                                </button>
+                            )}
+                            {maintenanceAlerts.upcoming15DaysCount > 0 && (
+                                <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-yellow-50 border border-yellow-200 rounded-xl hover:bg-yellow-100 transition-colors">
+                                    <Wrench className="w-4 h-4 text-yellow-600" />
+                                    <div className="text-left">
+                                        <span className="text-lg font-black text-yellow-700">{maintenanceAlerts.upcoming15DaysCount}</span>
+                                        <p className="text-[9px] font-black text-yellow-600 uppercase tracking-widest">Upcoming 15d</p>
+                                    </div>
+                                </button>
+                            )}
+                        </div>
+                    )}
 
                     {/* Alert Cards */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">

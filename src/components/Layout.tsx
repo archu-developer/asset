@@ -20,6 +20,12 @@ import {
     CreditCard,
     Calendar,
     X,
+    Store,
+    FileText,
+    TrendingDown,
+    ClipboardCheck,
+    BarChart2,
+    Shield,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -83,6 +89,35 @@ const Layout = () => {
                     { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
                     { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
                     { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
+                ]
+            },
+            {
+                title: 'VENDOR MANAGEMENT',
+                items: [
+                    { name: 'Vendors', href: '/vendors', icon: Store },
+                    { name: 'Vendor Contracts', href: '/vendors/contracts', icon: FileText },
+                ]
+            },
+            {
+                title: 'PROCUREMENT',
+                items: [
+                    { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
+                ]
+            },
+            {
+                title: 'MAINTENANCE',
+                items: [
+                    { name: 'AMC', href: '/maintenance/amc', icon: Shield },
+                    { name: 'Schedules', href: '/maintenance/schedules', icon: Wrench },
+                    { name: 'History', href: '/maintenance/history', icon: History },
+                    { name: 'Report', href: '/maintenance/report', icon: BarChart2 },
+                ]
+            },
+            {
+                title: 'FINANCIALS',
+                items: [
+                    { name: 'Depreciation', href: '/depreciation', icon: TrendingDown },
+                    { name: 'Audit', href: '/audit', icon: ClipboardCheck },
                 ]
             },
         ] : []),
