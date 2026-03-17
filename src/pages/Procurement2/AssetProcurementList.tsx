@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, FileText, CreditCard, Loader2 } from 'lucide-react';
+import { Plus, Search, FileText, CreditCard, Loader2, PackageCheck, Eye, Trash2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
-import { useGetProcurementsQuery, useUpdatePaymentMutation } from '../../store/api/assetProcurementApiSlice';
+import {
+    useGetProcurementsQuery,
+    useReceiveProcurementMutation,
+    useDeleteProcurementMutation,
+} from '../../store/api/assetProcurementApiSlice';
 
 const paymentStatusConfig: Record<string, string> = {
     FullyPaid: 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -17,13 +21,12 @@ const AssetProcurementList = () => {
     const { addToast } = useToast();
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
-    const [paymentModal, setPaymentModal] = useState<{ open: boolean; id: number | null; currentStatus: string }>({ open: false, id: null, currentStatus: '' });
-    const [paymentForm, setPaymentForm] = useState({ paymentStatus: '', paidAmount: '' });
 
     const { data: procurements, isLoading } = useGetProcurementsQuery(
         statusFilter ? { paymentStatus: statusFilter } : undefined
     );
-    const [updatePayment, { isLoading: isUpdating }] = useUpdatePaymentMutation();
+    const [receiveProcurement, { isLoading: isReceiving }] = useReceiveProcurementMutation();
+    const [deleteProcurement, { isLoading: isDeleting }] = useDeleteProcurementMutation();
 
     const filtered = procurements?.filter((p: any) =>
         p.procurementNumber?.toLowerCase().includes(search.toLowerCase()) ||
@@ -35,18 +38,23 @@ const AssetProcurementList = () => {
     const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const fmtCurrency = (amount: number) => amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '—';
 
-    const handleUpdatePayment = async () => {
-        if (!paymentModal.id) return;
+    const handleReceive = async (id: number, procurementNumber: string) => {
+        if (!window.confirm(`Mark assets from ${procurementNumber} as received?\nThis will add them to RK BAJAJ stock inventory and create individual asset unit records.`)) return;
         try {
-            await updatePayment({
-                id: paymentModal.id,
-                paymentStatus: paymentForm.paymentStatus,
-                paidAmount: paymentForm.paidAmount ? Number(paymentForm.paidAmount) : undefined,
-            }).unwrap();
-            addToast('Payment updated successfully', 'success');
-            setPaymentModal({ open: false, id: null, currentStatus: '' });
+            await receiveProcurement(id).unwrap();
+            addToast('Assets received and added to stock inventory', 'success');
         } catch (err: any) {
-            addToast(err?.data?.message || 'Failed to update payment', 'error');
+            addToast(err?.data?.message || 'Failed to receive assets', 'error');
+        }
+    };
+
+    const handleDelete = async (id: number, procurementNumber: string) => {
+        if (!window.confirm(`Delete procurement ${procurementNumber}? This cannot be undone.`)) return;
+        try {
+            await deleteProcurement(id).unwrap();
+            addToast(`Procurement ${procurementNumber} deleted`, 'success');
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to delete procurement', 'error');
         }
     };
 
@@ -90,6 +98,15 @@ const AssetProcurementList = () => {
                 </select>
             </div>
 
+            {/* Info banner */}
+            <div className="flex items-start gap-3 px-4 py-3 bg-blue-50 border border-blue-100 rounded-xl">
+                <PackageCheck className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                <p className="text-xs text-blue-700 font-medium">
+                    After purchasing from a vendor, click <strong>Receive Assets</strong> to add them to RK BAJAJ stock inventory.
+                    Sub-branches can then request assets from the available stock.
+                </p>
+            </div>
+
             {/* Table */}
             {isLoading ? (
                 <div className="flex items-center justify-center py-16">
@@ -110,11 +127,10 @@ const AssetProcurementList = () => {
                                     <th>Vendor</th>
                                     <th>Asset</th>
                                     <th className="text-right">Qty</th>
-                                    <th className="text-right">Unit Price</th>
                                     <th className="text-right">Total</th>
                                     <th className="text-center">Payment</th>
+                                    <th className="text-center">Delivery</th>
                                     <th>Purchase Date</th>
-                                    <th>Invoice #</th>
                                     <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
@@ -125,17 +141,29 @@ const AssetProcurementList = () => {
                                         <td className="text-xs text-slate-600">{p.vendorName || '—'}</td>
                                         <td className="text-xs font-bold text-slate-800">{p.assetName || '—'}</td>
                                         <td className="text-xs text-right text-slate-600">{p.quantity}</td>
-                                        <td className="text-xs text-right text-slate-600">{fmtCurrency(p.unitPrice)}</td>
                                         <td className="text-xs text-right font-bold text-slate-800">{fmtCurrency(p.totalAmount)}</td>
                                         <td className="text-center">
                                             <span className={cn('ent-badge', paymentStatusConfig[p.paymentStatus] || 'bg-slate-100 text-slate-600')}>
                                                 {p.paymentStatus?.replace(/([A-Z])/g, ' $1').trim()}
                                             </span>
                                         </td>
+                                        <td className="text-center">
+                                            <span className={cn('ent-badge', p.deliveryStatus === 'Received'
+                                                ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                                                : 'bg-slate-100 text-slate-500 border-slate-200')}>
+                                                {p.deliveryStatus === 'Received' ? 'Received' : 'Pending'}
+                                            </span>
+                                        </td>
                                         <td className="text-xs text-slate-600">{fmtDate(p.purchaseDate)}</td>
-                                        <td className="text-xs font-mono text-slate-500">{p.invoiceNumber || '—'}</td>
                                         <td className="text-right">
                                             <div className="flex items-center justify-end gap-1">
+                                                <button
+                                                    onClick={() => navigate(`/procurement/asset/${p.id}/view`)}
+                                                    className="p-2 hover:bg-violet-50 text-slate-500 hover:text-violet-600 rounded-lg transition-colors"
+                                                    title="View Details & Payments"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5" />
+                                                </button>
                                                 <button
                                                     onClick={() => navigate(`/procurement/asset/${p.id}/invoice`)}
                                                     className="p-2 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg transition-colors"
@@ -143,15 +171,25 @@ const AssetProcurementList = () => {
                                                 >
                                                     <FileText className="w-3.5 h-3.5" />
                                                 </button>
+                                                {p.deliveryStatus !== 'Received' && (
+                                                    <button
+                                                        onClick={() => handleReceive(p.id, p.procurementNumber)}
+                                                        disabled={isReceiving}
+                                                        className="p-2 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 rounded-lg transition-colors disabled:opacity-50"
+                                                        title="Receive Assets into Stock"
+                                                    >
+                                                        {isReceiving
+                                                            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                            : <PackageCheck className="w-3.5 h-3.5" />}
+                                                    </button>
+                                                )}
                                                 <button
-                                                    onClick={() => {
-                                                        setPaymentModal({ open: true, id: p.id, currentStatus: p.paymentStatus });
-                                                        setPaymentForm({ paymentStatus: p.paymentStatus || '', paidAmount: p.paidAmount?.toString() || '' });
-                                                    }}
-                                                    className="p-2 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg transition-colors"
-                                                    title="Update Payment"
+                                                    onClick={() => handleDelete(p.id, p.procurementNumber)}
+                                                    disabled={isDeleting}
+                                                    className="p-2 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-lg transition-colors disabled:opacity-50"
+                                                    title="Delete Procurement"
                                                 >
-                                                    <CreditCard className="w-3.5 h-3.5" />
+                                                    {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                                                 </button>
                                             </div>
                                         </td>
@@ -170,55 +208,47 @@ const AssetProcurementList = () => {
                                         <p className="text-sm font-bold text-slate-900">{p.assetName}</p>
                                         <p className="text-[10px] font-mono text-slate-400">{p.procurementNumber}</p>
                                     </div>
-                                    <span className={cn('ent-badge', paymentStatusConfig[p.paymentStatus] || 'bg-slate-100')}>
-                                        {p.paymentStatus?.replace(/([A-Z])/g, ' $1').trim()}
-                                    </span>
+                                    <div className="flex flex-col gap-1 items-end">
+                                        <span className={cn('ent-badge', paymentStatusConfig[p.paymentStatus] || 'bg-slate-100')}>
+                                            {p.paymentStatus?.replace(/([A-Z])/g, ' $1').trim()}
+                                        </span>
+                                        <span className={cn('ent-badge', p.deliveryStatus === 'Received'
+                                            ? 'bg-emerald-100 text-emerald-700'
+                                            : 'bg-slate-100 text-slate-500')}>
+                                            {p.deliveryStatus === 'Received' ? 'Received' : 'Pending Delivery'}
+                                        </span>
+                                    </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-1 text-xs text-slate-600">
                                     <p><span className="text-slate-400">Vendor: </span>{p.vendorName}</p>
                                     <p><span className="text-slate-400">Total: </span>{fmtCurrency(p.totalAmount)}</p>
+                                    <p><span className="text-slate-400">Qty: </span>{p.quantity}</p>
                                     <p><span className="text-slate-400">Date: </span>{fmtDate(p.purchaseDate)}</p>
-                                    <p><span className="text-slate-400">Invoice: </span>{p.invoiceNumber || '—'}</p>
                                 </div>
                                 <div className="flex gap-2 mt-3">
+                                    <button onClick={() => navigate(`/procurement/asset/${p.id}/view`)} className="flex-1 py-1.5 border border-violet-200 rounded-lg text-xs font-bold text-violet-700 hover:bg-violet-50">View</button>
                                     <button onClick={() => navigate(`/procurement/asset/${p.id}/invoice`)} className="flex-1 py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">Invoice</button>
-                                    <button onClick={() => { setPaymentModal({ open: true, id: p.id, currentStatus: p.paymentStatus }); setPaymentForm({ paymentStatus: p.paymentStatus || '', paidAmount: p.paidAmount?.toString() || '' }); }} className="flex-1 py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">Update Payment</button>
+                                    {p.deliveryStatus !== 'Received' && (
+                                        <button
+                                            onClick={() => handleReceive(p.id, p.procurementNumber)}
+                                            disabled={isReceiving}
+                                            className="flex-1 py-1.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                                        >
+                                            Receive
+                                        </button>
+                                    )}
+                                    <button
+                                        onClick={() => handleDelete(p.id, p.procurementNumber)}
+                                        disabled={isDeleting}
+                                        className="flex-1 py-1.5 border border-red-200 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                    >
+                                        Delete
+                                    </button>
                                 </div>
                             </div>
                         ))}
                     </div>
                 </>
-            )}
-
-            {/* Update Payment Modal */}
-            {paymentModal.open && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setPaymentModal({ open: false, id: null, currentStatus: '' })} />
-                    <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 animate-scale-in">
-                        <h3 className="text-lg font-black text-slate-900 mb-4">Update Payment</h3>
-                        <div className="space-y-3">
-                            <div>
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Payment Status</label>
-                                <select value={paymentForm.paymentStatus} onChange={e => setPaymentForm({ ...paymentForm, paymentStatus: e.target.value })} className="ent-input w-full mt-1">
-                                    <option value="PendingPayment">Pending Payment</option>
-                                    <option value="PartiallyPaid">Partially Paid</option>
-                                    <option value="FullyPaid">Fully Paid</option>
-                                    <option value="OnHold">On Hold</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Paid Amount (₹)</label>
-                                <input type="number" value={paymentForm.paidAmount} onChange={e => setPaymentForm({ ...paymentForm, paidAmount: e.target.value })} className="ent-input w-full mt-1" placeholder="0" min="0" />
-                            </div>
-                        </div>
-                        <div className="flex gap-3 mt-5">
-                            <button onClick={handleUpdatePayment} disabled={isUpdating} className="flex-1 h-10 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-500 transition-all flex items-center justify-center gap-2">
-                                {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Update'}
-                            </button>
-                            <button onClick={() => setPaymentModal({ open: false, id: null, currentStatus: '' })} className="flex-1 h-10 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                        </div>
-                    </div>
-                </div>
             )}
         </div>
     );

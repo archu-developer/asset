@@ -26,6 +26,25 @@ export const vendorApiSlice = apiSlice.injectEndpoints({
             query: (id: number) => ({ url: `/vendors/${id}`, method: 'DELETE' }),
             invalidatesTags: ['Vendor'],
         }),
+        getVendorAssets: builder.query({
+            query: (vendorId: number) => `/vendors/${vendorId}/assets`,
+            providesTags: (_r, _e, vendorId) => [{ type: 'Vendor' as const, id: `assets-${vendorId}` }],
+        }),
+        addVendorAsset: builder.mutation({
+            query: ({ vendorId, ...body }: { vendorId: number; assetMasterId: number; unitPrice?: number; notes?: string }) => ({
+                url: `/vendors/${vendorId}/assets`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: (_r, _e, { vendorId }) => [{ type: 'Vendor' as const, id: `assets-${vendorId}` }],
+        }),
+        removeVendorAsset: builder.mutation({
+            query: ({ vendorId, assetMasterId }: { vendorId: number; assetMasterId: number }) => ({
+                url: `/vendors/${vendorId}/assets/${assetMasterId}`,
+                method: 'DELETE',
+            }),
+            invalidatesTags: (_r, _e, { vendorId }) => [{ type: 'Vendor' as const, id: `assets-${vendorId}` }],
+        }),
     }),
 });
 
@@ -36,4 +55,7 @@ export const {
     useUpdateVendorMutation,
     useToggleVendorStatusMutation,
     useDeleteVendorMutation,
+    useGetVendorAssetsQuery,
+    useAddVendorAssetMutation,
+    useRemoveVendorAssetMutation,
 } = vendorApiSlice;

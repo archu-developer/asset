@@ -48,11 +48,13 @@ import VendorList from './pages/Vendors/VendorList';
 import CreateVendor from './pages/Vendors/CreateVendor';
 import VendorContracts from './pages/Vendors/VendorContracts';
 import CreateVendorContract from './pages/Vendors/CreateVendorContract';
+import VendorAssets from './pages/Vendors/VendorAssets';
 
 // Asset Procurement
 import AssetProcurementList from './pages/Procurement2/AssetProcurementList';
 import CreateAssetProcurement from './pages/Procurement2/CreateAssetProcurement';
 import InvoicePrint from './pages/Procurement2/InvoicePrint';
+import ProcurementDetail from './pages/Procurement2/ProcurementDetail';
 
 // Maintenance
 import AMCList from './pages/Maintenance/AMCList';
@@ -83,11 +85,8 @@ import CreateEmiSchedule from './pages/Lifecycle/CreateEmiSchedule';
 import ApplyPenalty from './pages/Lifecycle/ApplyPenalty';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   if (!isAuthenticated) return <Navigate to="/login" />;
-  if (user?.mustChangePassword && window.location.pathname !== '/change-password') {
-    return <Navigate to="/change-password" />;
-  }
   return <>{children}</>;
 };
 
@@ -131,11 +130,13 @@ function AppRoutes() {
         <Route path="vendors/edit/:id" element={<AdminGuard><CreateVendor /></AdminGuard>} />
         <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
         <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
+        <Route path="vendors/:id/assets" element={<AdminGuard><VendorAssets /></AdminGuard>} />
 
         {/* Asset Procurement */}
         <Route path="procurement/asset" element={<AdminGuard><AssetProcurementList /></AdminGuard>} />
         <Route path="procurement/asset/create" element={<AdminGuard><CreateAssetProcurement /></AdminGuard>} />
         <Route path="procurement/asset/:id/invoice" element={<AdminGuard><InvoicePrint /></AdminGuard>} />
+        <Route path="procurement/asset/:id/view" element={<AdminGuard><ProcurementDetail /></AdminGuard>} />
 
         {/* Maintenance */}
         <Route path="maintenance/amc" element={<AdminGuard><AMCList /></AdminGuard>} />

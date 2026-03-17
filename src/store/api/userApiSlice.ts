@@ -2,6 +2,10 @@ import { apiSlice } from './apiSlice';
 
 export const userApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
+        getRoles: builder.query<any[], void>({
+            query: () => '/users/roles',
+            providesTags: ['User'],
+        }),
         getUsers: builder.query<any[], void>({
             query: () => '/users',
             providesTags: ['User'],
@@ -41,6 +45,7 @@ export const userApiSlice = apiSlice.injectEndpoints({
 });
 
 export const {
+    useGetRolesQuery,
     useGetUsersQuery,
     useGetUserByIdQuery,
     useCreateUserMutation,

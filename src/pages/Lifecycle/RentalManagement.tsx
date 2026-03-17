@@ -59,7 +59,7 @@ const RentalManagement = () => {
         const s = search.toLowerCase();
         return r.assetName?.toLowerCase().includes(s) ||
             r.serialNumber?.toLowerCase().includes(s) ||
-            r.branchName?.toLowerCase().includes(s);
+            r.vendorName?.toLowerCase().includes(s);
     }) || [];
 
     const pendingExtensions = extensions?.filter((e: any) => e.status === 'SUBMITTED') || [];
@@ -155,7 +155,7 @@ const RentalManagement = () => {
                         <div className="relative flex-1 max-w-md">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-                                className="ent-input pl-10 w-full" placeholder="Search asset, serial, branch..." />
+                                className="ent-input pl-10 w-full" placeholder="Search asset, serial, vendor..." />
                         </div>
                         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
                             className="ent-input w-full sm:w-44">
@@ -185,7 +185,7 @@ const RentalManagement = () => {
                                     <thead>
                                         <tr>
                                             <th>Asset</th>
-                                            <th>Branch</th>
+                                            <th>Vendor</th>
                                             <th>Period</th>
                                             <th className="text-right">Monthly</th>
                                             <th className="text-right">Penalty</th>
@@ -201,7 +201,7 @@ const RentalManagement = () => {
                                                     <p className="text-xs font-bold text-slate-800">{r.assetName}</p>
                                                     <p className="text-[10px] text-slate-400 font-mono">{r.serialNumber}</p>
                                                 </td>
-                                                <td className="text-xs text-slate-600">{r.branchName}</td>
+                                                <td className="text-xs text-slate-600">{r.vendorName}</td>
                                                 <td className="text-[10px] text-slate-600">{fmtDate(r.rentalStartDate)} — {fmtDate(r.rentalEndDate)}</td>
                                                 <td className="text-xs text-right font-mono">{fmtCurrency(r.monthlyAmount)}</td>
                                                 <td className="text-xs text-right font-mono text-red-600">{r.penaltyAmount > 0 ? fmtCurrency(r.penaltyAmount) : '—'}</td>
@@ -258,7 +258,7 @@ const RentalManagement = () => {
                                                 </span>
                                             </div>
                                             <div className="grid grid-cols-2 gap-2 text-[10px]">
-                                                <div><span className="text-slate-400">Branch:</span> <span className="font-bold">{r.branchName}</span></div>
+                                                <div><span className="text-slate-400">Vendor:</span> <span className="font-bold">{r.vendorName}</span></div>
                                                 <div><span className="text-slate-400">Monthly:</span> <span className="font-bold">{fmtCurrency(r.monthlyAmount)}</span></div>
                                                 <div><span className="text-slate-400">Period:</span> <span className="font-bold">{fmtDate(r.rentalStartDate)} — {fmtDate(r.rentalEndDate)}</span></div>
                                                 <div>
@@ -313,7 +313,7 @@ const RentalManagement = () => {
                                 <tr>
                                     <th>Request</th>
                                     <th>Asset</th>
-                                    <th>Branch</th>
+                                    <th>Vendor</th>
                                     <th>Current End</th>
                                     <th>Requested End</th>
                                     <th className="text-right">Amount</th>
@@ -329,7 +329,7 @@ const RentalManagement = () => {
                                             <p className="text-xs font-bold text-slate-800">{e.assetName}</p>
                                             <p className="text-[10px] text-slate-400 font-mono">{e.serialNumber}</p>
                                         </td>
-                                        <td className="text-xs text-slate-600">{e.branchName}</td>
+                                        <td className="text-xs text-slate-600">{e.vendorName}</td>
                                         <td className="text-[10px] text-slate-600">{fmtDate(e.currentRentalEndDate)}</td>
                                         <td className="text-[10px] font-bold text-primary-700">{fmtDate(e.requestedNewEndDate)}</td>
                                         <td className="text-xs text-right font-mono font-bold">{fmtCurrency(e.extensionAmount)}</td>

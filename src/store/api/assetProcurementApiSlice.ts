@@ -24,11 +24,19 @@ export const assetProcurementApiSlice = apiSlice.injectEndpoints({
         }),
         updatePayment: builder.mutation({
             query: ({ id, ...body }) => ({ url: `/asset-procurement/${id}/payment`, method: 'PUT', body }),
-            invalidatesTags: ['Procurement2'],
+            invalidatesTags: (_r, _e, { id }) => ['Procurement2', { type: 'Procurement2' as const, id: `payments-${id}` }],
+        }),
+        receiveProcurement: builder.mutation({
+            query: (id: number) => ({ url: `/asset-procurement/${id}/receive`, method: 'POST' }),
+            invalidatesTags: ['Procurement2', 'Stock', 'Assets'],
         }),
         getInvoice: builder.query({
             query: (id: number) => `/asset-procurement/${id}/invoice`,
             providesTags: (_r, _e, id) => [{ type: 'Procurement2' as const, id }],
+        }),
+        getPaymentHistory: builder.query({
+            query: (id: number) => `/asset-procurement/${id}/payment-history`,
+            providesTags: (_r, _e, id) => [{ type: 'Procurement2' as const, id: `payments-${id}` }],
         }),
     }),
 });
@@ -40,5 +48,7 @@ export const {
     useUpdateProcurementMutation,
     useDeleteProcurementMutation,
     useUpdatePaymentMutation,
+    useReceiveProcurementMutation,
     useGetInvoiceQuery,
+    useGetPaymentHistoryQuery,
 } = assetProcurementApiSlice;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
@@ -14,21 +14,17 @@ import {
     User,
 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { useCreateUserMutation } from '../../store/api/userApiSlice';
+import { useCreateUserMutation, useGetRolesQuery } from '../../store/api/userApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 
-const ROLES = [
-    { id: 1, name: 'PlatformAdmin', label: 'Platform Admin' },
-    { id: 2, name: 'CompanyAdmin', label: 'Company Admin' },
-    { id: 3, name: 'BranchManager', label: 'Branch Manager' },
-    { id: 4, name: 'StoreKeeper', label: 'Store Keeper' },
-    { id: 5, name: 'Technician', label: 'Technician' },
-];
+// Main-branch roles get GLOBAL scope; SubBranchManager gets BRANCH scope
+const GLOBAL_SCOPE_ROLES = ['Admin', 'StaffManager', 'TechnicalStaff', 'Finance'];
 
 const CreateUser = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: branches } = useGetBranchesQuery();
+    const { data: roles } = useGetRolesQuery();
     const [createUser, { isLoading }] = useCreateUserMutation();
 
     const [showPassword, setShowPassword] = useState(false);
@@ -40,6 +36,26 @@ const CreateUser = () => {
         branchId: null as number | null,
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const selectedRole = roles?.find((r: any) => r.id === form.roleId);
+    const isGlobalRole = !!(selectedRole && GLOBAL_SCOPE_ROLES.includes(selectedRole.name));
+    const mainBranch = branches?.find((b: any) =>
+        b.organizationType?.toLowerCase() === 'main' ||
+        b.organizationType?.toLowerCase() === 'mainbranch' ||
+        b.name?.toLowerCase().includes('rk bajaj')
+    );
+    const subBranches = branches?.filter((b: any) =>
+        b.organizationType?.toLowerCase() !== 'main' &&
+        b.organizationType?.toLowerCase() !== 'mainbranch' &&
+        !b.name?.toLowerCase().includes('rk bajaj')
+    ) || [];
+
+    // Auto-assign main branch for global-scope roles
+    useEffect(() => {
+        if (isGlobalRole && mainBranch && form.branchId !== mainBranch.id) {
+            setForm(f => ({ ...f, branchId: mainBranch.id }));
+        }
+    }, [isGlobalRole, mainBranch?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const validate = () => {
         const errs: Record<string, string> = {};
@@ -63,9 +79,6 @@ const CreateUser = () => {
             addToast(err?.data?.message || 'Failed to create user', 'error');
         }
     };
-
-    const selectedRole = ROLES.find(r => r.id === form.roleId);
-    const isBranchRole = form.branchId !== null;
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
@@ -151,7 +164,6 @@ const CreateUser = () => {
                         </button>
                     </div>
                     {errors.password && <p className="text-xs text-red-500 font-medium">{errors.password}</p>}
-                    <p className="text-[11px] text-slate-400 font-medium">User will be required to change password on first login</p>
                 </div>
 
                 {/* Role & Branch Section */}
@@ -170,48 +182,58 @@ const CreateUser = () => {
                     <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Role</label>
                     <select
                         value={form.roleId}
-                        onChange={(e) => setForm({ ...form, roleId: Number(e.target.value) })}
+                        onChange={(e) => setForm({ ...form, roleId: Number(e.target.value), branchId: null })}
                         className="ent-input h-11 w-full"
                     >
-                        {ROLES.map(role => (
-                            <option key={role.id} value={role.id}>{role.label}</option>
-                        ))}
+                        <optgroup label="── Main Branch (RK BAJAJ) ──">
+                            {roles?.filter((r: any) => GLOBAL_SCOPE_ROLES.includes(r.name)).map((r: any) => (
+                                <option key={r.id} value={r.id}>{r.name} — {r.description}</option>
+                            ))}
+                        </optgroup>
+                        <optgroup label="── Sub-Branch ──">
+                            {roles?.filter((r: any) => !GLOBAL_SCOPE_ROLES.includes(r.name)).map((r: any) => (
+                                <option key={r.id} value={r.id}>{r.name} — {r.description}</option>
+                            ))}
+                        </optgroup>
                     </select>
-                    <p className="text-[11px] text-slate-400 font-medium">
-                        {selectedRole?.name === 'PlatformAdmin' || selectedRole?.name === 'CompanyAdmin'
-                            ? 'This role has global system access'
-                            : 'Assign a branch below for branch-level access'}
-                    </p>
                 </div>
 
-                {/* Branch */}
+                {/* Branch Assignment — conditional on role */}
                 <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
                         <GitBranch className="w-3.5 h-3.5" /> Branch Assignment
                     </label>
-                    <select
-                        value={form.branchId ?? ''}
-                        onChange={(e) => setForm({ ...form, branchId: e.target.value ? Number(e.target.value) : null })}
-                        className="ent-input h-11 w-full"
-                    >
-                        <option value="">No Branch (Global Scope)</option>
-                        {branches?.map((b: any) => (
-                            <option key={b.id} value={b.id}>{b.name} ({b.code || `BR-${b.id}`})</option>
-                        ))}
-                    </select>
-                    <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-                        {isBranchRole ? (
-                            <>
+                    {isGlobalRole ? (
+                        <>
+                            {/* Main-branch roles: fixed to RK BAJAJ */}
+                            <div className="h-11 bg-indigo-50 border border-indigo-200 rounded-xl px-4 flex items-center gap-3">
+                                <Shield className="w-4 h-4 text-indigo-500" />
+                                <span className="text-sm font-bold text-indigo-700">{mainBranch?.name ?? 'RK BAJAJ (Main Branch)'}</span>
+                                <span className="ml-auto text-[9px] font-black bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full uppercase tracking-widest">Global Scope</span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 font-medium">
+                                This role has system-wide access across all branches.
+                                {/* Auto-assign to main branch on save */}
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <select
+                                value={form.branchId ?? ''}
+                                onChange={(e) => setForm({ ...form, branchId: e.target.value ? Number(e.target.value) : null })}
+                                className="ent-input h-11 w-full"
+                            >
+                                <option value="">Select Sub-Branch *</option>
+                                {subBranches.map((b: any) => (
+                                    <option key={b.id} value={b.id}>{b.name} ({b.code || `BR-${b.id}`})</option>
+                                ))}
+                            </select>
+                            <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-100">
                                 <GitBranch className="w-3.5 h-3.5 text-emerald-500" />
-                                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wide">Branch Scope — access limited to assigned branch</span>
-                            </>
-                        ) : (
-                            <>
-                                <Shield className="w-3.5 h-3.5 text-indigo-500" />
-                                <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">Global Scope — full system access</span>
-                            </>
-                        )}
-                    </div>
+                                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wide">Branch Scope — access limited to assigned sub-branch only</span>
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 {/* Actions */}

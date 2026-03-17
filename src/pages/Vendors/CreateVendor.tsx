@@ -4,7 +4,19 @@ import { ArrowLeft, Save, Loader2, Store } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateVendorMutation, useUpdateVendorMutation, useGetVendorQuery } from '../../store/api/vendorApiSlice';
 
-const CATEGORIES = ['Electronics', 'Furniture', 'IT Equipment', 'Office Supplies', 'Vehicles', 'Accessories', 'Maintenance'];
+const CATEGORIES = [
+    'Electronics',
+    'Electricals',
+    'IT Equipment',
+    'Furniture',
+    'Steel & Metals',
+    'Papers & Stationery',
+    'Office Supplies',
+    'Vehicles',
+    'Accessories',
+    'Maintenance',
+    'Other',
+];
 
 const CreateVendor = () => {
     const navigate = useNavigate();
@@ -58,11 +70,12 @@ const CreateVendor = () => {
             if (isEdit) {
                 await updateVendor({ id: Number(id), ...form }).unwrap();
                 addToast('Vendor updated successfully', 'success');
+                navigate('/vendors');
             } else {
-                await createVendor(form).unwrap();
-                addToast('Vendor created successfully', 'success');
+                const newVendor = await createVendor(form).unwrap();
+                addToast('Vendor created! Now add assets for this vendor.', 'success');
+                navigate(`/vendors/${newVendor.id}/assets`);
             }
-            navigate('/vendors');
         } catch (err: any) {
             addToast(err?.data?.message || 'Operation failed', 'error');
         }

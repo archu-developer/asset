@@ -3,15 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, Loader2, ShoppingCart } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateProcurementMutation } from '../../store/api/assetProcurementApiSlice';
-import { useGetVendorsQuery } from '../../store/api/vendorApiSlice';
-import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
+import { useGetVendorsQuery, useGetVendorAssetsQuery } from '../../store/api/vendorApiSlice';
 
 const CreateAssetProcurement = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
 
-    const { data: vendors } = useGetVendorsQuery({ status: 'Active' });
-    const { data: assetUnits } = useGetAssetUnitsQuery(undefined);
+    const { data: vendors } = useGetVendorsQuery(undefined);
     const [createProcurement, { isLoading }] = useCreateProcurementMutation();
 
     const [form, setForm] = useState({
@@ -26,6 +24,8 @@ const CreateAssetProcurement = () => {
         notes: '',
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const { data: vendorAssets } = useGetVendorAssetsQuery(Number(form.vendorId), { skip: !form.vendorId });
 
     const totalAmount = Number(form.quantity || 0) * Number(form.unitPrice || 0);
 
@@ -60,14 +60,6 @@ const CreateAssetProcurement = () => {
         }
     };
 
-    // Deduplicate asset masters
-    const assetMasters = assetUnits?.reduce((acc: any[], unit: any) => {
-        if (!acc.find((a: any) => a.assetMasterId === unit.assetMasterId)) {
-            acc.push({ assetMasterId: unit.assetMasterId, assetName: unit.assetName });
-        }
-        return acc;
-    }, []) || [];
-
     return (
         <div className="max-w-2xl mx-auto space-y-6 animate-fade-in pb-12">
             {/* Header */}
@@ -97,7 +89,7 @@ const CreateAssetProcurement = () => {
                     {/* Vendor */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Vendor *</label>
-                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value })} className="ent-input w-full">
+                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value, assetMasterId: '' })} className="ent-input w-full">
                             <option value="">Select vendor</option>
                             {vendors?.map((v: any) => <option key={v.id} value={v.id}>{v.vendorName}</option>)}
                         </select>
@@ -107,11 +99,28 @@ const CreateAssetProcurement = () => {
                     {/* Asset */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset *</label>
-                        <select value={form.assetMasterId} onChange={e => setForm({ ...form, assetMasterId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select asset</option>
-                            {assetMasters.map((a: any) => <option key={a.assetMasterId} value={a.assetMasterId}>{a.assetName}</option>)}
+                        <select
+                            value={form.assetMasterId}
+                            onChange={e => {
+                                const selected = vendorAssets?.find((a: any) => String(a.assetMasterId) === e.target.value);
+                                setForm({
+                                    ...form,
+                                    assetMasterId: e.target.value,
+                                    unitPrice: selected?.unitPrice != null ? String(selected.unitPrice) : form.unitPrice,
+                                });
+                            }}
+                            className="ent-input w-full"
+                            disabled={!form.vendorId}
+                        >
+                            <option value="">{form.vendorId ? 'Select asset' : 'Select vendor first'}</option>
+                            {vendorAssets?.map((a: any) => (
+                                <option key={a.assetMasterId} value={a.assetMasterId}>{a.assetName}</option>
+                            ))}
                         </select>
                         {errors.assetMasterId && <p className="text-xs text-red-500">{errors.assetMasterId}</p>}
+                        {form.vendorId && vendorAssets?.length === 0 && (
+                            <p className="text-xs text-amber-600">No assets linked to this vendor. Add assets in Vendor Management first.</p>
+                        )}
                     </div>
 
                     {/* Quantity */}

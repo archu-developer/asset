@@ -11,7 +11,7 @@ const CreateVendorContract = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
 
-    const { data: vendors } = useGetVendorsQuery({ status: 'Active' });
+    const { data: vendors } = useGetVendorsQuery(undefined);
     const [createContract, { isLoading }] = useCreateVendorContractMutation();
 
     const [form, setForm] = useState({

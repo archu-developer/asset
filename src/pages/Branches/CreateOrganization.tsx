@@ -527,7 +527,7 @@ const CreateOrganization = () => {
 
                             <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl">
                                 <p className="text-[10px] font-bold text-amber-700">
-                                    A branch-scoped user will be created with these credentials. The user will be prompted to change their password on first login.
+                                    A branch-scoped user will be created with these credentials.
                                 </p>
                             </div>
                         </div>

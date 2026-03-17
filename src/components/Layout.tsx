@@ -70,7 +70,7 @@ const Layout = () => {
                 items: [
                     { name: 'Organization', href: '/branches', icon: GitBranch },
                     { name: 'Stock Inventory', href: '/inventory', icon: Package },
-                    { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
+                    { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
                 ]
             },
             {
@@ -96,12 +96,6 @@ const Layout = () => {
                 items: [
                     { name: 'Vendors', href: '/vendors', icon: Store },
                     { name: 'Vendor Contracts', href: '/vendors/contracts', icon: FileText },
-                ]
-            },
-            {
-                title: 'PROCUREMENT',
-                items: [
-                    { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
                 ]
             },
             {

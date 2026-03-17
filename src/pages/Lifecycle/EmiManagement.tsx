@@ -36,7 +36,7 @@ const EmiManagement = () => {
         const s = search.toLowerCase();
         return emi.assetName?.toLowerCase().includes(s) ||
             emi.serialNumber?.toLowerCase().includes(s) ||
-            emi.branchName?.toLowerCase().includes(s);
+            emi.vendorName?.toLowerCase().includes(s);
     }) || [];
 
     return (
@@ -60,7 +60,7 @@ const EmiManagement = () => {
                 <div className="relative flex-1 max-w-md">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-                        className="ent-input pl-10 w-full" placeholder="Search asset, serial, branch..." />
+                        className="ent-input pl-10 w-full" placeholder="Search asset, serial, vendor..." />
                 </div>
                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
                     className="ent-input w-full sm:w-44">
@@ -90,7 +90,7 @@ const EmiManagement = () => {
                                 <div className="flex items-center gap-4 min-w-0">
                                     <div className="min-w-0">
                                         <p className="text-xs md:text-sm font-bold text-slate-900 truncate">{emi.assetName}</p>
-                                        <p className="text-[10px] text-slate-400 font-mono truncate">{emi.serialNumber} · {emi.branchName}</p>
+                                        <p className="text-[10px] text-slate-400 font-mono truncate">{emi.serialNumber} · {emi.vendorName}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3 flex-wrap">

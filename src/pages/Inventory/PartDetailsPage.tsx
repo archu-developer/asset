@@ -203,7 +203,10 @@ const PartDetailsPage = () => {
                                     ) : (
                                         assets?.map((asset: any) => (
                                             <React.Fragment key={asset.id}>
-                                            <tr className="group hover:bg-slate-50 transition-colors">
+                                            <tr
+                                                className={`group transition-colors cursor-pointer ${expandedUnitId === asset.id ? 'bg-primary-50/40' : 'hover:bg-slate-50'}`}
+                                                onClick={() => setExpandedUnitId(expandedUnitId === asset.id ? null : asset.id)}
+                                            >
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-l-xl border-l border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center font-mono text-[10px] font-black text-primary-500">
@@ -244,21 +247,13 @@ const PartDetailsPage = () => {
                                                 <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 text-right transition-all">
                                                     <div className="flex justify-end items-center gap-1">
                                                         <button
-                                                            onClick={() => navigate(`/inventory/asset/edit/${asset.id}`)}
+                                                            onClick={(e) => { e.stopPropagation(); navigate(`/inventory/asset/edit/${asset.id}`); }}
                                                             className="p-2 hover:bg-primary-50 rounded-lg text-slate-400 hover:text-primary-600 transition-colors"
                                                             title="Edit Asset Details"
                                                         >
                                                             <Edit className="w-4 h-4" />
                                                         </button>
-                                                        {((asset.insuranceHistories?.length || 0) > 0 || (asset.warrantyHistories?.length || 0) > 0 || asset.insurancePolicyNumber) && (
-                                                            <button
-                                                                onClick={() => setExpandedUnitId(expandedUnitId === asset.id ? null : asset.id)}
-                                                                className="p-2 hover:bg-emerald-50 rounded-lg text-slate-400 hover:text-emerald-600 transition-colors"
-                                                                title="View Insurance Details"
-                                                            >
-                                                                <ChevronDown className={`w-4 h-4 transition-transform ${expandedUnitId === asset.id ? 'rotate-180' : ''}`} />
-                                                            </button>
-                                                        )}
+                                                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${expandedUnitId === asset.id ? 'rotate-180 text-emerald-600' : ''}`} />
                                                     </div>
                                                 </td>
                                             </tr>

@@ -1,16 +1,16 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, Building2, Package, IndianRupee, Loader2, Camera, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Store, Package, IndianRupee, Loader2, Camera, X } from 'lucide-react';
 import { useCreateRentalMutation } from '../../store/api/rentalApiSlice';
 import { useGetAssetUnitsQuery, useUploadAssetUnitImagesMutation } from '../../store/api/assetLifecycleApiSlice';
-import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
+import { useGetVendorsQuery } from '../../store/api/vendorApiSlice';
 import { useToast } from '../../context/ToastContext';
 
 const CreateRental = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
     const { data: units } = useGetAssetUnitsQuery({ status: 'Available' });
-    const { data: branches } = useGetBranchesQuery(undefined);
+    const { data: vendors } = useGetVendorsQuery(undefined);
     const [createRental, { isLoading }] = useCreateRentalMutation();
     const [uploadImages] = useUploadAssetUnitImagesMutation();
     const [images, setImages] = useState<File[]>([]);
@@ -18,21 +18,18 @@ const CreateRental = () => {
 
     const [form, setForm] = useState({
         assetUnitId: '',
-        branchId: '',
+        vendorId: '',
         rentalStartDate: '',
         rentalEndDate: '',
         monthlyAmount: '',
     });
 
     const selectedUnit = units?.find((u: any) => u.id === Number(form.assetUnitId));
-    const selectedBranch = branches?.find((b: any) => b.id === Number(form.branchId));
+    const selectedVendor = vendors?.find((v: any) => v.id === Number(form.vendorId));
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
-        setImages(prev => {
-            const combined = [...prev, ...files];
-            return combined.slice(0, 5);
-        });
+        setImages(prev => [...prev, ...files].slice(0, 5));
         e.target.value = '';
     };
 
@@ -43,7 +40,7 @@ const CreateRental = () => {
         try {
             await createRental({
                 assetUnitId: Number(form.assetUnitId),
-                branchId: Number(form.branchId),
+                vendorId: Number(form.vendorId),
                 rentalStartDate: form.rentalStartDate,
                 rentalEndDate: form.rentalEndDate,
                 monthlyAmount: Number(form.monthlyAmount),
@@ -64,13 +61,8 @@ const CreateRental = () => {
         }
     };
 
-    const subBranches = branches?.filter((b: any) =>
-        b.organizationType?.toLowerCase() !== 'mainbranch' &&
-        b.organizationType?.toLowerCase() !== 'main' &&
-        b.organizationType?.toLowerCase() !== 'warehouse'
-    ) || [];
-
-    const isValid = form.assetUnitId && form.branchId && form.rentalStartDate && form.rentalEndDate && form.monthlyAmount;
+    const activeVendors = vendors?.filter((v: any) => v.status === 'Active') || [];
+    const isValid = form.assetUnitId && form.vendorId && form.rentalStartDate && form.rentalEndDate && form.monthlyAmount;
 
     const durationDays = form.rentalStartDate && form.rentalEndDate
         ? Math.ceil((new Date(form.rentalEndDate).getTime() - new Date(form.rentalStartDate).getTime()) / (1000 * 60 * 60 * 24))
@@ -87,16 +79,16 @@ const CreateRental = () => {
                 <div>
                     <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Create Rental Agreement</h1>
                     <p className="text-[10px] md:text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-0.5">
-                        Assign an asset unit to a sub-branch on rental
+                        RK BAJAJ rents asset from vendor
                     </p>
                 </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Asset Selection */}
+                {/* Asset & Vendor */}
                 <div className="ent-card p-5 md:p-8 space-y-5">
                     <h2 className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] border-b border-slate-100 pb-3 flex items-center gap-2">
-                        <Package className="w-4 h-4 text-primary-500" /> Asset & Branch
+                        <Package className="w-4 h-4 text-primary-500" /> Asset & Vendor
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -112,24 +104,27 @@ const CreateRental = () => {
                             {selectedUnit && (
                                 <div className="p-3 bg-primary-50/50 rounded-lg border border-primary-100 mt-2">
                                     <p className="text-[10px] font-bold text-primary-700">{selectedUnit.assetName}</p>
-                                    <p className="text-[9px] font-mono text-primary-600">{selectedUnit.serialNumber} · {selectedUnit.branchName}</p>
+                                    <p className="text-[9px] font-mono text-primary-600">{selectedUnit.serialNumber}</p>
                                 </div>
                             )}
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Destination Branch *</label>
-                            <select value={form.branchId} onChange={e => setForm(f => ({ ...f, branchId: e.target.value }))}
+                            <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Vendor (Lessor) *</label>
+                            <select value={form.vendorId} onChange={e => setForm(f => ({ ...f, vendorId: e.target.value }))}
                                 className="ent-input w-full h-12">
-                                <option value="">Select sub-branch</option>
-                                {subBranches.map((b: any) => (
-                                    <option key={b.id} value={b.id}>{b.name}</option>
+                                <option value="">Select vendor</option>
+                                {activeVendors.map((v: any) => (
+                                    <option key={v.id} value={v.id}>{v.vendorName}</option>
                                 ))}
                             </select>
-                            {selectedBranch && (
+                            {selectedVendor && (
                                 <div className="p-3 bg-emerald-50/50 rounded-lg border border-emerald-100 mt-2 flex items-center gap-2">
-                                    <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                                    <p className="text-[10px] font-bold text-emerald-700">{selectedBranch.name}</p>
+                                    <Store className="w-3.5 h-3.5 text-emerald-600" />
+                                    <div>
+                                        <p className="text-[10px] font-bold text-emerald-700">{selectedVendor.vendorName}</p>
+                                        <p className="text-[9px] text-emerald-600">{selectedVendor.vendorCategory}</p>
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -168,7 +163,6 @@ const CreateRental = () => {
                         </div>
                     </div>
 
-                    {/* Summary Card */}
                     {durationDays > 0 && form.monthlyAmount && (
                         <div className="bg-slate-900 text-white rounded-xl p-5 mt-4">
                             <div className="grid grid-cols-3 gap-4 text-center">
