@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, TrendingDown, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Search, TrendingDown, RefreshCw, Loader2, Eye } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import { useGetDepreciationsQuery, useCalculateDepreciationMutation } from '../../store/api/depreciationApiSlice';
@@ -112,14 +112,23 @@ const DepreciationList = () => {
                                         <td className="text-xs text-right text-slate-600">{d.depreciationRate ? `${d.depreciationRate}%` : '—'}</td>
                                         <td className="text-xs text-slate-500">{fmtDate(d.lastCalculatedDate)}</td>
                                         <td className="text-right">
-                                            <button
-                                                onClick={() => handleRecalculate(d.id)}
-                                                disabled={recalcId === d.id}
-                                                className="p-2 hover:bg-primary-50 text-slate-500 hover:text-primary-600 rounded-lg transition-colors"
-                                                title="Recalculate"
-                                            >
-                                                {recalcId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                                            </button>
+                                            <div className="flex items-center justify-end gap-1">
+                                                <button
+                                                    onClick={() => navigate(`/depreciation/${d.id}`)}
+                                                    className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
+                                                    title="View Detail"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleRecalculate(d.id)}
+                                                    disabled={recalcId === d.id}
+                                                    className="p-2 hover:bg-primary-50 text-slate-500 hover:text-primary-600 rounded-lg transition-colors"
+                                                    title="Recalculate"
+                                                >
+                                                    {recalcId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
@@ -130,11 +139,11 @@ const DepreciationList = () => {
                     {/* Mobile Cards */}
                     <div className="md:hidden space-y-3">
                         {filtered.map((d: any) => (
-                            <div key={d.id} className="ent-card p-4">
+                            <div key={d.id} className="ent-card p-4 cursor-pointer" onClick={() => navigate(`/depreciation/${d.id}`)}>
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                     <div>
                                         <p className="text-sm font-bold text-slate-900">{d.assetName}</p>
-                                        <p className="text-[10px] font-mono text-slate-400">{d.assetCode}</p>
+                                        <p className="text-[10px] font-mono text-slate-400">{d.serialNumber}</p>
                                     </div>
                                     <span className={cn('ent-badge', d.depreciationMethod === 'StraightLine' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700')}>
                                         {d.depreciationMethod === 'StraightLine' ? 'Straight Line' : 'Declining Balance'}
@@ -146,7 +155,7 @@ const DepreciationList = () => {
                                     <p><span className="text-slate-400">Residual: </span>{fmtCurrency(d.residualValue)}</p>
                                     <p><span className="text-slate-400">Useful Life: </span>{d.usefulLifeYears} yrs</p>
                                 </div>
-                                <button onClick={() => handleRecalculate(d.id)} disabled={recalcId === d.id} className="w-full py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-2">
+                                <button onClick={e => { e.stopPropagation(); handleRecalculate(d.id); }} disabled={recalcId === d.id} className="w-full py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-2">
                                     {recalcId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                                     Recalculate
                                 </button>

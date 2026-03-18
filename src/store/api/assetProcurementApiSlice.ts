@@ -38,6 +38,29 @@ export const assetProcurementApiSlice = apiSlice.injectEndpoints({
             query: (id: number) => `/asset-procurement/${id}/payment-history`,
             providesTags: (_r, _e, id) => [{ type: 'Procurement2' as const, id: `payments-${id}` }],
         }),
+        getPaymentSchedules: builder.query({
+            query: (id: number) => `/asset-procurement/${id}/payment-schedules`,
+            providesTags: (_r, _e, id) => [{ type: 'Procurement2' as const, id: `schedules-${id}` }],
+        }),
+        generatePaymentSchedule: builder.mutation({
+            query: ({ id, ...body }: { id: number; numberOfInstallments: number; firstDueDate: string; notes?: string }) => ({
+                url: `/asset-procurement/${id}/payment-schedules/generate`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: (_r, _e, { id }) => [{ type: 'Procurement2' as const, id: `schedules-${id}` }],
+        }),
+        markSchedulePaid: builder.mutation({
+            query: (scheduleId: number) => ({
+                url: `/asset-procurement/payment-schedules/${scheduleId}/mark-paid`,
+                method: 'POST',
+            }),
+            invalidatesTags: ['Procurement2'],
+        }),
+        getUpcomingPayments: builder.query({
+            query: (daysAhead = 30) => `/asset-procurement/upcoming-payments?daysAhead=${daysAhead}`,
+            providesTags: ['Procurement2'],
+        }),
     }),
 });
 
@@ -51,4 +74,8 @@ export const {
     useReceiveProcurementMutation,
     useGetInvoiceQuery,
     useGetPaymentHistoryQuery,
+    useGetPaymentSchedulesQuery,
+    useGeneratePaymentScheduleMutation,
+    useMarkSchedulePaidMutation,
+    useGetUpcomingPaymentsQuery,
 } = assetProcurementApiSlice;

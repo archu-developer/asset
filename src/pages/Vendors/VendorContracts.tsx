@@ -1,22 +1,28 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, FileText, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Plus, Search, FileText, CheckCircle, XCircle, Clock, Edit, Trash2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { useGetVendorContractsQuery } from '../../store/api/vendorContractApiSlice';
+import { useGetVendorContractsQuery, useDeleteVendorContractMutation } from '../../store/api/vendorContractApiSlice';
+import { useToast } from '../../context/ToastContext';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 const statusConfig: Record<string, { color: string; icon: React.ReactNode }> = {
     Approved: { color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: <CheckCircle className="w-3 h-3" /> },
     Rejected: { color: 'bg-red-100 text-red-700 border-red-200', icon: <XCircle className="w-3 h-3" /> },
     Pending: { color: 'bg-yellow-100 text-yellow-700 border-yellow-200', icon: <Clock className="w-3 h-3" /> },
+    Submitted: { color: 'bg-blue-100 text-blue-700 border-blue-200', icon: <Clock className="w-3 h-3" /> },
     Active: { color: 'bg-blue-100 text-blue-700 border-blue-200', icon: <CheckCircle className="w-3 h-3" /> },
     Expired: { color: 'bg-slate-100 text-slate-600 border-slate-200', icon: <XCircle className="w-3 h-3" /> },
 };
 
 const VendorContracts = () => {
     const navigate = useNavigate();
+    const { addToast } = useToast();
     const [search, setSearch] = useState('');
+    const [deleteId, setDeleteId] = useState<number | null>(null);
 
     const { data: contracts, isLoading } = useGetVendorContractsQuery(undefined);
+    const [deleteContract, { isLoading: isDeleting }] = useDeleteVendorContractMutation();
 
     const filtered = contracts?.filter((c: any) =>
         c.contractName?.toLowerCase().includes(search.toLowerCase()) ||
@@ -27,8 +33,29 @@ const VendorContracts = () => {
     const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const fmtCurrency = (amount: number) => amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '—';
 
+    const handleDelete = async () => {
+        if (!deleteId) return;
+        try {
+            await deleteContract(deleteId).unwrap();
+            addToast('Contract deleted successfully', 'success');
+            setDeleteId(null);
+        } catch {
+            addToast('Failed to delete contract', 'error');
+        }
+    };
+
     return (
         <div className="space-y-6 animate-fade-in pb-12">
+            <ConfirmationModal
+                isOpen={!!deleteId}
+                title="Delete Contract"
+                message="Are you sure you want to delete this vendor contract? This action cannot be undone."
+                confirmText={isDeleting ? 'Deleting...' : 'Delete'}
+                type="danger"
+                onConfirm={handleDelete}
+                onClose={() => setDeleteId(null)}
+            />
+
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -80,6 +107,7 @@ const VendorContracts = () => {
                                 <th>Amount</th>
                                 <th>Billing Cycle</th>
                                 <th className="text-center">Status</th>
+                                <th className="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -101,6 +129,24 @@ const VendorContracts = () => {
                                                 {cfg.icon}
                                                 {c.status}
                                             </span>
+                                        </td>
+                                        <td>
+                                            <div className="flex items-center justify-center gap-2">
+                                                <button
+                                                    onClick={() => navigate(`/vendors/contracts/edit/${c.id}`)}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-primary-600 hover:border-primary-300 hover:bg-primary-50 transition-all"
+                                                    title="Edit contract"
+                                                >
+                                                    <Edit className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button
+                                                    onClick={() => setDeleteId(c.id)}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 transition-all"
+                                                    title="Delete contract"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 );
@@ -126,11 +172,25 @@ const VendorContracts = () => {
                                         {cfg.icon} {c.status}
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-600">
+                                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-600 mb-3">
                                     <p><span className="text-slate-400">Vendor: </span>{c.vendorName}</p>
                                     <p><span className="text-slate-400">Amount: </span>{fmtCurrency(c.contractAmount)}</p>
                                     <p><span className="text-slate-400">Start: </span>{fmtDate(c.contractStartDate)}</p>
                                     <p><span className="text-slate-400">End: </span>{fmtDate(c.contractEndDate)}</p>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => navigate(`/vendors/contracts/edit/${c.id}`)}
+                                        className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 transition-all"
+                                    >
+                                        <Edit className="w-3 h-3" /> Edit
+                                    </button>
+                                    <button
+                                        onClick={() => setDeleteId(c.id)}
+                                        className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all"
+                                    >
+                                        <Trash2 className="w-3 h-3" /> Delete
+                                    </button>
                                 </div>
                             </div>
                         );

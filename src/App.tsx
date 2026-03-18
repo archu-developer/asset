@@ -48,6 +48,7 @@ import VendorList from './pages/Vendors/VendorList';
 import CreateVendor from './pages/Vendors/CreateVendor';
 import VendorContracts from './pages/Vendors/VendorContracts';
 import CreateVendorContract from './pages/Vendors/CreateVendorContract';
+import EditVendorContract from './pages/Vendors/EditVendorContract';
 import VendorAssets from './pages/Vendors/VendorAssets';
 
 // Asset Procurement
@@ -59,6 +60,8 @@ import ProcurementDetail from './pages/Procurement2/ProcurementDetail';
 // Maintenance
 import AMCList from './pages/Maintenance/AMCList';
 import CreateAMC from './pages/Maintenance/CreateAMC';
+import AMCDetail from './pages/Maintenance/AMCDetail';
+import EditAMC from './pages/Maintenance/EditAMC';
 import MaintenanceSchedules from './pages/Maintenance/MaintenanceSchedules';
 import CreateMaintenanceSchedule from './pages/Maintenance/CreateMaintenanceSchedule';
 import CompleteMaintenancePage from './pages/Maintenance/CompleteMaintenancePage';
@@ -68,10 +71,12 @@ import MaintenanceReport from './pages/Maintenance/MaintenanceReport';
 // Depreciation
 import DepreciationList from './pages/Depreciation/DepreciationList';
 import CreateDepreciation from './pages/Depreciation/CreateDepreciation';
+import DepreciationDetail from './pages/Depreciation/DepreciationDetail';
 
 // Audit
 import AuditList from './pages/Audit/AuditList';
 import CreateAuditRecord from './pages/Audit/CreateAuditRecord';
+import AuditDetail from './pages/Audit/AuditDetail';
 
 // Lifecycle Management
 import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
@@ -130,6 +135,7 @@ function AppRoutes() {
         <Route path="vendors/edit/:id" element={<AdminGuard><CreateVendor /></AdminGuard>} />
         <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
         <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
+        <Route path="vendors/contracts/edit/:id" element={<AdminGuard><EditVendorContract /></AdminGuard>} />
         <Route path="vendors/:id/assets" element={<AdminGuard><VendorAssets /></AdminGuard>} />
 
         {/* Asset Procurement */}
@@ -141,6 +147,8 @@ function AppRoutes() {
         {/* Maintenance */}
         <Route path="maintenance/amc" element={<AdminGuard><AMCList /></AdminGuard>} />
         <Route path="maintenance/amc/create" element={<AdminGuard><CreateAMC /></AdminGuard>} />
+        <Route path="maintenance/amc/:id" element={<AdminGuard><AMCDetail /></AdminGuard>} />
+        <Route path="maintenance/amc/edit/:id" element={<AdminGuard><EditAMC /></AdminGuard>} />
         <Route path="maintenance/schedules" element={<AdminGuard><MaintenanceSchedules /></AdminGuard>} />
         <Route path="maintenance/schedules/create" element={<AdminGuard><CreateMaintenanceSchedule /></AdminGuard>} />
         <Route path="maintenance/schedules/:id/complete" element={<AdminGuard><CompleteMaintenancePage /></AdminGuard>} />
@@ -150,10 +158,12 @@ function AppRoutes() {
         {/* Depreciation */}
         <Route path="depreciation" element={<AdminGuard><DepreciationList /></AdminGuard>} />
         <Route path="depreciation/create" element={<AdminGuard><CreateDepreciation /></AdminGuard>} />
+        <Route path="depreciation/:id" element={<AdminGuard><DepreciationDetail /></AdminGuard>} />
 
         {/* Audit */}
         <Route path="audit" element={<AdminGuard><AuditList /></AdminGuard>} />
         <Route path="audit/create" element={<AdminGuard><CreateAuditRecord /></AdminGuard>} />
+        <Route path="audit/:id" element={<AdminGuard><AuditDetail /></AdminGuard>} />
 
         {/* Organization */}
         <Route path="branches" element={<Branches />} />

@@ -258,10 +258,10 @@ const BranchAssetDetails = () => {
                         const warActive = warExpiry && warExpiry >= today;
                         const unitImages: any[] = unit.transferImages || [];
 
-                        // Pull provider + history from matching Asset record
+                        // Provider info comes from per-unit data; fallback to matched Asset record
                         const matchedAsset = assetBySerial[unit.serialNumber];
-                        const insuranceProvider = matchedAsset?.insuranceProvider;
-                        const warrantyProvider = matchedAsset?.warrantyProvider;
+                        const insuranceProvider = unit.insuranceProvider || matchedAsset?.insuranceProvider;
+                        const warrantyProvider = unit.warrantyProvider || matchedAsset?.warrantyProvider;
                         const insuranceHistories: any[] = matchedAsset?.insuranceHistories || [];
                         const warrantyHistories: any[] = matchedAsset?.warrantyHistories || [];
 

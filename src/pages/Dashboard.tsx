@@ -16,6 +16,7 @@ import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSli
 import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
 import { useGetOverduePaymentsQuery } from '../store/api/emiApiSlice';
 import { useGetMaintenanceAlertsQuery } from '../store/api/maintenanceApiSlice';
+import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -101,6 +102,116 @@ const InsuranceExpiryWidget = () => {
                     </div>
                 )}
             </div>
+        </div>
+    );
+};
+
+// ── Payment Schedule urgency helpers ──
+const getScheduleStyle = (daysUntilDue: number) => {
+    if (daysUntilDue <= 7)  return { row: 'bg-red-100 border-red-600',   badge: 'bg-red-700 text-white',       text: 'font-black text-red-800',   label: `${daysUntilDue}d` };
+    if (daysUntilDue <= 15) return { row: 'bg-red-50 border-red-400',    badge: 'bg-red-500 text-white',       text: 'font-black text-red-700',   label: `${daysUntilDue}d` };
+    if (daysUntilDue <= 30) return { row: 'bg-yellow-50 border-yellow-400', badge: 'bg-yellow-400 text-yellow-900', text: 'font-bold text-yellow-800', label: `${daysUntilDue}d` };
+    return { row: 'bg-white border-slate-100', badge: 'bg-slate-100 text-slate-600', text: 'font-bold text-slate-700', label: `${daysUntilDue}d` };
+};
+
+const UpcomingPaymentsWidget = () => {
+    const { data: schedules, isLoading } = useGetUpcomingPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const navigate = useNavigate();
+
+    const pending = schedules?.filter((s: any) => s.status !== 'Paid') ?? [];
+    const criticalCount = pending.filter((s: any) => s.daysUntilDue <= 7).length;
+    const urgentCount   = pending.filter((s: any) => s.daysUntilDue > 7 && s.daysUntilDue <= 15).length;
+
+    return (
+        <div className="ent-card overflow-hidden flex flex-col">
+            <div className={cn("px-6 py-4 border-b border-slate-100 flex items-center justify-between",
+                criticalCount > 0 ? 'bg-red-50/40' : urgentCount > 0 ? 'bg-yellow-50/30' : 'bg-slate-50/20')}>
+                <div className="flex items-center gap-2">
+                    {criticalCount > 0
+                        ? <AlertTriangle className="w-4 h-4 text-red-500" />
+                        : urgentCount > 0
+                        ? <CreditCard className="w-4 h-4 text-yellow-600" />
+                        : <CreditCard className="w-4 h-4 text-slate-400" />}
+                    <h3 className={cn("text-xs font-black uppercase tracking-widest",
+                        criticalCount > 0 ? 'text-red-700' : urgentCount > 0 ? 'text-yellow-700' : 'text-slate-600')}>
+                        Upcoming Procurement Payments
+                    </h3>
+                </div>
+                {criticalCount > 0 && (
+                    <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse">
+                        {criticalCount} URGENT
+                    </span>
+                )}
+            </div>
+
+            <div className="px-6 py-2 border-b border-slate-50 bg-slate-50/40 flex flex-wrap gap-4">
+                {[
+                    { color: 'bg-red-700',    label: '≤7 days (Critical)' },
+                    { color: 'bg-red-500',    label: '≤15 days' },
+                    { color: 'bg-yellow-400', label: '≤30 days' },
+                    { color: 'bg-slate-300',  label: '>30 days' },
+                ].map(({ color, label }) => (
+                    <div key={label} className="flex items-center gap-1.5">
+                        <div className={cn('w-2 h-2 rounded-full', color)} />
+                        <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{label}</span>
+                    </div>
+                ))}
+            </div>
+
+            <div className="flex-1 overflow-y-auto max-h-[320px] custom-scrollbar">
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                    </div>
+                ) : pending.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center px-8">
+                        <CreditCard className="w-10 h-10 text-slate-300 mb-3" />
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No upcoming payments</p>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-slate-50">
+                        {pending.slice(0, 10).map((s: any) => {
+                            const style = getScheduleStyle(s.daysUntilDue);
+                            return (
+                                <div key={s.id}
+                                    className={cn("px-6 py-3 border-l-4 transition-all hover:brightness-95 cursor-pointer", style.row)}
+                                    onClick={() => navigate(`/procurement2/${s.procurementId}`)}>
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div className="min-w-0 flex-1">
+                                            <p className={cn("text-xs leading-tight truncate", style.text)}>
+                                                {s.assetName}
+                                            </p>
+                                            <p className="text-[10px] font-bold text-slate-500 font-mono mt-0.5">
+                                                {s.procurementNumber} · Inst #{s.installmentNumber}
+                                            </p>
+                                            <p className="text-[10px] font-bold text-slate-600 mt-0.5">
+                                                Due: {new Date(s.dueDate).toLocaleDateString('en-IN')}
+                                            </p>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <p className="text-xs font-black text-slate-800">
+                                                {s.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}
+                                            </p>
+                                            <span className={cn("text-[11px] font-black px-2 py-0.5 rounded-full mt-1 inline-block", style.badge)}>
+                                                {style.label}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {pending.length > 0 && (
+                <div className="p-4 border-t border-slate-50">
+                    <button onClick={() => navigate('/procurement2')}
+                        className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
+                        View All Procurements
+                    </button>
+                </div>
+            )}
         </div>
     );
 };
@@ -256,6 +367,9 @@ const Dashboard = () => {
             {/* Widgets Grid */}
             <div className={cn("grid gap-6", isGlobal ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
                 <InsuranceExpiryWidget />
+
+                {/* Upcoming Procurement Payments Widget */}
+                {isGlobal && <UpcomingPaymentsWidget />}
 
                 {/* Overdue EMI Widget */}
                 {isGlobal && overduePayments && overduePayments.length > 0 && (

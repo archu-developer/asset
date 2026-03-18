@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CreditCard, PackageCheck, Loader2, FileText, CheckCircle, Clock, PauseCircle, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CreditCard, PackageCheck, Loader2, FileText, CheckCircle, Clock, PauseCircle, AlertCircle, CalendarDays, Plus } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -8,6 +8,9 @@ import {
     useGetPaymentHistoryQuery,
     useUpdatePaymentMutation,
     useReceiveProcurementMutation,
+    useGetPaymentSchedulesQuery,
+    useGeneratePaymentScheduleMutation,
+    useMarkSchedulePaidMutation,
 } from '../../store/api/assetProcurementApiSlice';
 
 const paymentStatusConfig: Record<string, { cls: string; icon: any; label: string }> = {
@@ -34,11 +37,16 @@ const ProcurementDetail = () => {
 
     const { data: proc, isLoading } = useGetProcurementQuery(procId);
     const { data: history } = useGetPaymentHistoryQuery(procId);
+    const { data: schedules } = useGetPaymentSchedulesQuery(procId);
     const [updatePayment, { isLoading: isUpdating }] = useUpdatePaymentMutation();
     const [receiveProcurement, { isLoading: isReceiving }] = useReceiveProcurementMutation();
+    const [generateSchedule, { isLoading: isGenerating }] = useGeneratePaymentScheduleMutation();
+    const [markPaid, { isLoading: isMarkingPaid }] = useMarkSchedulePaidMutation();
 
     const [showPayModal, setShowPayModal] = useState(false);
     const [payForm, setPayForm] = useState({ amountNow: '', notes: '' });
+    const [showScheduleForm, setShowScheduleForm] = useState(false);
+    const [scheduleForm, setScheduleForm] = useState({ numberOfInstallments: '3', firstDueDate: '', notes: '' });
 
     if (isLoading) {
         return (
@@ -84,6 +92,33 @@ const ProcurementDetail = () => {
             setPayForm({ amountNow: '', notes: '' });
         } catch (err: any) {
             addToast(err?.data?.message || 'Failed to update payment', 'error');
+        }
+    };
+
+    const handleGenerateSchedule = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!scheduleForm.firstDueDate) { addToast('Select first due date', 'error'); return; }
+        try {
+            await generateSchedule({
+                id: procId,
+                numberOfInstallments: Number(scheduleForm.numberOfInstallments),
+                firstDueDate: scheduleForm.firstDueDate,
+                notes: scheduleForm.notes || undefined,
+            }).unwrap();
+            addToast('Payment schedule generated', 'success');
+            setShowScheduleForm(false);
+            setScheduleForm({ numberOfInstallments: '3', firstDueDate: '', notes: '' });
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to generate schedule', 'error');
+        }
+    };
+
+    const handleMarkPaid = async (scheduleId: number) => {
+        try {
+            await markPaid(scheduleId).unwrap();
+            addToast('Installment marked as paid', 'success');
+        } catch {
+            addToast('Failed to mark as paid', 'error');
         }
     };
 
@@ -257,6 +292,142 @@ const ProcurementDetail = () => {
                     </div>
                 )}
             </div>
+
+            {/* Payment Schedule Section */}
+            {proc.paymentStatus !== 'FullyPaid' && (
+                <div className="ent-card bg-white p-5 space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div className="flex items-center gap-2">
+                            <CalendarDays className="w-4 h-4 text-primary-500" />
+                            <p className="text-sm font-black text-slate-900 uppercase tracking-wide">Payment Schedule</p>
+                        </div>
+                        <button
+                            onClick={() => setShowScheduleForm(!showScheduleForm)}
+                            className="flex items-center gap-1.5 px-3 h-8 bg-slate-100 text-slate-700 text-xs font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors"
+                        >
+                            <Plus className="w-3.5 h-3.5" /> {schedules?.length ? 'Regenerate' : 'Create Schedule'}
+                        </button>
+                    </div>
+
+                    {showScheduleForm && (
+                        <form onSubmit={handleGenerateSchedule} className="bg-slate-50 rounded-xl p-4 space-y-4">
+                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                                Remaining: {fmtCurrency(proc.remainingAmount)} → Split into installments
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Installments *</label>
+                                    <input
+                                        type="number"
+                                        value={scheduleForm.numberOfInstallments}
+                                        onChange={e => setScheduleForm({ ...scheduleForm, numberOfInstallments: e.target.value })}
+                                        className="ent-input w-full"
+                                        min="1" max="60"
+                                    />
+                                    {Number(scheduleForm.numberOfInstallments) > 0 && proc.remainingAmount > 0 && (
+                                        <p className="text-[10px] text-primary-600 font-bold">
+                                            ≈ {fmtCurrency(proc.remainingAmount / Number(scheduleForm.numberOfInstallments))} / month
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest">First Due Date *</label>
+                                    <input
+                                        type="date"
+                                        value={scheduleForm.firstDueDate}
+                                        onChange={e => setScheduleForm({ ...scheduleForm, firstDueDate: e.target.value })}
+                                        className="ent-input w-full"
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Notes</label>
+                                    <input
+                                        type="text"
+                                        value={scheduleForm.notes}
+                                        onChange={e => setScheduleForm({ ...scheduleForm, notes: e.target.value })}
+                                        className="ent-input w-full"
+                                        placeholder="Optional"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex gap-2">
+                                <button type="submit" disabled={isGenerating}
+                                    className="px-4 h-9 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-500 transition-all flex items-center gap-2 disabled:opacity-50">
+                                    {isGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Generate'}
+                                </button>
+                                <button type="button" onClick={() => setShowScheduleForm(false)}
+                                    className="px-4 h-9 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    )}
+
+                    {schedules && schedules.length > 0 ? (
+                        <div className="space-y-2">
+                            {schedules.map((s: any) => {
+                                const daysUntil = s.daysUntilDue;
+                                const urgency = s.status === 'Paid' ? 'paid'
+                                    : s.status === 'Overdue' ? 'overdue'
+                                    : daysUntil <= 7 ? 'critical'
+                                    : daysUntil <= 15 ? 'high'
+                                    : daysUntil <= 30 ? 'medium'
+                                    : 'normal';
+                                const rowStyle = {
+                                    paid: 'border-emerald-100 bg-emerald-50/30',
+                                    overdue: 'border-red-200 bg-red-50/40',
+                                    critical: 'border-red-200 bg-red-50/20',
+                                    high: 'border-red-100 bg-red-50/10',
+                                    medium: 'border-yellow-100 bg-yellow-50/20',
+                                    normal: 'border-slate-100 bg-white',
+                                }[urgency];
+                                const badgeStyle = {
+                                    paid: 'bg-emerald-100 text-emerald-700',
+                                    overdue: 'bg-red-600 text-white animate-pulse',
+                                    critical: 'bg-red-700 text-white',
+                                    high: 'bg-red-500 text-white',
+                                    medium: 'bg-yellow-400 text-yellow-900',
+                                    normal: 'bg-slate-100 text-slate-600',
+                                }[urgency];
+
+                                return (
+                                    <div key={s.id} className={cn('flex items-center justify-between p-3 rounded-xl border', rowStyle)}>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs font-black text-slate-400">#{s.installmentNumber}</span>
+                                            <div>
+                                                <p className="text-xs font-black text-slate-900">{fmtCurrency(s.amount)}</p>
+                                                <p className="text-[10px] text-slate-500">Due: {fmtDate(s.dueDate)}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <span className={cn('ent-badge text-[10px]', badgeStyle)}>
+                                                {s.status === 'Paid' ? 'PAID' : s.status === 'Overdue' ? 'OVERDUE' : `${daysUntil}d left`}
+                                            </span>
+                                            {s.status !== 'Paid' && (
+                                                <button
+                                                    onClick={() => handleMarkPaid(s.id)}
+                                                    disabled={isMarkingPaid}
+                                                    className="px-2.5 h-7 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 transition-all disabled:opacity-50"
+                                                >
+                                                    Mark Paid
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center py-6">
+                            <CalendarDays className="w-8 h-8 text-slate-200 mb-2" />
+                            <p className="text-xs font-bold text-slate-400">No payment schedule created</p>
+                            <button onClick={() => setShowScheduleForm(true)} className="mt-2 text-xs text-primary-600 underline font-bold">
+                                Create installment plan
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Pay Now Modal */}
             {showPayModal && (

@@ -6,6 +6,10 @@ export const depreciationApiSlice = apiSlice.injectEndpoints({
             query: (params?: { assetUnitId?: number }) => ({ url: '/depreciation', params }),
             providesTags: ['Depreciation'],
         }),
+        getDepreciation: builder.query({
+            query: (id: number) => `/depreciation/${id}`,
+            providesTags: (_r, _e, id) => [{ type: 'Depreciation' as const, id }],
+        }),
         createDepreciation: builder.mutation({
             query: (body) => ({ url: '/depreciation', method: 'POST', body }),
             invalidatesTags: ['Depreciation'],
@@ -19,6 +23,7 @@ export const depreciationApiSlice = apiSlice.injectEndpoints({
 
 export const {
     useGetDepreciationsQuery,
+    useGetDepreciationQuery,
     useCreateDepreciationMutation,
     useCalculateDepreciationMutation,
 } = depreciationApiSlice;

@@ -6,6 +6,10 @@ export const auditApiSlice = apiSlice.injectEndpoints({
             query: (params?: { assetUnitId?: number; conditionStatus?: string }) => ({ url: '/audit', params }),
             providesTags: ['AuditRecord'],
         }),
+        getAuditRecord: builder.query({
+            query: (id: number) => `/audit/${id}`,
+            providesTags: (_r, _e, id) => [{ type: 'AuditRecord' as const, id }],
+        }),
         createAuditRecord: builder.mutation({
             query: (body) => ({ url: '/audit', method: 'POST', body }),
             invalidatesTags: ['AuditRecord'],
@@ -15,5 +19,6 @@ export const auditApiSlice = apiSlice.injectEndpoints({
 
 export const {
     useGetAuditRecordsQuery,
+    useGetAuditRecordQuery,
     useCreateAuditRecordMutation,
 } = auditApiSlice;

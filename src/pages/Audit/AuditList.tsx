@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, ClipboardCheck } from 'lucide-react';
+import { Plus, Search, ClipboardCheck, Eye } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useGetAuditRecordsQuery } from '../../store/api/auditApiSlice';
 
@@ -92,11 +92,12 @@ const AuditList = () => {
                                     <th>Verified By</th>
                                     <th className="text-center">Condition</th>
                                     <th>Remarks</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filtered.map((a: any) => (
-                                    <tr key={a.id} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr key={a.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/audit/${a.id}`)}>
                                         <td className="text-xs font-mono font-bold text-slate-900">{a.assetCode || '—'}</td>
                                         <td className="text-xs font-bold text-slate-800">{a.assetName || '—'}</td>
                                         <td className="text-xs text-slate-600">{fmtDate(a.auditDate)}</td>
@@ -107,6 +108,11 @@ const AuditList = () => {
                                             </span>
                                         </td>
                                         <td className="text-xs text-slate-500 max-w-[250px] truncate">{a.remarks || '—'}</td>
+                                        <td>
+                                            <button onClick={e => { e.stopPropagation(); navigate(`/audit/${a.id}`); }} className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors">
+                                                <Eye className="w-3.5 h-3.5" />
+                                            </button>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -116,7 +122,7 @@ const AuditList = () => {
                     {/* Mobile Cards */}
                     <div className="md:hidden space-y-3">
                         {filtered.map((a: any) => (
-                            <div key={a.id} className="ent-card p-4">
+                            <div key={a.id} className="ent-card p-4 cursor-pointer" onClick={() => navigate(`/audit/${a.id}`)}>
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                     <div>
                                         <p className="text-sm font-bold text-slate-900">{a.assetName}</p>

@@ -19,7 +19,6 @@ const CreateAssetProcurement = () => {
         unitPrice: '',
         paymentStatus: 'PendingPayment',
         paidAmount: '',
-        purchaseDate: '',
         invoiceNumber: '',
         notes: '',
     });
@@ -35,7 +34,6 @@ const CreateAssetProcurement = () => {
         if (!form.assetMasterId) errs.assetMasterId = 'Asset is required';
         if (!form.quantity || Number(form.quantity) < 1) errs.quantity = 'Quantity must be at least 1';
         if (!form.unitPrice || Number(form.unitPrice) <= 0) errs.unitPrice = 'Unit price is required';
-        if (!form.purchaseDate) errs.purchaseDate = 'Purchase date is required';
         setErrors(errs);
         return Object.keys(errs).length === 0;
     };
@@ -182,18 +180,6 @@ const CreateAssetProcurement = () => {
                             placeholder="0"
                             min="0"
                         />
-                    </div>
-
-                    {/* Purchase Date */}
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Purchase Date *</label>
-                        <input
-                            type="date"
-                            value={form.purchaseDate}
-                            onChange={e => setForm({ ...form, purchaseDate: e.target.value })}
-                            className="ent-input w-full"
-                        />
-                        {errors.purchaseDate && <p className="text-xs text-red-500">{errors.purchaseDate}</p>}
                     </div>
 
                     {/* Invoice Number */}

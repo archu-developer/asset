@@ -78,7 +78,14 @@ const CreateDepreciation = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2 space-y-1.5">
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset Unit *</label>
-                        <select value={form.assetUnitId} onChange={e => setForm({ ...form, assetUnitId: e.target.value })} className="ent-input w-full">
+                        <select value={form.assetUnitId} onChange={e => {
+                            const selectedUnit = assetUnits?.find((u: any) => u.id === Number(e.target.value));
+                            setForm(prev => ({
+                                ...prev,
+                                assetUnitId: e.target.value,
+                                purchaseValue: selectedUnit?.unitCost ? String(selectedUnit.unitCost) : prev.purchaseValue,
+                            }));
+                        }} className="ent-input w-full">
                             <option value="">Select asset unit</option>
                             {assetUnits?.map((u: any) => (
                                 <option key={u.id} value={u.id}>{u.assetName} — {u.serialNumber}</option>

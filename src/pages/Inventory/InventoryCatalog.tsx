@@ -40,9 +40,9 @@ const InventoryCatalog = () => {
             );
         }
 
-        // Default Sort: Alphabetical by Asset Name
+        // Sort: Latest first by creation date
         return result.sort((a: any, b: any) =>
-            (a.assetName || '').localeCompare(b.assetName || '')
+            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
         );
     }, [assets, searchTerm]);
 
