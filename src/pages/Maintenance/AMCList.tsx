@@ -23,7 +23,7 @@ const AMCList = () => {
     const [deleteId, setDeleteId] = useState<number | null>(null);
 
     const { data: amcContracts, isLoading } = useGetAMCContractsQuery(undefined);
-    const [deleteAMC, { isLoading: isDeleting }] = useDeleteAMCContractMutation();
+    const [deleteAMC] = useDeleteAMCContractMutation();
 
     const filtered = amcContracts?.filter((a: any) =>
         a.amcNumber?.toLowerCase().includes(search.toLowerCase()) ||

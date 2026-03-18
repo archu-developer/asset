@@ -97,7 +97,10 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const HomeRedirect = () => {
-  // Branch and Global users both get the dashboard.
+  const { user } = useSelector((state: RootState) => state.auth);
+  if (user?.scope === 'BRANCH') {
+    return <Navigate to="/branch/stock" replace />;
+  }
   return <Dashboard />;
 };
 
@@ -119,16 +122,16 @@ function AppRoutes() {
         <Route index element={<HomeRedirect />} />
 
         {/* Inventory */}
-        <Route path="inventory" element={<Inventory />} />
-        <Route path="inventory/view/:id" element={<PartDetailsPage />} />
-        <Route path="inventory/define" element={<DefinePartPage />} />
-        <Route path="inventory/edit/:id" element={<EditPartPage />} />
-        <Route path="inventory/asset/edit/:assetId" element={<EditAssetPage />} />
+        <Route path="inventory" element={<AdminGuard><Inventory /></AdminGuard>} />
+        <Route path="inventory/view/:id" element={<AdminGuard><PartDetailsPage /></AdminGuard>} />
+        <Route path="inventory/define" element={<AdminGuard><DefinePartPage /></AdminGuard>} />
+        <Route path="inventory/edit/:id" element={<AdminGuard><EditPartPage /></AdminGuard>} />
+        <Route path="inventory/asset/edit/:assetId" element={<AdminGuard><EditAssetPage /></AdminGuard>} />
 
         {/* Procurement */}
-        <Route path="procurement" element={<Procurement />} />
-        <Route path="procurement/new" element={<CreateRequisitionPage />} />
-        <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
+        <Route path="procurement" element={<AdminGuard><Procurement /></AdminGuard>} />
+        <Route path="procurement/new" element={<AdminGuard><CreateRequisitionPage /></AdminGuard>} />
+        <Route path="procurement/receive/:id" element={<AdminGuard><ReceiveProcurementPage /></AdminGuard>} />
 
         {/* Vendor Management */}
         <Route path="vendors" element={<AdminGuard><VendorList /></AdminGuard>} />
@@ -167,10 +170,10 @@ function AppRoutes() {
         <Route path="audit/:id" element={<AdminGuard><AuditDetail /></AdminGuard>} />
 
         {/* Organization */}
-        <Route path="branches" element={<Branches />} />
-        <Route path="branches/create" element={<CreateOrganization />} />
-        <Route path="branches/view/:id" element={<BranchDetails />} />
-        <Route path="branches/edit/:id" element={<CreateOrganization />} />
+        <Route path="branches" element={<AdminGuard><Branches /></AdminGuard>} />
+        <Route path="branches/create" element={<AdminGuard><CreateOrganization /></AdminGuard>} />
+        <Route path="branches/view/:id" element={<AdminGuard><BranchDetails /></AdminGuard>} />
+        <Route path="branches/edit/:id" element={<AdminGuard><CreateOrganization /></AdminGuard>} />
 
         {/* Lifecycle Management (admin only for financial routes) */}
         <Route path="lifecycle/units" element={<AdminGuard><AssetUnitsPage /></AdminGuard>} />

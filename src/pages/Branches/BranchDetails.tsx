@@ -1,4 +1,5 @@
-﻿import { useNavigate, useParams } from 'react-router-dom';
+﻿import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
     Building2,
     Phone,
@@ -12,17 +13,45 @@ import {
     Shield,
     Monitor,
     QrCode,
-    Package
+    Package,
+    KeyRound,
+    Eye,
+    EyeOff,
+    CheckCircle2,
+    Loader2
 } from 'lucide-react';
-import { useGetBranchesQuery, useGetDistrictsQuery } from '../../store/api/organizationApiSlice';
+import { useGetBranchesQuery, useGetDistrictsQuery, useSetBranchCredentialsMutation } from '../../store/api/organizationApiSlice';
 import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
+import { useToast } from '../../context/ToastContext';
 
 const BranchDetails = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { addToast } = useToast();
     const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
     const { data: districtsList } = useGetDistrictsQuery();
     const { data: assets, isLoading: assetsLoading } = useGetAssetsQuery({ locationType: 2, locationId: Number(id) });
+    const [setCredentials, { isLoading: isSettingCredentials }] = useSetBranchCredentialsMutation();
+
+    const [credForm, setCredForm] = useState({ loginEmail: '', loginPassword: '' });
+    const [showPassword, setShowPassword] = useState(false);
+    const [credErrors, setCredErrors] = useState<Record<string, string>>({});
+
+    const handleSetCredentials = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const errs: Record<string, string> = {};
+        if (!credForm.loginEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credForm.loginEmail)) errs.loginEmail = 'Valid email required';
+        if (credForm.loginPassword.length < 6) errs.loginPassword = 'Min 6 characters';
+        if (Object.keys(errs).length) { setCredErrors(errs); return; }
+        try {
+            await setCredentials({ id: Number(id), loginEmail: credForm.loginEmail, loginPassword: credForm.loginPassword }).unwrap();
+            addToast('Branch credentials updated successfully', 'success');
+            setCredForm({ loginEmail: '', loginPassword: '' });
+            setCredErrors({});
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to update credentials', 'error');
+        }
+    };
 
     const isLoading = branchesLoading || assetsLoading;
     const branch = branches?.find((b: any) => b.id === Number(id));
@@ -187,6 +216,52 @@ const BranchDetails = () => {
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {/* Login Credentials */}
+                <div className="ent-card p-8 bg-white space-y-5">
+                    <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                        <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center">
+                            <KeyRound className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Branch Login Credentials</h2>
+                            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Set or reset the sub-branch manager login</p>
+                        </div>
+                    </div>
+                    <form onSubmit={handleSetCredentials} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Login Email *</label>
+                            <input
+                                type="email"
+                                value={credForm.loginEmail}
+                                onChange={e => { setCredForm(p => ({ ...p, loginEmail: e.target.value })); setCredErrors({}); }}
+                                placeholder="branch@company.com"
+                                className="ent-input w-full"
+                            />
+                            {credErrors.loginEmail && <p className="text-xs text-red-500">{credErrors.loginEmail}</p>}
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Password *</label>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    value={credForm.loginPassword}
+                                    onChange={e => { setCredForm(p => ({ ...p, loginPassword: e.target.value })); setCredErrors({}); }}
+                                    placeholder="Min 6 characters"
+                                    className="ent-input w-full pr-10"
+                                />
+                                <button type="button" onClick={() => setShowPassword(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                            </div>
+                            {credErrors.loginPassword && <p className="text-xs text-red-500">{credErrors.loginPassword}</p>}
+                        </div>
+                        <button type="submit" disabled={isSettingCredentials} className="h-11 bg-amber-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-amber-600 transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+                            {isSettingCredentials ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle2 className="w-4 h-4" /> Set Credentials</>}
+                        </button>
+                    </form>
+                    <p className="text-[10px] text-slate-500 font-bold">If this branch already has a user, their password and email will be updated. If not, a new SubBranchManager account is created.</p>
                 </div>
 
                 {/* Shared Stocks / Assets Inventory */}
