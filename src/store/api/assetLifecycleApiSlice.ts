@@ -41,6 +41,16 @@ export const assetLifecycleApiSlice = apiSlice.injectEndpoints({
             providesTags: ['Dashboard'],
         }),
 
+        // Status update (retire/mark faulty)
+        updateAssetUnitStatus: builder.mutation({
+            query: ({ id, ...body }: { id: number; status: string; reason: string }) => ({
+                url: `/asset-lifecycle/units/${id}/status`,
+                method: 'PATCH',
+                body,
+            }),
+            invalidatesTags: (_r, _e, arg) => [{ type: 'AssetUnit' as const, id: arg.id }, 'AssetUnit', 'Lifecycle'],
+        }),
+
         // Unit Images
         uploadAssetUnitImages: builder.mutation({
             query: ({ assetUnitId, files }: { assetUnitId: number; files: File[] }) => {
@@ -64,5 +74,6 @@ export const {
     useGetLifecycleEventsQuery,
     useExtendInsuranceMutation,
     useGetLifecycleDashboardQuery,
+    useUpdateAssetUnitStatusMutation,
     useUploadAssetUnitImagesMutation,
 } = assetLifecycleApiSlice;

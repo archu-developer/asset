@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useGetAssetUnitDetailQuery } from '../../store/api/assetLifecycleApiSlice';
+import { useGetAssetUnitDetailQuery, useUpdateAssetUnitStatusMutation } from '../../store/api/assetLifecycleApiSlice';
 import { useCreateInsuranceExtensionMutation } from '../../store/api/insuranceExtensionApiSlice';
 import { useToast } from '../../context/ToastContext';
 import { cn } from '../../utils/cn';
 import { getImageUrl } from '../../utils/imageUrl';
 import {
     ArrowLeft, Shield, ShieldCheck, Clock, MapPin, CreditCard,
-    Calendar, FileText, Image, History, X
+    Calendar, FileText, Image, History, X, AlertTriangle
 } from 'lucide-react';
 
 const statusColor: Record<string, string> = {
@@ -40,8 +40,11 @@ const AssetUnitDetail = () => {
     const { addToast } = useToast();
     const { data: asset, isLoading } = useGetAssetUnitDetailQuery(Number(id));
     const [createExtension, { isLoading: isCreating }] = useCreateInsuranceExtensionMutation();
+    const [updateStatus, { isLoading: isUpdatingStatus }] = useUpdateAssetUnitStatusMutation();
     const [activeTab, setActiveTab] = useState('overview');
     const [showInsuranceModal, setShowInsuranceModal] = useState(false);
+    const [showRetireModal, setShowRetireModal] = useState(false);
+    const [retireReason, setRetireReason] = useState('');
     const [extForm, setExtForm] = useState({ requestedNewEndDate: '', newPolicyNumber: '', insuranceProvider: '', notes: '' });
 
     if (isLoading) return (
@@ -79,6 +82,18 @@ const AssetUnitDetail = () => {
         }
     };
 
+    const handleRetire = async () => {
+        if (!retireReason.trim()) return;
+        try {
+            await updateStatus({ id: asset!.id, status: 'Retired', reason: retireReason }).unwrap();
+            addToast('Asset unit marked as retired', 'success');
+            setShowRetireModal(false);
+            setRetireReason('');
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to update status', 'error');
+        }
+    };
+
     const tabs = [
         { key: 'overview', label: 'Overview', icon: FileText },
         { key: 'lifecycle', label: 'Lifecycle', icon: History },
@@ -106,6 +121,14 @@ const AssetUnitDetail = () => {
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 uppercase">
                     {asset.purchaseType}
                 </span>
+                {asset.status !== 'Retired' && (
+                    <button
+                        onClick={() => setShowRetireModal(true)}
+                        className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-[10px] font-black uppercase tracking-widest transition-colors border border-red-200"
+                    >
+                        <AlertTriangle className="w-3 h-3" /> Mark Faulty/Retire
+                    </button>
+                )}
             </div>
 
             {/* Info Cards Row */}
@@ -356,6 +379,58 @@ const AssetUnitDetail = () => {
                     </div>
                 )}
             </div>
+
+            {/* Retire / Mark Faulty Modal */}
+            {showRetireModal && (
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-[2rem] p-8 w-full max-w-md shadow-2xl">
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle className="w-5 h-5 text-red-500" />
+                                <h2 className="text-[13px] font-black text-slate-900 uppercase tracking-tight">Mark Asset as Retired</h2>
+                            </div>
+                            <button onClick={() => setShowRetireModal(false)}
+                                className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+                                <X className="w-4 h-4 text-slate-600" />
+                            </button>
+                        </div>
+                        <div className="p-4 bg-red-50 border border-red-200 rounded-xl mb-6">
+                            <p className="text-[11px] font-black text-red-700 uppercase tracking-widest">Unit: {asset.serialNumber}</p>
+                            <p className="text-[11px] text-red-600 font-bold mt-1">
+                                This marks the asset as retired/faulty. Stock will be updated accordingly.
+                                Use Transfers to replace it from main warehouse stock.
+                            </p>
+                        </div>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1.5">Reason for Retirement *</label>
+                                <textarea
+                                    rows={3}
+                                    placeholder="e.g. Faulty hardware, Beyond repair, End of life..."
+                                    value={retireReason}
+                                    onChange={e => setRetireReason(e.target.value)}
+                                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-[12px] font-bold text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-red-300"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex gap-3 mt-6">
+                            <button
+                                onClick={handleRetire}
+                                disabled={isUpdatingStatus || !retireReason.trim()}
+                                className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
+                            >
+                                {isUpdatingStatus ? 'Processing...' : 'Confirm Retirement'}
+                            </button>
+                            <button
+                                onClick={() => setShowRetireModal(false)}
+                                className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-black uppercase tracking-widest rounded-xl"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Insurance Extension Request Modal */}
             {showInsuranceModal && (

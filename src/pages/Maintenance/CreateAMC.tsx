@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import { useCreateAMCContractMutation } from '../../store/api/amcApiSlice';
 import { useGetVendorsQuery } from '../../store/api/vendorApiSlice';
 import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateAMC = () => {
     const navigate = useNavigate();
@@ -73,24 +74,26 @@ const CreateAMC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="md:col-span-2 space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset Unit *</label>
-                        <select value={form.assetUnitId} onChange={e => setForm({ ...form, assetUnitId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select asset unit</option>
-                            {assetUnits?.map((u: any) => (
-                                <option key={u.id} value={u.id}>{u.assetName} — {u.serialNumber}</option>
-                            ))}
-                        </select>
-                        {errors.assetUnitId && <p className="text-xs text-red-500">{errors.assetUnitId}</p>}
+                    <div className="md:col-span-2">
+                        <SearchableSelect
+                            label="Asset Unit *"
+                            options={assetUnits?.map((u: any) => ({ id: u.id, label: `${u.assetName} — ${u.serialNumber}`, subLabel: u.status })) || []}
+                            value={form.assetUnitId}
+                            onChange={val => setForm({ ...form, assetUnitId: String(val) })}
+                            placeholder="Select asset unit..."
+                        />
+                        {errors.assetUnitId && <p className="text-xs text-red-500 mt-1">{errors.assetUnitId}</p>}
                     </div>
 
-                    <div className="md:col-span-2 space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Vendor *</label>
-                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select vendor</option>
-                            {vendors?.map((v: any) => <option key={v.id} value={v.id}>{v.vendorName}</option>)}
-                        </select>
-                        {errors.vendorId && <p className="text-xs text-red-500">{errors.vendorId}</p>}
+                    <div className="md:col-span-2">
+                        <SearchableSelect
+                            label="Vendor *"
+                            options={vendors?.map((v: any) => ({ id: v.id, label: v.vendorName, subLabel: v.contactEmail })) || []}
+                            value={form.vendorId}
+                            onChange={val => setForm({ ...form, vendorId: String(val) })}
+                            placeholder="Select vendor..."
+                        />
+                        {errors.vendorId && <p className="text-xs text-red-500 mt-1">{errors.vendorId}</p>}
                     </div>
 
                     <div className="space-y-1.5">

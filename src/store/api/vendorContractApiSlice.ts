@@ -34,6 +34,29 @@ export const vendorContractApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['VendorContract'],
         }),
+        getContractPaymentSchedules: builder.query({
+            query: (contractId: number) => `/vendor-contracts/${contractId}/payment-schedules`,
+            providesTags: ['VendorContractSchedule'],
+        }),
+        generateContractPaymentSchedule: builder.mutation({
+            query: ({ contractId, numberOfInstallments }: { contractId: number; numberOfInstallments: number }) => ({
+                url: `/vendor-contracts/${contractId}/generate-schedule`,
+                method: 'POST',
+                body: { numberOfInstallments },
+            }),
+            invalidatesTags: ['VendorContractSchedule'],
+        }),
+        markContractPaymentPaid: builder.mutation({
+            query: (scheduleId: number) => ({
+                url: `/vendor-contracts/payment-schedules/${scheduleId}/mark-paid`,
+                method: 'POST',
+            }),
+            invalidatesTags: ['VendorContractSchedule', 'Dashboard'],
+        }),
+        getUpcomingContractPayments: builder.query({
+            query: (daysAhead?: number) => ({ url: '/vendor-contracts/upcoming-payments', params: { daysAhead } }),
+            providesTags: ['VendorContractSchedule'],
+        }),
     }),
 });
 
@@ -45,4 +68,8 @@ export const {
     useDeleteVendorContractMutation,
     useApproveVendorContractMutation,
     useRejectVendorContractMutation,
+    useGetContractPaymentSchedulesQuery,
+    useGenerateContractPaymentScheduleMutation,
+    useMarkContractPaymentPaidMutation,
+    useGetUpcomingContractPaymentsQuery,
 } = vendorContractApiSlice;

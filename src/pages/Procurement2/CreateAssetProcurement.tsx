@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Loader2, ShoppingCart } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateProcurementMutation } from '../../store/api/assetProcurementApiSlice';
 import { useGetVendorsQuery, useGetVendorAssetsQuery } from '../../store/api/vendorApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateAssetProcurement = () => {
     const navigate = useNavigate();
@@ -85,39 +86,37 @@ const CreateAssetProcurement = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Vendor */}
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Vendor *</label>
-                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value, assetMasterId: '' })} className="ent-input w-full">
-                            <option value="">Select vendor</option>
-                            {vendors?.map((v: any) => <option key={v.id} value={v.id}>{v.vendorName}</option>)}
-                        </select>
-                        {errors.vendorId && <p className="text-xs text-red-500">{errors.vendorId}</p>}
+                    <div>
+                        <SearchableSelect
+                            label="Vendor *"
+                            options={vendors?.map((v: any) => ({ id: v.id, label: v.vendorName, subLabel: v.contactEmail })) || []}
+                            value={form.vendorId}
+                            onChange={val => setForm({ ...form, vendorId: String(val), assetMasterId: '' })}
+                            placeholder="Select vendor..."
+                        />
+                        {errors.vendorId && <p className="text-xs text-red-500 mt-1">{errors.vendorId}</p>}
                     </div>
 
                     {/* Asset */}
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset *</label>
-                        <select
+                    <div>
+                        <SearchableSelect
+                            label="Asset *"
+                            options={vendorAssets?.map((a: any) => ({ id: a.assetMasterId, label: a.assetName })) || []}
                             value={form.assetMasterId}
-                            onChange={e => {
-                                const selected = vendorAssets?.find((a: any) => String(a.assetMasterId) === e.target.value);
+                            onChange={val => {
+                                const selected = vendorAssets?.find((a: any) => a.assetMasterId === Number(val));
                                 setForm({
                                     ...form,
-                                    assetMasterId: e.target.value,
+                                    assetMasterId: String(val),
                                     unitPrice: selected?.unitPrice != null ? String(selected.unitPrice) : form.unitPrice,
                                 });
                             }}
-                            className="ent-input w-full"
+                            placeholder={form.vendorId ? 'Select asset...' : 'Select vendor first'}
                             disabled={!form.vendorId}
-                        >
-                            <option value="">{form.vendorId ? 'Select asset' : 'Select vendor first'}</option>
-                            {vendorAssets?.map((a: any) => (
-                                <option key={a.assetMasterId} value={a.assetMasterId}>{a.assetName}</option>
-                            ))}
-                        </select>
-                        {errors.assetMasterId && <p className="text-xs text-red-500">{errors.assetMasterId}</p>}
+                        />
+                        {errors.assetMasterId && <p className="text-xs text-red-500 mt-1">{errors.assetMasterId}</p>}
                         {form.vendorId && vendorAssets?.length === 0 && (
-                            <p className="text-xs text-amber-600">No assets linked to this vendor. Add assets in Vendor Management first.</p>
+                            <p className="text-xs text-amber-600 mt-1">No assets linked to this vendor. Add assets in Vendor Management first.</p>
                         )}
                     </div>
 

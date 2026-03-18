@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import { useCreateScheduleMutation } from '../../store/api/maintenanceApiSlice';
 import { useGetVendorsQuery } from '../../store/api/vendorApiSlice';
 import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const FREQUENCIES = ['Monthly', 'Every2Months', 'Every3Months', 'Every6Months', 'Yearly', 'Custom'];
 
@@ -23,6 +24,7 @@ const CreateMaintenanceSchedule = () => {
         lastServiceDate: '',
         vendorId: '',
         assignedTechnician: '',
+        serviceCost: '',
         notes: '',
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -46,6 +48,7 @@ const CreateMaintenanceSchedule = () => {
                 assetUnitId: Number(form.assetUnitId),
                 vendorId: form.vendorId ? Number(form.vendorId) : undefined,
                 customIntervalDays: form.customIntervalDays ? Number(form.customIntervalDays) : undefined,
+                serviceCost: form.serviceCost ? Number(form.serviceCost) : 0,
             }).unwrap();
             addToast('Maintenance schedule created', 'success');
             navigate('/maintenance/schedules');
@@ -75,15 +78,15 @@ const CreateMaintenanceSchedule = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="md:col-span-2 space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset Unit *</label>
-                        <select value={form.assetUnitId} onChange={e => setForm({ ...form, assetUnitId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select asset unit</option>
-                            {assetUnits?.map((u: any) => (
-                                <option key={u.id} value={u.id}>{u.assetName} — {u.serialNumber}</option>
-                            ))}
-                        </select>
-                        {errors.assetUnitId && <p className="text-xs text-red-500">{errors.assetUnitId}</p>}
+                    <div className="md:col-span-2">
+                        <SearchableSelect
+                            label="Asset Unit *"
+                            options={assetUnits?.map((u: any) => ({ id: u.id, label: `${u.assetName} — ${u.serialNumber}`, subLabel: u.status })) || []}
+                            value={form.assetUnitId}
+                            onChange={val => setForm({ ...form, assetUnitId: String(val) })}
+                            placeholder="Select asset unit..."
+                        />
+                        {errors.assetUnitId && <p className="text-xs text-red-500 mt-1">{errors.assetUnitId}</p>}
                     </div>
 
                     <div className="space-y-1.5">
@@ -109,17 +112,24 @@ const CreateMaintenanceSchedule = () => {
                         {errors.lastServiceDate && <p className="text-xs text-red-500">{errors.lastServiceDate}</p>}
                     </div>
 
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Vendor (Optional)</label>
-                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select vendor</option>
-                            {vendors?.map((v: any) => <option key={v.id} value={v.id}>{v.vendorName}</option>)}
-                        </select>
+                    <div>
+                        <SearchableSelect
+                            label="Vendor (Optional)"
+                            options={vendors?.map((v: any) => ({ id: v.id, label: v.vendorName })) || []}
+                            value={form.vendorId}
+                            onChange={val => setForm({ ...form, vendorId: String(val) })}
+                            placeholder="Select vendor..."
+                        />
                     </div>
 
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Assigned Technician</label>
                         <input type="text" value={form.assignedTechnician} onChange={e => setForm({ ...form, assignedTechnician: e.target.value })} className="ent-input w-full" placeholder="Technician name" />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Service Cost (₹)</label>
+                        <input type="number" value={form.serviceCost} onChange={e => setForm({ ...form, serviceCost: e.target.value })} className="ent-input w-full" placeholder="e.g. 5000" min="0" step="0.01" />
                     </div>
 
                     <div className="md:col-span-2 space-y-1.5">

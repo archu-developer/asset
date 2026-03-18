@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Loader2, FileText } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateVendorContractMutation } from '../../store/api/vendorContractApiSlice';
 import { useGetVendorsQuery } from '../../store/api/vendorApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const BILLING_CYCLES = ['Monthly', 'Quarterly', 'HalfYearly', 'Yearly', 'Custom'];
 
@@ -83,13 +84,15 @@ const CreateVendorContract = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Vendor */}
-                    <div className="md:col-span-2 space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Vendor *</label>
-                        <select value={form.vendorId} onChange={e => setForm({ ...form, vendorId: e.target.value })} className="ent-input w-full">
-                            <option value="">Select vendor</option>
-                            {vendors?.map((v: any) => <option key={v.id} value={v.id}>{v.vendorName}</option>)}
-                        </select>
-                        {errors.vendorId && <p className="text-xs text-red-500">{errors.vendorId}</p>}
+                    <div className="md:col-span-2">
+                        <SearchableSelect
+                            label="Vendor *"
+                            options={vendors?.map((v: any) => ({ id: v.id, label: v.vendorName, subLabel: v.contactEmail })) || []}
+                            value={form.vendorId}
+                            onChange={val => setForm({ ...form, vendorId: String(val) })}
+                            placeholder="Select vendor..."
+                        />
+                        {errors.vendorId && <p className="text-xs text-red-500 mt-1">{errors.vendorId}</p>}
                     </div>
 
                     {/* Contract Name */}

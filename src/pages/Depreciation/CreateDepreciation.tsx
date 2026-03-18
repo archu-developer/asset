@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Loader2, TrendingDown } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateDepreciationMutation } from '../../store/api/depreciationApiSlice';
 import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
+import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateDepreciation = () => {
     const navigate = useNavigate();
@@ -76,22 +77,22 @@ const CreateDepreciation = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="md:col-span-2 space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Asset Unit *</label>
-                        <select value={form.assetUnitId} onChange={e => {
-                            const selectedUnit = assetUnits?.find((u: any) => u.id === Number(e.target.value));
-                            setForm(prev => ({
-                                ...prev,
-                                assetUnitId: e.target.value,
-                                purchaseValue: selectedUnit?.unitCost ? String(selectedUnit.unitCost) : prev.purchaseValue,
-                            }));
-                        }} className="ent-input w-full">
-                            <option value="">Select asset unit</option>
-                            {assetUnits?.map((u: any) => (
-                                <option key={u.id} value={u.id}>{u.assetName} — {u.serialNumber}</option>
-                            ))}
-                        </select>
-                        {errors.assetUnitId && <p className="text-xs text-red-500">{errors.assetUnitId}</p>}
+                    <div className="md:col-span-2">
+                        <SearchableSelect
+                            label="Asset Unit *"
+                            options={assetUnits?.map((u: any) => ({ id: u.id, label: `${u.assetName} — ${u.serialNumber}`, subLabel: u.status })) || []}
+                            value={form.assetUnitId}
+                            onChange={val => {
+                                const selectedUnit = assetUnits?.find((u: any) => u.id === Number(val));
+                                setForm(prev => ({
+                                    ...prev,
+                                    assetUnitId: String(val),
+                                    purchaseValue: selectedUnit?.unitCost ? String(selectedUnit.unitCost) : prev.purchaseValue,
+                                }));
+                            }}
+                            placeholder="Select asset unit..."
+                        />
+                        {errors.assetUnitId && <p className="text-xs text-red-500 mt-1">{errors.assetUnitId}</p>}
                     </div>
 
                     <div className="space-y-1.5">

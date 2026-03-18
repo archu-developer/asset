@@ -37,6 +37,33 @@ export const maintenanceApiSlice = apiSlice.injectEndpoints({
             query: (params?: { month?: number; year?: number }) => ({ url: '/maintenance/report', params }),
             providesTags: ['Maintenance'],
         }),
+        deleteSchedule: builder.mutation({
+            query: (id: number) => ({ url: `/maintenance/schedules/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['Maintenance'],
+        }),
+        getBillingSchedules: builder.query({
+            query: (scheduleId: number) => `/maintenance/schedules/${scheduleId}/billing`,
+            providesTags: ['MaintenanceBilling'],
+        }),
+        generateBillingSchedule: builder.mutation({
+            query: ({ scheduleId, numberOfInstallments }: { scheduleId: number; numberOfInstallments: number }) => ({
+                url: `/maintenance/schedules/${scheduleId}/generate-billing`,
+                method: 'POST',
+                body: { numberOfInstallments },
+            }),
+            invalidatesTags: ['MaintenanceBilling'],
+        }),
+        markBillingPaid: builder.mutation({
+            query: (billingId: number) => ({
+                url: `/maintenance/billing/${billingId}/mark-paid`,
+                method: 'POST',
+            }),
+            invalidatesTags: ['MaintenanceBilling', 'Dashboard'],
+        }),
+        getUpcomingMaintenanceBillings: builder.query({
+            query: (daysAhead?: number) => ({ url: '/maintenance/upcoming-billings', params: { daysAhead } }),
+            providesTags: ['MaintenanceBilling'],
+        }),
     }),
 });
 
@@ -49,4 +76,9 @@ export const {
     useGetMaintenanceHistoryQuery,
     useGetMaintenanceAlertsQuery,
     useGetMaintenanceReportQuery,
+    useDeleteScheduleMutation,
+    useGetBillingSchedulesQuery,
+    useGenerateBillingScheduleMutation,
+    useMarkBillingPaidMutation,
+    useGetUpcomingMaintenanceBillingsQuery,
 } = maintenanceApiSlice;

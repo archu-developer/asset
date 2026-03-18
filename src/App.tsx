@@ -81,6 +81,7 @@ import AuditDetail from './pages/Audit/AuditDetail';
 // Lifecycle Management
 import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
 import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
+import ReplacedAssetsPage from './pages/Lifecycle/ReplacedAssetsPage';
 import RentalManagement from './pages/Lifecycle/RentalManagement';
 import CreateRental from './pages/Lifecycle/CreateRental';
 import ReturnRental from './pages/Lifecycle/ReturnRental';
@@ -171,14 +172,15 @@ function AppRoutes() {
         <Route path="branches/view/:id" element={<BranchDetails />} />
         <Route path="branches/edit/:id" element={<CreateOrganization />} />
 
-        {/* Lifecycle Management (available to both admin and branch) */}
+        {/* Lifecycle Management (admin only for financial routes) */}
         <Route path="lifecycle/units" element={<AdminGuard><AssetUnitsPage /></AdminGuard>} />
         <Route path="lifecycle/units/:id" element={<AdminGuard><AssetUnitDetail /></AdminGuard>} />
-        <Route path="lifecycle/rentals" element={<RentalManagement />} />
+        <Route path="lifecycle/replaced-assets" element={<AdminGuard><ReplacedAssetsPage /></AdminGuard>} />
+        <Route path="lifecycle/rentals" element={<AdminGuard><RentalManagement /></AdminGuard>} />
         <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/request-return" element={<BranchGuard><BranchRequestReturn /></BranchGuard>} />
-        <Route path="lifecycle/emi" element={<EmiManagement />} />
+        <Route path="lifecycle/emi" element={<AdminGuard><EmiManagement /></AdminGuard>} />
         <Route path="lifecycle/emi/create" element={<AdminGuard><CreateEmiSchedule /></AdminGuard>} />
         <Route path="lifecycle/emi/penalty/:paymentId" element={<AdminGuard><ApplyPenalty /></AdminGuard>} />
 

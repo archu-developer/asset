@@ -26,6 +26,7 @@ import {
     ClipboardCheck,
     BarChart2,
     Shield,
+    Archive,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -87,6 +88,7 @@ const Layout = () => {
                 title: 'LIFECYCLE',
                 items: [
                     { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
+                    { name: 'Replaced Assets', href: '/lifecycle/replaced-assets', icon: Archive },
                     { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
                     { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]
@@ -129,13 +131,6 @@ const Layout = () => {
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                     { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
-                ]
-            },
-            {
-                title: 'LIFECYCLE',
-                items: [
-                    { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
-                    { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]
             },
         ] : []),
