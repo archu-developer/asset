@@ -4,7 +4,7 @@ export const assetLifecycleApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         // Asset Units
         getAssetUnits: builder.query({
-            query: (params?: { branchId?: number; status?: string }) => ({
+            query: (params?: { branchId?: number; status?: string; assetMasterId?: number }) => ({
                 url: '/asset-lifecycle/units',
                 params,
             }),
@@ -51,6 +51,25 @@ export const assetLifecycleApiSlice = apiSlice.injectEndpoints({
             invalidatesTags: (_r, _e, arg) => [{ type: 'AssetUnit' as const, id: arg.id }, 'AssetUnit', 'Lifecycle'],
         }),
 
+        // Direct Insurance / Warranty Edit (admin only)
+        updateAssetUnitInsurance: builder.mutation({
+            query: ({ id, ...body }: {
+                id: number;
+                insuranceProvider?: string | null;
+                insurancePolicyNumber?: string | null;
+                insuranceStartDate?: string | null;
+                insuranceEndDate?: string | null;
+                warrantyProvider?: string | null;
+                warrantyStartDate?: string | null;
+                warrantyEndDate?: string | null;
+            }) => ({
+                url: `/asset-lifecycle/units/${id}/insurance`,
+                method: 'PATCH',
+                body,
+            }),
+            invalidatesTags: (_r, _e, arg) => [{ type: 'AssetUnit' as const, id: arg.id }, 'AssetUnit'],
+        }),
+
         // Unit Images
         uploadAssetUnitImages: builder.mutation({
             query: ({ assetUnitId, files }: { assetUnitId: number; files: File[] }) => {
@@ -75,5 +94,6 @@ export const {
     useExtendInsuranceMutation,
     useGetLifecycleDashboardQuery,
     useUpdateAssetUnitStatusMutation,
+    useUpdateAssetUnitInsuranceMutation,
     useUploadAssetUnitImagesMutation,
 } = assetLifecycleApiSlice;
