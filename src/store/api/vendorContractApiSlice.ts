@@ -57,6 +57,11 @@ export const vendorContractApiSlice = apiSlice.injectEndpoints({
             query: (daysAhead?: number) => ({ url: '/vendor-contracts/upcoming-payments', params: { daysAhead } }),
             providesTags: ['VendorContractSchedule'],
         }),
+        getContractPaymentHistory: builder.query({
+            query: (params?: { vendorId?: number; status?: string; fromDate?: string; toDate?: string }) =>
+                ({ url: '/vendor-contracts/payment-history', params }),
+            providesTags: ['VendorContractSchedule'],
+        }),
     }),
 });
 
@@ -72,4 +77,5 @@ export const {
     useGenerateContractPaymentScheduleMutation,
     useMarkContractPaymentPaidMutation,
     useGetUpcomingContractPaymentsQuery,
+    useGetContractPaymentHistoryQuery,
 } = vendorContractApiSlice;

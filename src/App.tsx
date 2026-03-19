@@ -50,6 +50,7 @@ import VendorContracts from './pages/Vendors/VendorContracts';
 import CreateVendorContract from './pages/Vendors/CreateVendorContract';
 import EditVendorContract from './pages/Vendors/EditVendorContract';
 import VendorAssets from './pages/Vendors/VendorAssets';
+import VendorContractPaymentHistory from './pages/Vendors/VendorContractPaymentHistory';
 
 // Asset Procurement
 import AssetProcurementList from './pages/Procurement2/AssetProcurementList';
@@ -62,6 +63,8 @@ import AMCList from './pages/Maintenance/AMCList';
 import CreateAMC from './pages/Maintenance/CreateAMC';
 import AMCDetail from './pages/Maintenance/AMCDetail';
 import EditAMC from './pages/Maintenance/EditAMC';
+import AmcPaymentHistory from './pages/Maintenance/AmcPaymentHistory';
+import MaintenanceBillingPage from './pages/Maintenance/MaintenanceBillingPage';
 import MaintenanceSchedules from './pages/Maintenance/MaintenanceSchedules';
 import CreateMaintenanceSchedule from './pages/Maintenance/CreateMaintenanceSchedule';
 import CompleteMaintenancePage from './pages/Maintenance/CompleteMaintenancePage';
@@ -140,6 +143,7 @@ function AppRoutes() {
         <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
         <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
         <Route path="vendors/contracts/edit/:id" element={<AdminGuard><EditVendorContract /></AdminGuard>} />
+        <Route path="vendors/contracts/payment-history" element={<AdminGuard><VendorContractPaymentHistory /></AdminGuard>} />
         <Route path="vendors/:id/assets" element={<AdminGuard><VendorAssets /></AdminGuard>} />
 
         {/* Asset Procurement */}
@@ -153,9 +157,11 @@ function AppRoutes() {
         <Route path="maintenance/amc/create" element={<AdminGuard><CreateAMC /></AdminGuard>} />
         <Route path="maintenance/amc/:id" element={<AdminGuard><AMCDetail /></AdminGuard>} />
         <Route path="maintenance/amc/edit/:id" element={<AdminGuard><EditAMC /></AdminGuard>} />
+        <Route path="maintenance/amc/payment-history" element={<AdminGuard><AmcPaymentHistory /></AdminGuard>} />
         <Route path="maintenance/schedules" element={<AdminGuard><MaintenanceSchedules /></AdminGuard>} />
         <Route path="maintenance/schedules/create" element={<AdminGuard><CreateMaintenanceSchedule /></AdminGuard>} />
         <Route path="maintenance/schedules/:id/complete" element={<AdminGuard><CompleteMaintenancePage /></AdminGuard>} />
+        <Route path="maintenance/schedules/:id/billing" element={<AdminGuard><MaintenanceBillingPage /></AdminGuard>} />
         <Route path="maintenance/history" element={<AdminGuard><MaintenanceHistory /></AdminGuard>} />
         <Route path="maintenance/report" element={<AdminGuard><MaintenanceReport /></AdminGuard>} />
 

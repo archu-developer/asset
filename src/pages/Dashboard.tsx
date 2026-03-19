@@ -17,7 +17,8 @@ import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
 import { useGetOverduePaymentsQuery } from '../store/api/emiApiSlice';
 import { useGetMaintenanceAlertsQuery, useGetSchedulesQuery, useGetUpcomingMaintenanceBillingsQuery } from '../store/api/maintenanceApiSlice';
 import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
-import { useGetUpcomingContractPaymentsQuery } from '../store/api/vendorContractApiSlice';
+import { useGetUpcomingContractPaymentsQuery, useMarkContractPaymentPaidMutation } from '../store/api/vendorContractApiSlice';
+import { useGetUpcomingAmcPaymentsQuery, useMarkAmcPaymentPaidMutation } from '../store/api/amcApiSlice';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -394,9 +395,19 @@ const UpcomingMaintenanceBillingsWidget = () => {
     );
 };
 
+// Color coding: >30d normal, ≤30d yellow, ≤15d red, ≤7d dark red
+const getPaymentAlertStyle = (daysUntil: number, isOverdue: boolean) => {
+    if (isOverdue) return { row: 'bg-red-100 border-red-600', badge: 'bg-red-700 text-white', label: 'OVERDUE' };
+    if (daysUntil <= 7)  return { row: 'bg-red-50 border-red-500',    badge: 'bg-red-600 text-white',          label: `${daysUntil}d` };
+    if (daysUntil <= 15) return { row: 'bg-red-50 border-red-300',    badge: 'bg-red-500 text-white',          label: `${daysUntil}d` };
+    if (daysUntil <= 30) return { row: 'bg-yellow-50 border-yellow-400', badge: 'bg-yellow-500 text-white',    label: `${daysUntil}d` };
+    return { row: 'bg-white border-slate-100', badge: 'bg-slate-200 text-slate-600', label: `${daysUntil}d` };
+};
+
 const UpcomingContractPaymentsWidget = () => {
     const navigate = useNavigate();
-    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(30, { refetchOnMountOrArgChange: true });
+    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const [markPaid] = useMarkContractPaymentPaidMutation();
     const today = new Date();
 
     const overdueCount = (payments ?? []).filter((p: any) => new Date(p.dueDate) < today).length;
@@ -429,7 +440,7 @@ const UpcomingContractPaymentsWidget = () => {
                 ) : !payments || payments.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-8">
                         <FileText className="w-10 h-10 text-slate-200 mb-3" />
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No contract payments due in 30 days</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No pending contract payments</p>
                     </div>
                 ) : (
                     <div className="divide-y divide-slate-50">
@@ -437,25 +448,27 @@ const UpcomingContractPaymentsWidget = () => {
                             const dueDate = new Date(p.dueDate);
                             const isOverdue = dueDate < today;
                             const daysUntil = Math.floor((dueDate.getTime() - today.getTime()) / 86400000);
+                            const style = getPaymentAlertStyle(daysUntil, isOverdue);
                             return (
-                                <div key={p.id}
-                                    className={cn("px-6 py-3 border-l-4 transition-all hover:brightness-95 cursor-pointer",
-                                        isOverdue ? 'border-red-400 bg-red-50' : daysUntil <= 7 ? 'border-orange-400 bg-orange-50/50' : 'border-indigo-200 bg-white')}
-                                    onClick={() => navigate('/vendor-contracts')}>
-                                    <div className="flex items-start justify-between gap-4">
+                                <div key={p.id} className={cn("px-4 py-3 border-l-4", style.row)}>
+                                    <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0 flex-1">
                                             <p className="text-xs font-bold text-slate-900 truncate">{p.contractName}</p>
-                                            <p className="text-[10px] text-slate-500">{p.vendorName} · Installment #{p.installmentNumber}</p>
-                                            <p className="text-[10px] text-slate-500 mt-0.5">Due: {dueDate.toLocaleDateString('en-IN')}</p>
+                                            <p className="text-[10px] text-slate-500">{p.vendorName} · Inst #{p.installmentNumber}</p>
+                                            <p className="text-[10px] text-slate-500">Due: {dueDate.toLocaleDateString('en-IN')}</p>
                                         </div>
-                                        <div className="text-right shrink-0">
+                                        <div className="flex flex-col items-end gap-1 shrink-0">
                                             <p className="text-xs font-black text-slate-900">
                                                 {p.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}
                                             </p>
-                                            <span className={cn("text-[9px] font-black px-2 py-0.5 rounded-full",
-                                                isOverdue ? 'bg-red-100 text-red-700' : daysUntil <= 7 ? 'bg-orange-100 text-orange-700' : 'bg-indigo-100 text-indigo-700')}>
-                                                {isOverdue ? 'OVERDUE' : `${daysUntil}d`}
+                                            <span className={cn("text-[9px] font-black px-2 py-0.5 rounded-full", style.badge)}>
+                                                {style.label}
                                             </span>
+                                            <button
+                                                onClick={() => markPaid(p.id)}
+                                                className="text-[9px] font-black px-2 py-0.5 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors">
+                                                MARK PAID
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -466,10 +479,105 @@ const UpcomingContractPaymentsWidget = () => {
             </div>
 
             {payments && payments.length > 0 && (
-                <div className="p-4 border-t border-slate-50">
+                <div className="p-4 border-t border-slate-50 flex gap-2">
                     <button onClick={() => navigate('/vendor-contracts')}
-                        className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
-                        View All Contracts
+                        className="flex-1 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors">
+                        View Contracts
+                    </button>
+                    <button onClick={() => navigate('/vendors/contracts/payment-history')}
+                        className="flex-1 py-2 bg-indigo-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 transition-colors">
+                        History
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const UpcomingAmcPaymentsWidget = () => {
+    const navigate = useNavigate();
+    const { data: payments, isLoading } = useGetUpcomingAmcPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const [markPaid] = useMarkAmcPaymentPaidMutation();
+    const today = new Date();
+
+    const overdueCount = (payments ?? []).filter((p: any) => new Date(p.dueDate) < today).length;
+
+    return (
+        <div className="ent-card overflow-hidden flex flex-col">
+            <div className={cn("px-6 py-4 border-b border-slate-100 flex items-center justify-between",
+                overdueCount > 0 ? 'bg-red-50/40' : 'bg-teal-50/20')}>
+                <div className="flex items-center gap-2">
+                    {overdueCount > 0
+                        ? <AlertTriangle className="w-4 h-4 text-red-500" />
+                        : <Wrench className="w-4 h-4 text-teal-500" />}
+                    <h3 className={cn("text-xs font-black uppercase tracking-widest",
+                        overdueCount > 0 ? 'text-red-700' : 'text-teal-700')}>
+                        AMC Payments
+                    </h3>
+                </div>
+                {overdueCount > 0 && (
+                    <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse">
+                        {overdueCount} OVERDUE
+                    </span>
+                )}
+            </div>
+
+            <div className="flex-1 overflow-y-auto max-h-[320px] custom-scrollbar">
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                    </div>
+                ) : !payments || payments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center px-8">
+                        <Wrench className="w-10 h-10 text-slate-200 mb-3" />
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No pending AMC payments</p>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-slate-50">
+                        {payments.map((p: any) => {
+                            const dueDate = new Date(p.dueDate);
+                            const isOverdue = dueDate < today;
+                            const daysUntil = Math.floor((dueDate.getTime() - today.getTime()) / 86400000);
+                            const style = getPaymentAlertStyle(daysUntil, isOverdue);
+                            return (
+                                <div key={p.id} className={cn("px-4 py-3 border-l-4", style.row)}>
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-bold text-slate-900 truncate">{p.assetName}</p>
+                                            <p className="text-[10px] text-slate-500 font-mono">{p.serialNumber}</p>
+                                            <p className="text-[10px] text-slate-500">{p.vendorName} · Inst #{p.installmentNumber}</p>
+                                            <p className="text-[10px] text-slate-500">Due: {dueDate.toLocaleDateString('en-IN')}</p>
+                                        </div>
+                                        <div className="flex flex-col items-end gap-1 shrink-0">
+                                            <p className="text-xs font-black text-slate-900">
+                                                {p.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}
+                                            </p>
+                                            <span className={cn("text-[9px] font-black px-2 py-0.5 rounded-full", style.badge)}>
+                                                {style.label}
+                                            </span>
+                                            <button
+                                                onClick={() => markPaid(p.id)}
+                                                className="text-[9px] font-black px-2 py-0.5 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors">
+                                                MARK PAID
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {payments && payments.length > 0 && (
+                <div className="p-4 border-t border-slate-50 flex gap-2">
+                    <button onClick={() => navigate('/maintenance/amc')}
+                        className="flex-1 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors">
+                        View AMC
+                    </button>
+                    <button onClick={() => navigate('/maintenance/amc/payment-history')}
+                        className="flex-1 py-2 bg-teal-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-teal-700 transition-colors">
+                        History
                     </button>
                 </div>
             )}
@@ -640,6 +748,9 @@ const Dashboard = () => {
 
                 {/* Upcoming Contract Payments Widget */}
                 {isGlobal && <UpcomingContractPaymentsWidget />}
+
+                {/* Upcoming AMC Payments Widget */}
+                {isGlobal && <UpcomingAmcPaymentsWidget />}
 
                 {/* Overdue EMI Widget */}
                 {isGlobal && overduePayments && overduePayments.length > 0 && (
