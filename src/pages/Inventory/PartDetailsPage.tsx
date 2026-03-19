@@ -14,6 +14,7 @@ import {
     X,
     Calendar,
     Save,
+    History,
 } from 'lucide-react';
 import {
     useGetPartByIdQuery,
@@ -22,12 +23,140 @@ import {
 } from '../../store/api/inventoryApiSlice';
 import {
     useGetAssetUnitsQuery,
+    useGetAssetUnitDetailQuery,
     useUpdateAssetUnitInsuranceMutation,
 } from '../../store/api/assetLifecycleApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
+
+// ── Expanded row: fetches full detail (history) for the unit ──
+const ExpandedUnitDetail = ({
+    unit,
+    onEdit,
+    fmtDate,
+}: {
+    unit: any;
+    onEdit: (u: any) => void;
+    fmtDate: (d: string | null | undefined) => string;
+}) => {
+    const { data: detail, isLoading } = useGetAssetUnitDetailQuery(unit.id);
+
+    if (isLoading) return (
+        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 py-4 pl-2">
+            <Loader2 className="w-3 h-3 animate-spin" /> Loading details...
+        </div>
+    );
+
+    const src = detail ?? unit;
+
+    return (
+        <div className="bg-emerald-50/50 rounded-xl border border-emerald-100 p-5 space-y-5">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                    <h4 className="text-[10px] font-black text-emerald-800 uppercase tracking-[0.2em]">
+                        Insurance & Warranty / {unit.serialNumber}
+                    </h4>
+                </div>
+                <button
+                    onClick={() => onEdit(unit)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-emerald-200 rounded-lg text-[9px] font-black text-emerald-700 hover:bg-emerald-50 transition-colors uppercase tracking-widest"
+                >
+                    <Edit className="w-3 h-3" /> Edit
+                </button>
+            </div>
+
+            {/* Current insurance + warranty */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Current Insurance</p>
+                    {src.insurancePolicyNumber ? (
+                        <div className="p-3 bg-white rounded-lg border border-emerald-100">
+                            <p className="text-[11px] font-black text-slate-900">{src.insuranceProvider || 'N/A'}</p>
+                            <p className="text-[10px] font-mono text-primary-600">#{src.insurancePolicyNumber}</p>
+                            <p className="text-[9px] text-slate-500 mt-1">
+                                {fmtDate(src.insuranceStartDate)} → {fmtDate(src.insuranceEndDate)}
+                            </p>
+                        </div>
+                    ) : (
+                        <p className="text-[10px] text-slate-400 font-bold">Not Insured</p>
+                    )}
+                </div>
+                <div>
+                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Current Warranty</p>
+                    {src.warrantyEndDate ? (
+                        <div className="p-3 bg-white rounded-lg border border-blue-100">
+                            <p className="text-[11px] font-black text-slate-900">{src.warrantyProvider || 'Standard Warranty'}</p>
+                            <p className="text-[9px] text-slate-500 mt-1">
+                                {fmtDate(src.warrantyStartDate)} → {fmtDate(src.warrantyEndDate)}
+                            </p>
+                        </div>
+                    ) : (
+                        <p className="text-[10px] text-slate-400 font-bold">No Warranty</p>
+                    )}
+                </div>
+            </div>
+
+            {/* Insurance History */}
+            {detail && detail.insuranceHistories?.length > 0 && (
+                <div>
+                    <div className="flex items-center gap-1.5 mb-2">
+                        <History className="w-3 h-3 text-slate-400" />
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Insurance History</p>
+                    </div>
+                    <div className="space-y-2">
+                        {detail.insuranceHistories.map((h: any) => (
+                            <div key={h.id} className="p-3 bg-white rounded-lg border border-slate-100 flex items-start justify-between gap-4">
+                                <div>
+                                    <p className="text-[10px] font-black text-slate-700">{h.insuranceProvider || 'N/A'}</p>
+                                    {h.insurancePolicyNumber && (
+                                        <p className="text-[9px] font-mono text-primary-500">#{h.insurancePolicyNumber}</p>
+                                    )}
+                                    <p className="text-[9px] text-slate-400 mt-0.5">
+                                        {fmtDate(h.insuranceStartDate)} → {fmtDate(h.insuranceEndDate)}
+                                    </p>
+                                    {h.remarks && <p className="text-[8px] text-slate-400 italic mt-0.5">{h.remarks}</p>}
+                                </div>
+                                <span className="text-[8px] font-black text-slate-400 whitespace-nowrap">
+                                    Archived {fmtDate(h.archivedAt)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Warranty History */}
+            {detail && detail.warrantyHistories?.length > 0 && (
+                <div>
+                    <div className="flex items-center gap-1.5 mb-2">
+                        <History className="w-3 h-3 text-slate-400" />
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Warranty History</p>
+                    </div>
+                    <div className="space-y-2">
+                        {detail.warrantyHistories.map((h: any) => (
+                            <div key={h.id} className="p-3 bg-white rounded-lg border border-slate-100 flex items-start justify-between gap-4">
+                                <div>
+                                    <p className="text-[10px] font-black text-slate-700">{h.warrantyProvider || 'N/A'}</p>
+                                    <p className="text-[9px] text-slate-400 mt-0.5">
+                                        {fmtDate(h.warrantyStartDate)} → {fmtDate(h.warrantyEndDate)}
+                                    </p>
+                                    {h.remarks && <p className="text-[8px] text-slate-400 italic mt-0.5">{h.remarks}</p>}
+                                </div>
+                                <span className="text-[8px] font-black text-slate-400 whitespace-nowrap">
+                                    Archived {fmtDate(h.archivedAt)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
 
 const PartDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -335,49 +464,11 @@ const PartDetailsPage = () => {
                                                 {expandedUnitId === unit.id && (
                                                     <tr key={`expanded-${unit.id}`}>
                                                         <td colSpan={6} className="px-4 pb-4">
-                                                            <div className="bg-emerald-50/50 rounded-xl border border-emerald-100 p-5">
-                                                                <div className="flex items-center justify-between mb-4">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                                                                        <h4 className="text-[10px] font-black text-emerald-800 uppercase tracking-[0.2em]">Insurance & Warranty / {unit.serialNumber}</h4>
-                                                                    </div>
-                                                                    <button
-                                                                        onClick={() => openEditModal(unit)}
-                                                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-emerald-200 rounded-lg text-[9px] font-black text-emerald-700 hover:bg-emerald-50 transition-colors uppercase tracking-widest"
-                                                                    >
-                                                                        <Edit className="w-3 h-3" /> Edit
-                                                                    </button>
-                                                                </div>
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                                    <div>
-                                                                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Current Insurance</p>
-                                                                        {unit.insurancePolicyNumber ? (
-                                                                            <div className="p-3 bg-white rounded-lg border border-emerald-100">
-                                                                                <p className="text-[11px] font-black text-slate-900">{unit.insuranceProvider || 'N/A'}</p>
-                                                                                <p className="text-[10px] font-mono text-primary-600">#{unit.insurancePolicyNumber}</p>
-                                                                                <p className="text-[9px] text-slate-500 mt-1">
-                                                                                    {unit.insuranceStartDate ? fmtDate(unit.insuranceStartDate) : 'N/A'} → {unit.insuranceEndDate ? fmtDate(unit.insuranceEndDate) : 'N/A'}
-                                                                                </p>
-                                                                            </div>
-                                                                        ) : (
-                                                                            <p className="text-[10px] text-slate-400 font-bold">Not Insured</p>
-                                                                        )}
-                                                                    </div>
-                                                                    <div>
-                                                                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Current Warranty</p>
-                                                                        {unit.warrantyEndDate ? (
-                                                                            <div className="p-3 bg-white rounded-lg border border-blue-100">
-                                                                                <p className="text-[11px] font-black text-slate-900">{unit.warrantyProvider || 'Standard Warranty'}</p>
-                                                                                <p className="text-[9px] text-slate-500 mt-1">
-                                                                                    {unit.warrantyStartDate ? fmtDate(unit.warrantyStartDate) : 'N/A'} → {fmtDate(unit.warrantyEndDate)}
-                                                                                </p>
-                                                                            </div>
-                                                                        ) : (
-                                                                            <p className="text-[10px] text-slate-400 font-bold">No Warranty</p>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
+                                                            <ExpandedUnitDetail
+                                                                unit={unit}
+                                                                onEdit={openEditModal}
+                                                                fmtDate={fmtDate}
+                                                            />
                                                         </td>
                                                     </tr>
                                                 )}

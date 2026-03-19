@@ -7,7 +7,7 @@ import { cn } from '../../utils/cn';
 import { getImageUrl } from '../../utils/imageUrl';
 import {
     ArrowLeft, Shield, ShieldCheck, Clock, MapPin, CreditCard,
-    Calendar, FileText, Image, History, X, AlertTriangle
+    Calendar, FileText, Image, History, X, AlertTriangle, BookOpen
 } from 'lucide-react';
 
 const statusColor: Record<string, string> = {
@@ -96,6 +96,7 @@ const AssetUnitDetail = () => {
 
     const tabs = [
         { key: 'overview', label: 'Overview', icon: FileText },
+        { key: 'insurance', label: 'Insurance History', icon: BookOpen },
         { key: 'lifecycle', label: 'Lifecycle', icon: History },
         { key: 'images', label: 'Images', icon: Image },
         { key: 'rental', label: 'Rental', icon: CreditCard },
@@ -225,6 +226,81 @@ const AssetUnitDetail = () => {
                                     <p className="font-bold text-slate-800">{value}</p>
                                 </div>
                             ))}
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'insurance' && (
+                    <div className="p-6 space-y-6">
+                        {/* Current */}
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Current Insurance & Warranty</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                                    <p className="text-[10px] font-black text-blue-700 uppercase tracking-widest mb-2">Insurance</p>
+                                    {asset.insurancePolicyNumber ? (
+                                        <>
+                                            <p className="text-sm font-black text-slate-900">{asset.insuranceProvider || '—'}</p>
+                                            <p className="text-xs font-mono text-primary-600 mt-0.5">#{asset.insurancePolicyNumber}</p>
+                                            <p className="text-[10px] text-slate-500 mt-1">{fmtDate(asset.insuranceStartDate)} → {fmtDate(asset.insuranceEndDate)}</p>
+                                        </>
+                                    ) : (
+                                        <p className="text-sm text-slate-400 font-bold">Not Insured</p>
+                                    )}
+                                </div>
+                                <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                                    <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest mb-2">Warranty</p>
+                                    {asset.warrantyEndDate ? (
+                                        <>
+                                            <p className="text-sm font-black text-slate-900">{asset.warrantyProvider || 'Standard Warranty'}</p>
+                                            <p className="text-[10px] text-slate-500 mt-1">{fmtDate(asset.warrantyStartDate)} → {fmtDate(asset.warrantyEndDate)}</p>
+                                        </>
+                                    ) : (
+                                        <p className="text-sm text-slate-400 font-bold">No Warranty</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        {/* Insurance History */}
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Insurance History</h3>
+                            {(asset.insuranceHistories?.length ?? 0) === 0 ? (
+                                <p className="text-sm text-slate-400 text-center py-6">No previous insurance records.</p>
+                            ) : (
+                                <div className="space-y-2">
+                                    {asset.insuranceHistories.map((h: any) => (
+                                        <div key={h.id} className="flex items-start justify-between gap-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                            <div>
+                                                <p className="text-xs font-black text-slate-800">{h.insuranceProvider || 'N/A'}</p>
+                                                {h.insurancePolicyNumber && <p className="text-[10px] font-mono text-primary-500">#{h.insurancePolicyNumber}</p>}
+                                                <p className="text-[10px] text-slate-400 mt-0.5">{fmtDate(h.insuranceStartDate)} → {fmtDate(h.insuranceEndDate)}</p>
+                                                {h.remarks && <p className="text-[9px] text-slate-400 italic">{h.remarks}</p>}
+                                            </div>
+                                            <span className="text-[9px] font-black text-slate-400 whitespace-nowrap shrink-0">Archived {fmtDate(h.archivedAt)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        {/* Warranty History */}
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Warranty History</h3>
+                            {(asset.warrantyHistories?.length ?? 0) === 0 ? (
+                                <p className="text-sm text-slate-400 text-center py-6">No previous warranty records.</p>
+                            ) : (
+                                <div className="space-y-2">
+                                    {asset.warrantyHistories.map((h: any) => (
+                                        <div key={h.id} className="flex items-start justify-between gap-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                            <div>
+                                                <p className="text-xs font-black text-slate-800">{h.warrantyProvider || 'N/A'}</p>
+                                                <p className="text-[10px] text-slate-400 mt-0.5">{fmtDate(h.warrantyStartDate)} → {fmtDate(h.warrantyEndDate)}</p>
+                                                {h.remarks && <p className="text-[9px] text-slate-400 italic">{h.remarks}</p>}
+                                            </div>
+                                            <span className="text-[9px] font-black text-slate-400 whitespace-nowrap shrink-0">Archived {fmtDate(h.archivedAt)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
