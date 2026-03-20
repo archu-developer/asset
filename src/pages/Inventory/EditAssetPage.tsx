@@ -53,11 +53,21 @@ const EditAssetPage = () => {
         e.preventDefault();
         setIsSaving(true);
         try {
-            await updateAsset({ id, ...formData }).unwrap();
+            // Convert empty strings to null so the backend DateTime? fields parse correctly
+            const body = {
+                warrantyProvider: formData.warrantyProvider || null,
+                warrantyStartDate: formData.warrantyStartDate || null,
+                warrantyEndDate: formData.warrantyEndDate || null,
+                insuranceProvider: formData.insuranceProvider || null,
+                insurancePolicyNumber: formData.insurancePolicyNumber || null,
+                insuranceStartDate: formData.insuranceStartDate || null,
+                insuranceEndDate: formData.insuranceEndDate || null,
+            };
+            await updateAsset({ id, ...body }).unwrap();
             navigate(`/inventory/view/${asset.assetMasterId}`);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to update asset:', error);
-            alert('Failed to update asset details.');
+            alert(error?.data?.message || 'Failed to update asset details.');
         } finally {
             setIsSaving(false);
         }

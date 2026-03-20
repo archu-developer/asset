@@ -6,7 +6,7 @@ const AdminGuard = ({ children }: { children: React.ReactNode }) => {
     const { user } = useSelector((state: RootState) => state.auth);
 
     if (user?.scope !== 'GLOBAL') {
-        return <Navigate to="/" replace />;
+        return <Navigate to="/branch/stock" replace />;
     }
 
     return <>{children}</>;

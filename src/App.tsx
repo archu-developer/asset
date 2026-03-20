@@ -43,9 +43,48 @@ import InsuranceExtensionDetail from './pages/Branch/InsuranceExtensionDetail';
 import AdminInsuranceExtensions from './pages/Admin/AdminInsuranceExtensions';
 import AdminInsuranceExtensionDetail from './pages/Admin/AdminInsuranceExtensionDetail';
 
+// Vendor Management
+import VendorList from './pages/Vendors/VendorList';
+import CreateVendor from './pages/Vendors/CreateVendor';
+import VendorContracts from './pages/Vendors/VendorContracts';
+import CreateVendorContract from './pages/Vendors/CreateVendorContract';
+import EditVendorContract from './pages/Vendors/EditVendorContract';
+import VendorAssets from './pages/Vendors/VendorAssets';
+import VendorContractPaymentHistory from './pages/Vendors/VendorContractPaymentHistory';
+
+// Asset Procurement
+import AssetProcurementList from './pages/Procurement2/AssetProcurementList';
+import CreateAssetProcurement from './pages/Procurement2/CreateAssetProcurement';
+import InvoicePrint from './pages/Procurement2/InvoicePrint';
+import ProcurementDetail from './pages/Procurement2/ProcurementDetail';
+
+// Maintenance
+import AMCList from './pages/Maintenance/AMCList';
+import CreateAMC from './pages/Maintenance/CreateAMC';
+import AMCDetail from './pages/Maintenance/AMCDetail';
+import EditAMC from './pages/Maintenance/EditAMC';
+import AmcPaymentHistory from './pages/Maintenance/AmcPaymentHistory';
+import MaintenanceBillingPage from './pages/Maintenance/MaintenanceBillingPage';
+import MaintenanceSchedules from './pages/Maintenance/MaintenanceSchedules';
+import CreateMaintenanceSchedule from './pages/Maintenance/CreateMaintenanceSchedule';
+import CompleteMaintenancePage from './pages/Maintenance/CompleteMaintenancePage';
+import MaintenanceHistory from './pages/Maintenance/MaintenanceHistory';
+import MaintenanceReport from './pages/Maintenance/MaintenanceReport';
+
+// Depreciation
+import DepreciationList from './pages/Depreciation/DepreciationList';
+import CreateDepreciation from './pages/Depreciation/CreateDepreciation';
+import DepreciationDetail from './pages/Depreciation/DepreciationDetail';
+
+// Audit
+import AuditList from './pages/Audit/AuditList';
+import CreateAuditRecord from './pages/Audit/CreateAuditRecord';
+import AuditDetail from './pages/Audit/AuditDetail';
+
 // Lifecycle Management
 import AssetUnitsPage from './pages/Lifecycle/AssetUnitsPage';
 import AssetUnitDetail from './pages/Lifecycle/AssetUnitDetail';
+import ReplacedAssetsPage from './pages/Lifecycle/ReplacedAssetsPage';
 import RentalManagement from './pages/Lifecycle/RentalManagement';
 import CreateRental from './pages/Lifecycle/CreateRental';
 import ReturnRental from './pages/Lifecycle/ReturnRental';
@@ -55,16 +94,16 @@ import CreateEmiSchedule from './pages/Lifecycle/CreateEmiSchedule';
 import ApplyPenalty from './pages/Lifecycle/ApplyPenalty';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   if (!isAuthenticated) return <Navigate to="/login" />;
-  if (user?.mustChangePassword && window.location.pathname !== '/change-password') {
-    return <Navigate to="/change-password" />;
-  }
   return <>{children}</>;
 };
 
 const HomeRedirect = () => {
-  // Branch and Global users both get the dashboard.
+  const { user } = useSelector((state: RootState) => state.auth);
+  if (user?.scope === 'BRANCH') {
+    return <Navigate to="/branch/stock" replace />;
+  }
   return <Dashboard />;
 };
 
@@ -86,31 +125,71 @@ function AppRoutes() {
         <Route index element={<HomeRedirect />} />
 
         {/* Inventory */}
-        <Route path="inventory" element={<Inventory />} />
-        <Route path="inventory/view/:id" element={<PartDetailsPage />} />
-        <Route path="inventory/define" element={<DefinePartPage />} />
-        <Route path="inventory/edit/:id" element={<EditPartPage />} />
-        <Route path="inventory/asset/edit/:assetId" element={<EditAssetPage />} />
+        <Route path="inventory" element={<AdminGuard><Inventory /></AdminGuard>} />
+        <Route path="inventory/view/:id" element={<AdminGuard><PartDetailsPage /></AdminGuard>} />
+        <Route path="inventory/define" element={<AdminGuard><DefinePartPage /></AdminGuard>} />
+        <Route path="inventory/edit/:id" element={<AdminGuard><EditPartPage /></AdminGuard>} />
+        <Route path="inventory/asset/edit/:assetId" element={<AdminGuard><EditAssetPage /></AdminGuard>} />
 
         {/* Procurement */}
-        <Route path="procurement" element={<Procurement />} />
-        <Route path="procurement/new" element={<CreateRequisitionPage />} />
-        <Route path="procurement/receive/:id" element={<ReceiveProcurementPage />} />
+        <Route path="procurement" element={<AdminGuard><Procurement /></AdminGuard>} />
+        <Route path="procurement/new" element={<AdminGuard><CreateRequisitionPage /></AdminGuard>} />
+        <Route path="procurement/receive/:id" element={<AdminGuard><ReceiveProcurementPage /></AdminGuard>} />
+
+        {/* Vendor Management */}
+        <Route path="vendors" element={<AdminGuard><VendorList /></AdminGuard>} />
+        <Route path="vendors/create" element={<AdminGuard><CreateVendor /></AdminGuard>} />
+        <Route path="vendors/edit/:id" element={<AdminGuard><CreateVendor /></AdminGuard>} />
+        <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
+        <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
+        <Route path="vendors/contracts/edit/:id" element={<AdminGuard><EditVendorContract /></AdminGuard>} />
+        <Route path="vendors/contracts/payment-history" element={<AdminGuard><VendorContractPaymentHistory /></AdminGuard>} />
+        <Route path="vendors/:id/assets" element={<AdminGuard><VendorAssets /></AdminGuard>} />
+
+        {/* Asset Procurement */}
+        <Route path="procurement/asset" element={<AdminGuard><AssetProcurementList /></AdminGuard>} />
+        <Route path="procurement/asset/create" element={<AdminGuard><CreateAssetProcurement /></AdminGuard>} />
+        <Route path="procurement/asset/:id/invoice" element={<AdminGuard><InvoicePrint /></AdminGuard>} />
+        <Route path="procurement/asset/:id/view" element={<AdminGuard><ProcurementDetail /></AdminGuard>} />
+
+        {/* Maintenance */}
+        <Route path="maintenance/amc" element={<AdminGuard><AMCList /></AdminGuard>} />
+        <Route path="maintenance/amc/create" element={<AdminGuard><CreateAMC /></AdminGuard>} />
+        <Route path="maintenance/amc/:id" element={<AdminGuard><AMCDetail /></AdminGuard>} />
+        <Route path="maintenance/amc/edit/:id" element={<AdminGuard><EditAMC /></AdminGuard>} />
+        <Route path="maintenance/amc/payment-history" element={<AdminGuard><AmcPaymentHistory /></AdminGuard>} />
+        <Route path="maintenance/schedules" element={<AdminGuard><MaintenanceSchedules /></AdminGuard>} />
+        <Route path="maintenance/schedules/create" element={<AdminGuard><CreateMaintenanceSchedule /></AdminGuard>} />
+        <Route path="maintenance/schedules/:id/complete" element={<AdminGuard><CompleteMaintenancePage /></AdminGuard>} />
+        <Route path="maintenance/schedules/:id/billing" element={<AdminGuard><MaintenanceBillingPage /></AdminGuard>} />
+        <Route path="maintenance/history" element={<AdminGuard><MaintenanceHistory /></AdminGuard>} />
+        <Route path="maintenance/report" element={<AdminGuard><MaintenanceReport /></AdminGuard>} />
+
+        {/* Depreciation */}
+        <Route path="depreciation" element={<AdminGuard><DepreciationList /></AdminGuard>} />
+        <Route path="depreciation/create" element={<AdminGuard><CreateDepreciation /></AdminGuard>} />
+        <Route path="depreciation/:id" element={<AdminGuard><DepreciationDetail /></AdminGuard>} />
+
+        {/* Audit */}
+        <Route path="audit" element={<AdminGuard><AuditList /></AdminGuard>} />
+        <Route path="audit/create" element={<AdminGuard><CreateAuditRecord /></AdminGuard>} />
+        <Route path="audit/:id" element={<AdminGuard><AuditDetail /></AdminGuard>} />
 
         {/* Organization */}
-        <Route path="branches" element={<Branches />} />
-        <Route path="branches/create" element={<CreateOrganization />} />
-        <Route path="branches/view/:id" element={<BranchDetails />} />
-        <Route path="branches/edit/:id" element={<CreateOrganization />} />
+        <Route path="branches" element={<AdminGuard><Branches /></AdminGuard>} />
+        <Route path="branches/create" element={<AdminGuard><CreateOrganization /></AdminGuard>} />
+        <Route path="branches/view/:id" element={<AdminGuard><BranchDetails /></AdminGuard>} />
+        <Route path="branches/edit/:id" element={<AdminGuard><CreateOrganization /></AdminGuard>} />
 
-        {/* Lifecycle Management (available to both admin and branch) */}
+        {/* Lifecycle Management (admin only for financial routes) */}
         <Route path="lifecycle/units" element={<AdminGuard><AssetUnitsPage /></AdminGuard>} />
         <Route path="lifecycle/units/:id" element={<AdminGuard><AssetUnitDetail /></AdminGuard>} />
-        <Route path="lifecycle/rentals" element={<RentalManagement />} />
+        <Route path="lifecycle/replaced-assets" element={<AdminGuard><ReplacedAssetsPage /></AdminGuard>} />
+        <Route path="lifecycle/rentals" element={<AdminGuard><RentalManagement /></AdminGuard>} />
         <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />
         <Route path="lifecycle/rentals/:id/request-return" element={<BranchGuard><BranchRequestReturn /></BranchGuard>} />
-        <Route path="lifecycle/emi" element={<EmiManagement />} />
+        <Route path="lifecycle/emi" element={<AdminGuard><EmiManagement /></AdminGuard>} />
         <Route path="lifecycle/emi/create" element={<AdminGuard><CreateEmiSchedule /></AdminGuard>} />
         <Route path="lifecycle/emi/penalty/:paymentId" element={<AdminGuard><ApplyPenalty /></AdminGuard>} />
 

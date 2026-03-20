@@ -3,7 +3,7 @@ import { apiSlice } from './apiSlice';
 export const emiApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         createEmiSchedule: builder.mutation({
-            query: (body: { assetUnitId: number; branchId: number; totalInstallments: number; totalAmount: number }) => ({
+            query: (body: { assetUnitId: number; vendorId: number; totalInstallments: number; totalAmount: number }) => ({
                 url: '/emi',
                 method: 'POST',
                 body,

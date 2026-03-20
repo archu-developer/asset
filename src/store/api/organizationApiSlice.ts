@@ -87,6 +87,14 @@ export const organizationApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Organization'],
         }),
+        setBranchCredentials: builder.mutation<any, { id: number; loginEmail: string; loginPassword: string }>({
+            query: ({ id, loginEmail, loginPassword }) => ({
+                url: `/organization/branches/${id}/set-credentials`,
+                method: 'POST',
+                body: { loginEmail, loginPassword },
+            }),
+            invalidatesTags: ['Organization'],
+        }),
     }),
 });
 
@@ -104,4 +112,5 @@ export const {
     useUpdateBranchMutation,
     useDeleteBranchMutation,
     useDeleteDistrictMutation,
+    useSetBranchCredentialsMutation,
 } = organizationApiSlice;

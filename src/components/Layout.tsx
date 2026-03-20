@@ -20,6 +20,13 @@ import {
     CreditCard,
     Calendar,
     X,
+    Store,
+    FileText,
+    TrendingDown,
+    ClipboardCheck,
+    BarChart2,
+    Shield,
+    Archive,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -64,7 +71,7 @@ const Layout = () => {
                 items: [
                     { name: 'Organization', href: '/branches', icon: GitBranch },
                     { name: 'Stock Inventory', href: '/inventory', icon: Package },
-                    { name: 'Procurement', href: '/procurement', icon: ShoppingCart },
+                    { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
                 ]
             },
             {
@@ -81,8 +88,32 @@ const Layout = () => {
                 title: 'LIFECYCLE',
                 items: [
                     { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
+                    { name: 'Replaced Assets', href: '/lifecycle/replaced-assets', icon: Archive },
                     { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
                     { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
+                ]
+            },
+            {
+                title: 'VENDOR MANAGEMENT',
+                items: [
+                    { name: 'Vendors', href: '/vendors', icon: Store },
+                    { name: 'Vendor Contracts', href: '/vendors/contracts', icon: FileText },
+                ]
+            },
+            {
+                title: 'MAINTENANCE',
+                items: [
+                    { name: 'AMC', href: '/maintenance/amc', icon: Shield },
+                    { name: 'Schedules', href: '/maintenance/schedules', icon: Wrench },
+                    { name: 'History', href: '/maintenance/history', icon: History },
+                    { name: 'Report', href: '/maintenance/report', icon: BarChart2 },
+                ]
+            },
+            {
+                title: 'FINANCIALS',
+                items: [
+                    { name: 'Depreciation', href: '/depreciation', icon: TrendingDown },
+                    { name: 'Audit', href: '/audit', icon: ClipboardCheck },
                 ]
             },
         ] : []),
@@ -100,13 +131,6 @@ const Layout = () => {
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                     { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
-                ]
-            },
-            {
-                title: 'LIFECYCLE',
-                items: [
-                    { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
-                    { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]
             },
         ] : []),

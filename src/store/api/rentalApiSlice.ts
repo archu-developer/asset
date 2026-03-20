@@ -3,7 +3,7 @@ import { apiSlice } from './apiSlice';
 export const rentalApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         createRental: builder.mutation({
-            query: (body: { assetUnitId: number; branchId: number; rentalStartDate: string; rentalEndDate: string; monthlyAmount: number }) => ({
+            query: (body: { assetUnitId: number; vendorId: number; rentalStartDate: string; rentalEndDate: string; monthlyAmount: number }) => ({
                 url: '/rentals',
                 method: 'POST',
                 body,

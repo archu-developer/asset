@@ -31,9 +31,7 @@ const Login = () => {
             };
             dispatch(setCredentials({ user, accessToken, refreshToken }));
 
-            if (user.mustChangePassword) {
-                navigate('/change-password');
-            } else if (user.scope === 'BRANCH') {
+            if (user.scope === 'BRANCH') {
                 navigate('/branch/stock');
             } else {
                 navigate('/');

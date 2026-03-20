@@ -29,24 +29,38 @@ const CreateTransfer = () => {
     const [createTransfer, { isLoading }] = useCreateTransferMutation();
     const [uploadImages, { isLoading: isUploading }] = useUploadTransferImagesMutation();
 
+    const [isInterBranch, setIsInterBranch] = useState(false);
     const [sourceBranchId, setSourceBranchId] = useState<number>(0);
     const [targetBranchId, setTargetBranchId] = useState<number>(0);
     const [remarks, setRemarks] = useState('');
     const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
     const [imagePreviews, setImagePreviews] = useState<Record<string, ImagePreview[]>>({}); // Key: "itemIndex-unitId" (unitId=0 for global)
 
-    // RK BAJAJ is ALWAYS the source — find main warehouse by org type
-    const adminBranch = branches?.find(b =>
-        b.organizationType?.toLowerCase() === 'mainbranch' ||
+    // Main warehouse branch
+    const mainBranch = branches?.find((b: any) =>
         b.organizationType?.toLowerCase() === 'main' ||
-        b.organizationType?.toLowerCase() === 'warehouse'
-    ) || branches?.find(b => b.name.toLowerCase().includes('rk bajaj')) || branches?.[0];
+        b.organizationType?.toLowerCase() === 'mainbranch' ||
+        b.organizationType?.toLowerCase() === 'warehouse' ||
+        b.name?.toLowerCase().includes('rk bajaj')
+    ) || branches?.[0];
 
+    // When switching transfer mode or when branches load, reset sourceBranchId
     useEffect(() => {
-        if (adminBranch && sourceBranchId === 0) {
-            setSourceBranchId(adminBranch.id);
+        if (!isInterBranch && mainBranch) {
+            setSourceBranchId(mainBranch.id);
+        } else if (isInterBranch) {
+            setSourceBranchId(0);
         }
-    }, [adminBranch, sourceBranchId]);
+        setTargetBranchId(0);
+        setItems([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
+    }, [isInterBranch, mainBranch?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // On first load, set source to main branch (non-inter-branch mode)
+    useEffect(() => {
+        if (mainBranch && sourceBranchId === 0 && !isInterBranch) {
+            setSourceBranchId(mainBranch.id);
+        }
+    }, [mainBranch]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const addItem = () => {
         setItems([...items, { assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
@@ -274,14 +288,45 @@ const CreateTransfer = () => {
         );
     };
 
+    const subBranches = branches?.filter((b: any) =>
+        b.organizationType?.toLowerCase() !== 'main' &&
+        b.organizationType?.toLowerCase() !== 'mainbranch' &&
+        b.organizationType?.toLowerCase() !== 'warehouse' &&
+        !b.name?.toLowerCase().includes('rk bajaj')
+    ) || [];
+
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             <div>
                 <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Transfer</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <Truck className="w-4 h-4 text-primary-500" />
-                    Admin-initiated stock allocation
+                    Admin-initiated stock movement
                 </p>
+            </div>
+
+            {/* Transfer Mode Toggle */}
+            <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl p-4">
+                <button
+                    type="button"
+                    onClick={() => setIsInterBranch(false)}
+                    className={cn(
+                        "flex-1 h-10 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+                        !isInterBranch ? "bg-slate-900 text-white shadow" : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    )}
+                >
+                    Main → Sub-Branch
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setIsInterBranch(true)}
+                    className={cn(
+                        "flex-1 h-10 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+                        isInterBranch ? "bg-slate-900 text-white shadow" : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    )}
+                >
+                    Inter-Branch Transfer
+                </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -290,24 +335,41 @@ const CreateTransfer = () => {
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
                     <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
-                        {/* Source — Always RK BAJAJ */}
+                        {/* Source */}
                         <div className="space-y-3 w-full">
-                            <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source (Fixed)</label>
-                            {adminBranch ? (
-                                <div className="h-14 bg-primary-50 border-2 border-primary-500/30 rounded-2xl px-6 flex items-center gap-4 shadow-sm shadow-primary-500/10 cursor-default">
-                                    <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center shrink-0">
-                                        <Building2 className="w-4 h-4 text-white" />
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="text-sm font-black text-slate-900 leading-tight truncate">{adminBranch.name}</p>
-                                        <p className="text-[9px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CENTRAL WAREHOUSE · ALL STOCK ORIGINATES HERE</p>
-                                    </div>
-                                </div>
+                            {!isInterBranch ? (
+                                <>
+                                    <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em] ml-1">Source (Fixed — Main Warehouse)</label>
+                                    {mainBranch ? (
+                                        <div className="h-14 bg-primary-50 border-2 border-primary-500/30 rounded-2xl px-6 flex items-center gap-4 shadow-sm shadow-primary-500/10 cursor-default">
+                                            <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center shrink-0">
+                                                <Building2 className="w-4 h-4 text-white" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm font-black text-slate-900 leading-tight truncate">{mainBranch.name}</p>
+                                                <p className="text-[9px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CENTRAL WAREHOUSE · ALL STOCK ORIGINATES HERE</p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="h-14 bg-slate-50 border-2 border-slate-200 border-dashed rounded-2xl px-6 flex items-center gap-4 text-slate-400">
+                                            <Loader2 className="w-5 h-5 animate-spin" />
+                                            <span className="text-xs font-bold uppercase tracking-widest">Loading warehouse...</span>
+                                        </div>
+                                    )}
+                                </>
                             ) : (
-                                <div className="h-14 bg-slate-50 border-2 border-slate-200 border-dashed rounded-2xl px-6 flex items-center gap-4 text-slate-400">
-                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">Loading warehouse...</span>
-                                </div>
+                                <SearchableSelect
+                                    label="Source Branch"
+                                    options={subBranches.filter((b: any) => b.id !== targetBranchId).map((b: any) => ({
+                                        id: b.id,
+                                        label: `${b.name} (${b.code})`,
+                                        subLabel: b.location || 'Sub-Branch'
+                                    }))}
+                                    value={sourceBranchId || ''}
+                                    onChange={(val) => { setSourceBranchId(Number(val)); setItems([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]); }}
+                                    placeholder="Select source branch..."
+                                    disabled={!branches}
+                                />
                             )}
                         </div>
 
@@ -321,17 +383,12 @@ const CreateTransfer = () => {
                         {/* Target Selection */}
                         <div className="w-full">
                             <SearchableSelect
-                                label="Destination Sub-Branch"
-                                options={branches?.filter((b: any) =>
-                                    b.id !== sourceBranchId &&
-                                    b.organizationType?.toLowerCase() !== 'mainbranch' &&
-                                    b.organizationType?.toLowerCase() !== 'main' &&
-                                    b.organizationType?.toLowerCase() !== 'warehouse'
-                                ).map((b: any) => ({
+                                label={isInterBranch ? "Destination Branch" : "Destination Sub-Branch"}
+                                options={subBranches.filter((b: any) => b.id !== sourceBranchId).map((b: any) => ({
                                     id: b.id,
                                     label: `${b.name} (${b.code})`,
-                                    subLabel: b.organizationType || 'Sub-Branch'
-                                })) || []}
+                                    subLabel: b.location || 'Sub-Branch'
+                                }))}
                                 value={targetBranchId || ''}
                                 onChange={(val) => setTargetBranchId(Number(val))}
                                 placeholder="Select destination branch..."

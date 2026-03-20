@@ -11,7 +11,8 @@ import {
     Loader2,
     Camera,
     Plus,
-    X
+    X,
+    ChevronDown
 } from 'lucide-react';
 import {
     useGetPartByIdQuery,
@@ -27,6 +28,7 @@ const BranchAssetDetails = () => {
     const navigate = useNavigate();
     const assetId = parseInt(id || '0');
 
+    const [selectedUnitId, setSelectedUnitId] = useState<number | null>(null);
     const [extModal, setExtModal] = useState<{ open: boolean; assetUnitId: number; serialNumber: string; currentEndDate: string | null }>({
         open: false, assetUnitId: 0, serialNumber: '', currentEndDate: null
     });
@@ -160,6 +162,7 @@ const BranchAssetDetails = () => {
                                         <th className="px-4 py-2">Warranty</th>
                                         <th className="px-4 py-2">Insurance</th>
                                         <th className="px-4 py-2 text-right">Status</th>
+                                        <th className="px-4 py-2"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -180,8 +183,11 @@ const BranchAssetDetails = () => {
                                     ) : (
                                         branchUnits?.map((unit: any) => {
                                             const matchedAsset = assetBySerial[unit.serialNumber];
+                                            const isSelected = selectedUnitId === unit.id;
                                             return (
-                                                <tr key={unit.id} className="group hover:bg-slate-50 transition-colors">
+                                                <tr key={unit.id}
+                                                    onClick={() => setSelectedUnitId(isSelected ? null : unit.id)}
+                                                    className={`group cursor-pointer transition-colors ${isSelected ? 'bg-primary-50/50' : 'hover:bg-slate-50'}`}>
                                                     <td className="px-4 py-4 bg-slate-50/50 rounded-l-xl border-l border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center font-mono text-[10px] font-black text-primary-500">
@@ -216,10 +222,13 @@ const BranchAssetDetails = () => {
                                                             <p className="text-[8px] font-bold text-slate-400">Exp: {new Date(unit.insuranceEndDate).toLocaleDateString()}</p>
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-4 bg-slate-50/50 border-y rounded-r-xl border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all text-right">
+                                                    <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all text-right">
                                                         <span className="text-[9px] font-black bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-700 uppercase tracking-tighter shadow-sm">
                                                             {unit.status}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all text-center">
+                                                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform mx-auto ${isSelected ? 'rotate-180 text-primary-500' : ''}`} />
                                                     </td>
                                                 </tr>
                                             );
@@ -230,8 +239,18 @@ const BranchAssetDetails = () => {
                         </div>
                     </section>
 
-                    {/* Per-Unit Protection Details + Transfer Images — driven by branchUnits */}
+                    {/* Prompt to select a unit */}
+                    {!selectedUnitId && (branchUnits?.length ?? 0) > 0 && (
+                        <div className="flex items-center gap-3 px-6 py-4 bg-blue-50 border border-blue-100 rounded-2xl text-[11px] font-bold text-blue-700">
+                            <Shield className="w-4 h-4 text-blue-500 shrink-0" />
+                            Click on a unit row above to view its insurance &amp; warranty protection details.
+                        </div>
+                    )}
+
+                    {/* Per-Unit Protection Details + Transfer Images — shown for selected unit only */}
                     {branchUnits?.map((unit: any) => {
+                        if (selectedUnitId !== unit.id) return null;
+
                         const today = new Date();
                         const insExpiry = unit.insuranceEndDate ? new Date(unit.insuranceEndDate) : null;
                         const warExpiry = unit.warrantyEndDate ? new Date(unit.warrantyEndDate) : null;
@@ -239,15 +258,12 @@ const BranchAssetDetails = () => {
                         const warActive = warExpiry && warExpiry >= today;
                         const unitImages: any[] = unit.transferImages || [];
 
-                        // Pull provider + history from matching Asset record
+                        // Provider info comes from per-unit data; fallback to matched Asset record
                         const matchedAsset = assetBySerial[unit.serialNumber];
-                        const insuranceProvider = matchedAsset?.insuranceProvider;
-                        const warrantyProvider = matchedAsset?.warrantyProvider;
+                        const insuranceProvider = unit.insuranceProvider || matchedAsset?.insuranceProvider;
+                        const warrantyProvider = unit.warrantyProvider || matchedAsset?.warrantyProvider;
                         const insuranceHistories: any[] = matchedAsset?.insuranceHistories || [];
                         const warrantyHistories: any[] = matchedAsset?.warrantyHistories || [];
-
-                        const hasContent = unit.insurancePolicyNumber || unit.warrantyEndDate || unitImages.length > 0 || insuranceHistories.length > 0 || warrantyHistories.length > 0;
-                        if (!hasContent) return null;
 
                         return (
                             <section key={`detail-${unit.id}`} className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
