@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, FileText, CheckCircle, XCircle, Clock, Edit, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Search, FileText, CheckCircle, XCircle, Clock, Edit, Trash2, RefreshCw, Eye } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useGetVendorContractsQuery, useDeleteVendorContractMutation, useGenerateContractPaymentScheduleMutation } from '../../store/api/vendorContractApiSlice';
 import { useToast } from '../../context/ToastContext';
@@ -128,7 +128,7 @@ const VendorContracts = () => {
                             {filtered.map((c: any) => {
                                 const cfg = statusConfig[c.status] || statusConfig['Pending'];
                                 return (
-                                    <tr key={c.id} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr key={c.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/vendors/contracts/${c.id}`)}>
                                         <td>
                                             <p className="text-xs font-bold text-slate-900">{c.contractName}</p>
                                             <p className="text-[10px] text-slate-400 font-mono">{c.contractNumber}</p>
@@ -144,8 +144,15 @@ const VendorContracts = () => {
                                                 {c.status}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td onClick={e => e.stopPropagation()}>
                                             <div className="flex items-center justify-center gap-2">
+                                                <button
+                                                    onClick={() => navigate(`/vendors/contracts/${c.id}`)}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition-all"
+                                                    title="View contract"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5" />
+                                                </button>
                                                 <button
                                                     onClick={() => handleGeneratePayments(c.id)}
                                                     disabled={generatingId === c.id || isGenerating}
@@ -184,7 +191,7 @@ const VendorContracts = () => {
                     {filtered.map((c: any) => {
                         const cfg = statusConfig[c.status] || statusConfig['Pending'];
                         return (
-                            <div key={c.id} className="ent-card p-4">
+                            <div key={c.id} className="ent-card p-4 cursor-pointer" onClick={() => navigate(`/vendors/contracts/${c.id}`)}>
                                 <div className="flex items-start justify-between gap-3 mb-2">
                                     <div>
                                         <p className="text-sm font-bold text-slate-900">{c.contractName}</p>
@@ -200,7 +207,7 @@ const VendorContracts = () => {
                                     <p><span className="text-slate-400">Start: </span>{fmtDate(c.contractStartDate)}</p>
                                     <p><span className="text-slate-400">End: </span>{fmtDate(c.contractEndDate)}</p>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex gap-2" onClick={e => e.stopPropagation()}>
                                     <button
                                         onClick={() => handleGeneratePayments(c.id)}
                                         disabled={generatingId === c.id || isGenerating}

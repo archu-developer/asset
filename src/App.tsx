@@ -47,6 +47,7 @@ import AdminInsuranceExtensionDetail from './pages/Admin/AdminInsuranceExtension
 import VendorList from './pages/Vendors/VendorList';
 import CreateVendor from './pages/Vendors/CreateVendor';
 import VendorContracts from './pages/Vendors/VendorContracts';
+import VendorContractDetail from './pages/Vendors/VendorContractDetail';
 import CreateVendorContract from './pages/Vendors/CreateVendorContract';
 import EditVendorContract from './pages/Vendors/EditVendorContract';
 import VendorAssets from './pages/Vendors/VendorAssets';
@@ -142,6 +143,7 @@ function AppRoutes() {
         <Route path="vendors/edit/:id" element={<AdminGuard><CreateVendor /></AdminGuard>} />
         <Route path="vendors/contracts" element={<AdminGuard><VendorContracts /></AdminGuard>} />
         <Route path="vendors/contracts/create" element={<AdminGuard><CreateVendorContract /></AdminGuard>} />
+        <Route path="vendors/contracts/:id" element={<AdminGuard><VendorContractDetail /></AdminGuard>} />
         <Route path="vendors/contracts/edit/:id" element={<AdminGuard><EditVendorContract /></AdminGuard>} />
         <Route path="vendors/contracts/payment-history" element={<AdminGuard><VendorContractPaymentHistory /></AdminGuard>} />
         <Route path="vendors/:id/assets" element={<AdminGuard><VendorAssets /></AdminGuard>} />

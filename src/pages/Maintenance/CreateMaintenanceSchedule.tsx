@@ -22,6 +22,7 @@ const CreateMaintenanceSchedule = () => {
         maintenanceFrequency: '',
         customIntervalDays: '',
         lastServiceDate: '',
+        nextServiceDate: '',
         vendorId: '',
         assignedTechnician: '',
         serviceCost: '',
@@ -49,6 +50,7 @@ const CreateMaintenanceSchedule = () => {
                 vendorId: form.vendorId ? Number(form.vendorId) : undefined,
                 customIntervalDays: form.customIntervalDays ? Number(form.customIntervalDays) : undefined,
                 serviceCost: form.serviceCost ? Number(form.serviceCost) : 0,
+                nextServiceDate: form.nextServiceDate || undefined,
             }).unwrap();
             addToast('Maintenance schedule created', 'success');
             navigate('/maintenance/schedules');
@@ -110,6 +112,12 @@ const CreateMaintenanceSchedule = () => {
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Last Service Date *</label>
                         <input type="date" value={form.lastServiceDate} onChange={e => setForm({ ...form, lastServiceDate: e.target.value })} className="ent-input w-full" />
                         {errors.lastServiceDate && <p className="text-xs text-red-500">{errors.lastServiceDate}</p>}
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Next Service Date</label>
+                        <input type="date" value={form.nextServiceDate} onChange={e => setForm({ ...form, nextServiceDate: e.target.value })} className="ent-input w-full" />
+                        <p className="text-[10px] text-slate-400">Leave blank to auto-calculate from last service date + frequency</p>
                     </div>
 
                     <div>

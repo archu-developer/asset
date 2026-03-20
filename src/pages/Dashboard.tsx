@@ -14,7 +14,7 @@ import { cn } from '../utils/cn';
 import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSlice';
 import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
-import { useGetOverduePaymentsQuery } from '../store/api/emiApiSlice';
+import { useGetUpcomingEmiPaymentsQuery } from '../store/api/emiApiSlice';
 import { useGetMaintenanceAlertsQuery, useGetSchedulesQuery, useGetUpcomingMaintenanceBillingsQuery } from '../store/api/maintenanceApiSlice';
 import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
 import { useGetUpcomingContractPaymentsQuery, useMarkContractPaymentPaidMutation } from '../store/api/vendorContractApiSlice';
@@ -117,7 +117,7 @@ const getScheduleStyle = (daysUntilDue: number) => {
 };
 
 const UpcomingPaymentsWidget = () => {
-    const { data: schedules, isLoading } = useGetUpcomingPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: schedules, isLoading } = useGetUpcomingPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const navigate = useNavigate();
 
     const pending = schedules?.filter((s: any) => s.status !== 'Paid') ?? [];
@@ -227,17 +227,18 @@ const getMaintenanceUrgencyStyle = (daysUntil: number) => {
 };
 
 const UpcomingMaintenanceWidget = () => {
-    const { data: schedules, isLoading } = useGetSchedulesQuery({ status: 'Active' }, { refetchOnMountOrArgChange: true });
+    const { data: schedules, isLoading } = useGetSchedulesQuery({}, { refetchOnMountOrArgChange: true });
     const navigate = useNavigate();
     const today = new Date();
 
     const upcoming = (schedules ?? [])
+        .filter((s: any) => s.status !== 'Completed')
         .map((s: any) => {
             const next = s.nextServiceDate ? new Date(s.nextServiceDate) : null;
             const daysUntil = next ? Math.floor((next.getTime() - today.getTime()) / 86400000) : 9999;
             return { ...s, daysUntil };
         })
-        .filter((s: any) => s.daysUntil <= 60)
+        .filter((s: any) => s.daysUntil <= 30)
         .sort((a: any, b: any) => a.daysUntil - b.daysUntil)
         .slice(0, 10);
 
@@ -271,7 +272,7 @@ const UpcomingMaintenanceWidget = () => {
                 ) : upcoming.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-8">
                         <Wrench className="w-10 h-10 text-slate-200 mb-3" />
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No upcoming maintenance in 60 days</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No upcoming maintenance in 30 days</p>
                     </div>
                 ) : (
                     <div className="divide-y divide-slate-50">
@@ -406,7 +407,7 @@ const getPaymentAlertStyle = (daysUntil: number, isOverdue: boolean) => {
 
 const UpcomingContractPaymentsWidget = () => {
     const navigate = useNavigate();
-    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const [markPaid] = useMarkContractPaymentPaidMutation();
     const today = new Date();
 
@@ -480,7 +481,7 @@ const UpcomingContractPaymentsWidget = () => {
 
             {payments && payments.length > 0 && (
                 <div className="p-4 border-t border-slate-50 flex gap-2">
-                    <button onClick={() => navigate('/vendor-contracts')}
+                    <button onClick={() => navigate('/vendors/contracts')}
                         className="flex-1 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors">
                         View Contracts
                     </button>
@@ -496,7 +497,7 @@ const UpcomingContractPaymentsWidget = () => {
 
 const UpcomingAmcPaymentsWidget = () => {
     const navigate = useNavigate();
-    const { data: payments, isLoading } = useGetUpcomingAmcPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: payments, isLoading } = useGetUpcomingAmcPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const [markPaid] = useMarkAmcPaymentPaidMutation();
     const today = new Date();
 
@@ -585,6 +586,87 @@ const UpcomingAmcPaymentsWidget = () => {
     );
 };
 
+const UpcomingEmiPaymentsWidget = () => {
+    const navigate = useNavigate();
+    const { data: payments, isLoading } = useGetUpcomingEmiPaymentsQuery(30, { refetchOnMountOrArgChange: true });
+    const today = new Date();
+
+    const overdueCount = (payments ?? []).filter((p: any) => new Date(p.dueDate) < today).length;
+
+    return (
+        <div className="ent-card overflow-hidden flex flex-col">
+            <div className={cn("px-6 py-4 border-b border-slate-100 flex items-center justify-between",
+                overdueCount > 0 ? 'bg-red-50/40' : 'bg-purple-50/20')}>
+                <div className="flex items-center gap-2">
+                    {overdueCount > 0
+                        ? <AlertTriangle className="w-4 h-4 text-red-500" />
+                        : <CreditCard className="w-4 h-4 text-purple-500" />}
+                    <h3 className={cn("text-xs font-black uppercase tracking-widest",
+                        overdueCount > 0 ? 'text-red-700' : 'text-purple-700')}>
+                        EMI Payments
+                    </h3>
+                </div>
+                {overdueCount > 0 && (
+                    <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse">
+                        {overdueCount} OVERDUE
+                    </span>
+                )}
+            </div>
+
+            <div className="flex-1 overflow-y-auto max-h-[320px] custom-scrollbar">
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                    </div>
+                ) : !payments || payments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center px-8">
+                        <CreditCard className="w-10 h-10 text-slate-200 mb-3" />
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No pending EMI payments</p>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-slate-50">
+                        {payments.map((p: any) => {
+                            const dueDate = new Date(p.dueDate);
+                            const isOverdue = dueDate < today;
+                            const daysUntil = Math.floor((dueDate.getTime() - today.getTime()) / 86400000);
+                            const style = getPaymentAlertStyle(daysUntil, isOverdue);
+                            return (
+                                <div key={p.id} className={cn("px-4 py-3 border-l-4", style.row)}>
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-bold text-slate-900 truncate">{p.assetName}</p>
+                                            <p className="text-[10px] text-slate-500 font-mono">{p.serialNumber}</p>
+                                            <p className="text-[10px] text-slate-500">{p.vendorName} · Inst #{p.installmentNumber}</p>
+                                            <p className="text-[10px] text-slate-500">Due: {dueDate.toLocaleDateString('en-IN')}</p>
+                                        </div>
+                                        <div className="flex flex-col items-end gap-1 shrink-0">
+                                            <p className="text-xs font-black text-slate-900">
+                                                {p.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}
+                                            </p>
+                                            <span className={cn("text-[9px] font-black px-2 py-0.5 rounded-full", style.badge)}>
+                                                {style.label}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {payments && payments.length > 0 && (
+                <div className="p-4 border-t border-slate-50">
+                    <button onClick={() => navigate('/lifecycle/emi')}
+                        className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
+                        Manage EMI Schedules
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+};
+
 const Dashboard = () => {
     const { user } = useSelector((state: RootState) => state.auth);
     const isGlobal = user?.scope === 'GLOBAL';
@@ -597,7 +679,6 @@ const Dashboard = () => {
         skip: !isGlobal, refetchOnMountOrArgChange: true,
     });
     const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });
-    const { data: overduePayments } = useGetOverduePaymentsQuery(undefined, { skip: !isGlobal });
     const { data: maintenanceAlerts } = useGetMaintenanceAlertsQuery(undefined, { skip: !isGlobal, refetchOnMountOrArgChange: true });
 
     const formatCurrency = (amount: number) => {
@@ -640,17 +721,8 @@ const Dashboard = () => {
                     </div>
 
                     {/* Maintenance Alert Cards */}
-                    {maintenanceAlerts && (maintenanceAlerts.overdueCount > 0 || maintenanceAlerts.dueTodayCount > 0 || maintenanceAlerts.upcoming15DaysCount > 0) && (
+                    {maintenanceAlerts && (maintenanceAlerts.dueTodayCount > 0 || maintenanceAlerts.upcoming15DaysCount > 0) && (
                         <div className="flex flex-wrap gap-3">
-                            {maintenanceAlerts.overdueCount > 0 && (
-                                <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors">
-                                    <Wrench className="w-4 h-4 text-red-500" />
-                                    <div className="text-left">
-                                        <span className="text-lg font-black text-red-700">{maintenanceAlerts.overdueCount}</span>
-                                        <p className="text-[9px] font-black text-red-500 uppercase tracking-widest">Overdue</p>
-                                    </div>
-                                </button>
-                            )}
                             {maintenanceAlerts.dueTodayCount > 0 && (
                                 <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-orange-50 border border-orange-200 rounded-xl hover:bg-orange-100 transition-colors">
                                     <Wrench className="w-4 h-4 text-orange-500" />
@@ -734,7 +806,7 @@ const Dashboard = () => {
             )}
 
             {/* Widgets Grid */}
-            <div className={cn("grid gap-6", isGlobal ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
+            <div className={cn("grid gap-4 md:gap-6", isGlobal ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
                 <InsuranceExpiryWidget />
 
                 {/* Upcoming Procurement Payments Widget */}
@@ -752,40 +824,8 @@ const Dashboard = () => {
                 {/* Upcoming AMC Payments Widget */}
                 {isGlobal && <UpcomingAmcPaymentsWidget />}
 
-                {/* Overdue EMI Widget */}
-                {isGlobal && overduePayments && overduePayments.length > 0 && (
-                    <div className="ent-card overflow-hidden flex flex-col">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-red-50/30 flex items-center gap-2">
-                            <CreditCard className="w-4 h-4 text-red-500" />
-                            <h3 className="text-xs font-black uppercase tracking-widest text-red-700">Overdue EMI Payments</h3>
-                            <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full ml-auto">
-                                {overduePayments.length}
-                            </span>
-                        </div>
-                        <div className="overflow-y-auto max-h-[320px] custom-scrollbar divide-y divide-slate-50">
-                            {overduePayments.map((p: any) => (
-                                <div key={p.id} className="px-6 py-3 border-l-4 border-red-400 bg-red-50 hover:brightness-95">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-xs font-bold text-red-700">Installment #{p.installmentNumber}</p>
-                                            <p className="text-[10px] text-slate-500">Due: {new Date(p.dueDate).toLocaleDateString('en-IN')}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs font-bold">{p.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</p>
-                                            {p.penaltyAmount > 0 && <p className="text-[10px] text-red-600">+{p.penaltyAmount} penalty</p>}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="p-4 border-t border-slate-50">
-                            <button onClick={() => navigate('/lifecycle/emi')}
-                                className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
-                                Manage EMI Schedules
-                            </button>
-                        </div>
-                    </div>
-                )}
+                {/* Upcoming EMI Payments Widget */}
+                {isGlobal && <UpcomingEmiPaymentsWidget />}
 
                 {/* Expiring Rentals Widget */}
                 {isGlobal && expiringRentals && expiringRentals.length > 0 && (

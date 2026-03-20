@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, AlertTriangle, ShieldCheck, Clock, Eye, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, AlertTriangle, ShieldCheck, Clock, Eye, Pencil, Trash2, History } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useGetAMCContractsQuery, useDeleteAMCContractMutation } from '../../store/api/amcApiSlice';
 import { useToast } from '../../context/ToastContext';
@@ -67,12 +67,20 @@ const AMCList = () => {
                         Annual Maintenance Contracts
                     </p>
                 </div>
-                <button
-                    onClick={() => navigate('/maintenance/amc/create')}
-                    className="flex items-center gap-2 px-5 h-10 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-lg shadow-slate-900/10"
-                >
-                    <Plus className="w-4 h-4" /> New AMC
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => navigate('/maintenance/amc/payment-history')}
+                        className="flex items-center gap-2 px-4 h-10 bg-white border border-slate-200 text-slate-700 text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-all"
+                    >
+                        <History className="w-4 h-4" /> Payment History
+                    </button>
+                    <button
+                        onClick={() => navigate('/maintenance/amc/create')}
+                        className="flex items-center gap-2 px-5 h-10 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-lg shadow-slate-900/10"
+                    >
+                        <Plus className="w-4 h-4" /> New AMC
+                    </button>
+                </div>
             </div>
 
             {/* Alert Badges */}
