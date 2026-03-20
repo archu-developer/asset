@@ -17,6 +17,7 @@ export default function AmcPaymentHistory() {
     const [status, setStatus] = useState('');
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
+    const [assetName, setAssetName] = useState('');
 
     const { data: vendors } = useGetVendorsQuery(undefined);
     const { data: history, isLoading } = useGetAmcPaymentHistoryQuery({
@@ -36,9 +37,13 @@ export default function AmcPaymentHistory() {
         }
     };
 
-    const paidCount = history?.filter((h: any) => h.status === 'Paid').length ?? 0;
-    const pendingCount = history?.filter((h: any) => h.status === 'Pending').length ?? 0;
-    const overdueCount = history?.filter((h: any) => h.status === 'Overdue').length ?? 0;
+    const filteredHistory = assetName
+        ? history?.filter((p: any) => p.assetName?.toLowerCase().includes(assetName.toLowerCase()))
+        : history;
+
+    const paidCount = filteredHistory?.filter((h: any) => h.status === 'Paid').length ?? 0;
+    const pendingCount = filteredHistory?.filter((h: any) => h.status === 'Pending').length ?? 0;
+    const overdueCount = filteredHistory?.filter((h: any) => h.status === 'Overdue').length ?? 0;
 
     return (
         <div className="space-y-6 animate-fade-in pb-12">
@@ -73,7 +78,7 @@ export default function AmcPaymentHistory() {
                     <Filter className="w-4 h-4 text-slate-400" />
                     <span className="text-xs font-black text-slate-600 uppercase tracking-widest">Filters</span>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                     <select value={vendorId} onChange={e => setVendorId(e.target.value)}
                         className="ent-input text-xs">
                         <option value="">All Vendors</option>
@@ -88,6 +93,8 @@ export default function AmcPaymentHistory() {
                         <option value="Paid">Paid</option>
                         <option value="Overdue">Overdue</option>
                     </select>
+                    <input type="text" value={assetName} onChange={e => setAssetName(e.target.value)}
+                        className="ent-input text-xs" placeholder="Asset Name" />
                     <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)}
                         className="ent-input text-xs" placeholder="From Date" />
                     <input type="date" value={toDate} onChange={e => setToDate(e.target.value)}
@@ -109,9 +116,9 @@ export default function AmcPaymentHistory() {
                         <tbody className="divide-y divide-slate-50">
                             {isLoading ? (
                                 <tr><td colSpan={10} className="py-12 text-center text-slate-400">Loading...</td></tr>
-                            ) : !history || history.length === 0 ? (
+                            ) : !filteredHistory || filteredHistory.length === 0 ? (
                                 <tr><td colSpan={10} className="py-12 text-center text-slate-400">No records found</td></tr>
-                            ) : history.map((p: any) => (
+                            ) : filteredHistory.map((p: any) => (
                                 <tr key={p.id} className="hover:bg-slate-50 transition-colors">
                                     <td className="px-4 py-3 font-bold text-slate-800">{p.assetName}</td>
                                     <td className="px-4 py-3 text-slate-500 font-mono">{p.serialNumber}</td>

@@ -39,12 +39,11 @@ export const vendorContractApiSlice = apiSlice.injectEndpoints({
             providesTags: ['VendorContractSchedule'],
         }),
         generateContractPaymentSchedule: builder.mutation({
-            query: ({ contractId, numberOfInstallments }: { contractId: number; numberOfInstallments: number }) => ({
+            query: (contractId: number) => ({
                 url: `/vendor-contracts/${contractId}/generate-schedule`,
                 method: 'POST',
-                body: { numberOfInstallments },
             }),
-            invalidatesTags: ['VendorContractSchedule'],
+            invalidatesTags: ['VendorContractSchedule', 'Dashboard'],
         }),
         markContractPaymentPaid: builder.mutation({
             query: (scheduleId: number) => ({

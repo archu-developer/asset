@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2, Camera, X } from 'lucide-react';
 import { useCreateTransferMutation, useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetPartCatalogQuery, useGetAssetUnitsQuery } from '../../store/api/inventoryApiSlice';
+import { useGetPartCatalogQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
 import { useToast } from '../../context/ToastContext';
 import SearchableSelect from '../../components/common/SearchableSelect';
 import { cn } from '../../utils/cn';
@@ -202,8 +203,11 @@ const CreateTransfer = () => {
         selectedUnitIds: number[];
         onToggleUnit: (id: number) => void;
     }) => {
-        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(assetMasterId, { skip: !assetMasterId || !branchId });
-        const branchUnits = units?.filter((u: any) => u.branchId === branchId && u.status === 'Available') || [];
+        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(
+            { assetMasterId, branchId, status: 'Available' },
+            { skip: !assetMasterId || !branchId }
+        );
+        const branchUnits = units || [];
 
         if (isUnitsLoading) return <div className="p-4 flex justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary-500" /></div>;
         if (!assetMasterId) return null;

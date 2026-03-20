@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, FileText, CheckCircle, XCircle, Clock, Edit, Trash2 } from 'lucide-react';
+import { Plus, Search, FileText, CheckCircle, XCircle, Clock, Edit, Trash2, RefreshCw } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { useGetVendorContractsQuery, useDeleteVendorContractMutation } from '../../store/api/vendorContractApiSlice';
+import { useGetVendorContractsQuery, useDeleteVendorContractMutation, useGenerateContractPaymentScheduleMutation } from '../../store/api/vendorContractApiSlice';
 import { useToast } from '../../context/ToastContext';
 import ConfirmationModal from '../../components/ConfirmationModal';
 
@@ -23,6 +23,20 @@ const VendorContracts = () => {
 
     const { data: contracts, isLoading } = useGetVendorContractsQuery(undefined);
     const [deleteContract, { isLoading: isDeleting }] = useDeleteVendorContractMutation();
+    const [generateSchedule, { isLoading: isGenerating }] = useGenerateContractPaymentScheduleMutation();
+    const [generatingId, setGeneratingId] = useState<number | null>(null);
+
+    const handleGeneratePayments = async (contractId: number) => {
+        setGeneratingId(contractId);
+        try {
+            const result: any = await generateSchedule(contractId).unwrap();
+            addToast(`${result?.length ?? 0} payment schedule(s) generated successfully`, 'success');
+        } catch {
+            addToast('Failed to generate payment schedule', 'error');
+        } finally {
+            setGeneratingId(null);
+        }
+    };
 
     const filtered = contracts?.filter((c: any) =>
         c.contractName?.toLowerCase().includes(search.toLowerCase()) ||
@@ -133,6 +147,14 @@ const VendorContracts = () => {
                                         <td>
                                             <div className="flex items-center justify-center gap-2">
                                                 <button
+                                                    onClick={() => handleGeneratePayments(c.id)}
+                                                    disabled={generatingId === c.id || isGenerating}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all disabled:opacity-40"
+                                                    title="Generate payment schedule"
+                                                >
+                                                    <RefreshCw className={cn("w-3.5 h-3.5", generatingId === c.id && "animate-spin")} />
+                                                </button>
+                                                <button
                                                     onClick={() => navigate(`/vendors/contracts/edit/${c.id}`)}
                                                     className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-primary-600 hover:border-primary-300 hover:bg-primary-50 transition-all"
                                                     title="Edit contract"
@@ -179,6 +201,13 @@ const VendorContracts = () => {
                                     <p><span className="text-slate-400">End: </span>{fmtDate(c.contractEndDate)}</p>
                                 </div>
                                 <div className="flex gap-2">
+                                    <button
+                                        onClick={() => handleGeneratePayments(c.id)}
+                                        disabled={generatingId === c.id || isGenerating}
+                                        className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all disabled:opacity-40"
+                                    >
+                                        <RefreshCw className={cn("w-3 h-3", generatingId === c.id && "animate-spin")} /> Payments
+                                    </button>
                                     <button
                                         onClick={() => navigate(`/vendors/contracts/edit/${c.id}`)}
                                         className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 transition-all"
