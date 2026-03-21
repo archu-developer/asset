@@ -29,6 +29,10 @@ export const maintenanceApiSlice = apiSlice.injectEndpoints({
             }),
             providesTags: ['Maintenance'],
         }),
+        getMaintenanceHistoryById: builder.query({
+            query: (id: number) => `/maintenance/history/${id}`,
+            providesTags: (_r, _e, id) => [{ type: 'Maintenance' as const, id }],
+        }),
         getMaintenanceAlerts: builder.query({
             query: () => '/maintenance/alerts',
             providesTags: ['Maintenance'],
@@ -74,6 +78,7 @@ export const {
     useUpdateScheduleMutation,
     useCompleteMaintenanceMutation,
     useGetMaintenanceHistoryQuery,
+    useGetMaintenanceHistoryByIdQuery,
     useGetMaintenanceAlertsQuery,
     useGetMaintenanceReportQuery,
     useDeleteScheduleMutation,

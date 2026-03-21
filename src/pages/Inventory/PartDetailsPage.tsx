@@ -300,31 +300,6 @@ const PartDetailsPage = () => {
                         </div>
                     </div>
 
-                    {/* Financial Intelligence */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
-                        <div className="flex items-center gap-2 mb-8">
-                            <IndianRupee className="w-4 h-4 text-emerald-600" />
-                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Financial Intelligence</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="ent-card p-8 bg-emerald-50/50 border-emerald-100">
-                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Network Valuation (Total)</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">
-                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(valuation?.inventoryValue || 0)}
-                                </p>
-                                <p className="text-[10px] text-slate-800 mt-2 font-bold italic">Total retail value based on Global Quantity × MSRP</p>
-                            </div>
-                            <div className="ent-card p-8 bg-slate-50/50 border-slate-100">
-                                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-2">MSRP / Unit Cost (WAC)</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">
-                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.sellingPrice || 0)}
-                                </p>
-                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">
-                                    Cost: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.weightedAverageCost || 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </section>
 
                     {/* Technical Specs */}
                     <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm text-slate-800">

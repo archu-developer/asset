@@ -15,7 +15,7 @@ export const depreciationApiSlice = apiSlice.injectEndpoints({
             invalidatesTags: ['Depreciation'],
         }),
         calculateDepreciation: builder.mutation({
-            query: (id: number) => ({ url: `/depreciation/${id}/calculate`, method: 'POST' }),
+            query: (id: number) => ({ url: `/depreciation/${id}/recalculate`, method: 'POST' }),
             invalidatesTags: ['Depreciation'],
         }),
     }),

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, History } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useGetMaintenanceHistoryQuery } from '../../store/api/maintenanceApiSlice';
 
 const MaintenanceHistory = () => {
+    const navigate = useNavigate();
     const [search, setSearch] = useState('');
     const [typeFilter, setTypeFilter] = useState('');
     const [fromDate, setFromDate] = useState('');
@@ -86,7 +88,7 @@ const MaintenanceHistory = () => {
                             </thead>
                             <tbody>
                                 {filtered.map((h: any) => (
-                                    <tr key={h.id} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr key={h.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/maintenance/history/${h.id}`)}>
                                         <td>
                                             <p className="text-xs font-bold text-slate-900">{h.assetName}</p>
                                             <p className="text-[10px] font-mono text-slate-400">{h.assetCode}</p>
@@ -110,7 +112,7 @@ const MaintenanceHistory = () => {
                     {/* Mobile */}
                     <div className="md:hidden space-y-3">
                         {filtered.map((h: any) => (
-                            <div key={h.id} className="ent-card p-4">
+                            <div key={h.id} className="ent-card p-4 cursor-pointer" onClick={() => navigate(`/maintenance/history/${h.id}`)}>
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                     <div>
                                         <p className="text-sm font-bold text-slate-900">{h.assetName}</p>

@@ -70,6 +70,7 @@ import MaintenanceSchedules from './pages/Maintenance/MaintenanceSchedules';
 import CreateMaintenanceSchedule from './pages/Maintenance/CreateMaintenanceSchedule';
 import CompleteMaintenancePage from './pages/Maintenance/CompleteMaintenancePage';
 import MaintenanceHistory from './pages/Maintenance/MaintenanceHistory';
+import MaintenanceHistoryDetail from './pages/Maintenance/MaintenanceHistoryDetail';
 import MaintenanceReport from './pages/Maintenance/MaintenanceReport';
 
 // Depreciation
@@ -101,10 +102,6 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const HomeRedirect = () => {
-  const { user } = useSelector((state: RootState) => state.auth);
-  if (user?.scope === 'BRANCH') {
-    return <Navigate to="/branch/stock" replace />;
-  }
   return <Dashboard />;
 };
 
@@ -165,6 +162,7 @@ function AppRoutes() {
         <Route path="maintenance/schedules/:id/complete" element={<AdminGuard><CompleteMaintenancePage /></AdminGuard>} />
         <Route path="maintenance/schedules/:id/billing" element={<AdminGuard><MaintenanceBillingPage /></AdminGuard>} />
         <Route path="maintenance/history" element={<AdminGuard><MaintenanceHistory /></AdminGuard>} />
+        <Route path="maintenance/history/:id" element={<AdminGuard><MaintenanceHistoryDetail /></AdminGuard>} />
         <Route path="maintenance/report" element={<AdminGuard><MaintenanceReport /></AdminGuard>} />
 
         {/* Depreciation */}

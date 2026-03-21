@@ -1,5 +1,4 @@
 import {
-    IndianRupee,
     ShieldCheck,
     ShieldAlert,
     AlertTriangle,
@@ -9,9 +8,10 @@ import {
     Wrench,
     CreditCard,
     Calendar,
+    ArrowRight,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
-import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
+import { useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSlice';
 import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
 import { useGetUpcomingEmiPaymentsQuery } from '../store/api/emiApiSlice';
@@ -19,6 +19,8 @@ import { useGetMaintenanceAlertsQuery, useGetSchedulesQuery, useGetUpcomingMaint
 import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
 import { useGetUpcomingContractPaymentsQuery, useMarkContractPaymentPaidMutation } from '../store/api/vendorContractApiSlice';
 import { useGetUpcomingAmcPaymentsQuery, useMarkAmcPaymentPaidMutation } from '../store/api/amcApiSlice';
+import { useGetBranchStockQuery } from '../store/api/inventoryApiSlice';
+import { useGetMyRequestsQuery } from '../store/api/assetRequestApiSlice';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -671,19 +673,20 @@ const Dashboard = () => {
     const { user } = useSelector((state: RootState) => state.auth);
     const isGlobal = user?.scope === 'GLOBAL';
     const navigate = useNavigate();
+    const branchId = user?.branchId ?? 0;
 
-    const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
-        refetchOnFocus: true, refetchOnReconnect: true, refetchOnMountOrArgChange: true,
-    });
     const { data: dashboard } = useGetLifecycleDashboardQuery(undefined, {
         skip: !isGlobal, refetchOnMountOrArgChange: true,
     });
     const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });
     const { data: maintenanceAlerts } = useGetMaintenanceAlertsQuery(undefined, { skip: !isGlobal, refetchOnMountOrArgChange: true });
 
-    const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
-    };
+    // Branch-specific data
+    const { data: branchStock, isLoading: isBranchStockLoading } = useGetBranchStockQuery(branchId, {
+        skip: isGlobal || !branchId, refetchOnMountOrArgChange: true,
+    });
+    const { data: myRequests } = useGetMyRequestsQuery(undefined, { skip: isGlobal, refetchOnMountOrArgChange: true });
+
 
     return (
         <div className="space-y-6 animate-fade-in pb-12">
@@ -701,9 +704,8 @@ const Dashboard = () => {
             {isGlobal && dashboard && (
                 <>
                     {/* Primary KPIs */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
                         {[
-                            { label: 'Total Revenue', value: formatCurrency(dashboard.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-50' },
                             { label: 'Asset Units', value: dashboard.totalAssetUnits, icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-50' },
                             { label: 'Available', value: dashboard.availableUnits, icon: ShieldCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
                             { label: 'In Service', value: dashboard.inServiceUnits, icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-50' },
@@ -762,47 +764,48 @@ const Dashboard = () => {
                         ))}
                     </div>
 
-                    {/* Revenue Breakdown */}
-                    <div className="ent-card p-4 md:p-6">
-                        <h3 className="text-[10px] md:text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Revenue Breakdown</h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                            {[
-                                { label: 'Asset Sales', value: dashboard.assetSalesRevenue, color: 'border-primary-500' },
-                                { label: 'EMI Payments', value: dashboard.emiPaymentsRevenue, color: 'border-purple-500' },
-                                { label: 'Rental Income', value: dashboard.rentalPaymentsRevenue, color: 'border-amber-500' },
-                                { label: 'Insurance Ext.', value: dashboard.insuranceExtensionsRevenue, color: 'border-blue-500' },
-                                { label: 'Penalties', value: dashboard.penaltyChargesRevenue, color: 'border-red-500' },
-                            ].map(rev => (
-                                <div key={rev.label} className={cn("border-l-4 pl-3", rev.color)}>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase">{rev.label}</p>
-                                    <p className="text-base md:text-lg font-black text-slate-900">{formatCurrency(rev.value)}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
                 </>
             )}
 
-            {/* Non-admin fallback */}
+            {/* Branch Dashboard */}
             {!isGlobal && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[
-                        { label: 'Total Revenue', value: isFinancialLoading ? '...' : formatCurrency(financialData?.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-500/10' },
-                        { label: 'Transferred Units', value: isFinancialLoading ? '...' : (financialData?.totalUnitsTransferred || 0).toLocaleString(), icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-                    ].map(kpi => (
-                        <div key={kpi.label} className="ent-card p-4 md:p-6">
-                            <div className="flex items-start justify-between">
-                                <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
-                                    <kpi.icon className={cn("w-5 h-5 md:w-6 md:h-6", kpi.color)} />
+                <>
+                    {/* Branch KPIs */}
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                        {[
+                            { label: 'Total Assets', value: isBranchStockLoading ? '...' : (branchStock?.length || 0).toLocaleString(), icon: Package, color: 'text-indigo-500', bg: 'bg-indigo-50', onClick: () => navigate('/branch/stock') },
+                            { label: 'Available Qty', value: isBranchStockLoading ? '...' : (branchStock?.reduce((sum: number, s: any) => sum + (s.availableQuantity || 0), 0) || 0).toLocaleString(), icon: ShieldCheck, color: 'text-emerald-500', bg: 'bg-emerald-50', onClick: () => navigate('/branch/stock') },
+                            { label: 'My Requests', value: (myRequests?.length || 0).toLocaleString(), icon: FileText, color: 'text-blue-500', bg: 'bg-blue-50', onClick: () => navigate('/branch/requests') },
+                        ].map(kpi => (
+                            <button key={kpi.label} onClick={kpi.onClick} className="ent-card p-4 md:p-5 text-left hover:shadow-md transition-shadow w-full">
+                                <div className="flex items-center gap-3">
+                                    <div className={cn("p-2 rounded-lg", kpi.bg)}>
+                                        <kpi.icon className={cn("w-4 h-4 md:w-5 md:h-5", kpi.color)} />
+                                    </div>
+                                    <p className="text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-widest">{kpi.label}</p>
                                 </div>
-                            </div>
-                            <div className="mt-4 md:mt-6">
-                                <p className="text-[9px] md:text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
-                                <h3 className="text-2xl md:text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                                <h3 className="text-xl md:text-2xl font-black text-slate-900 tabular-nums mt-3">{kpi.value}</h3>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                            { label: 'View My Stock', icon: Package, path: '/branch/stock', color: 'bg-indigo-500' },
+                            { label: 'New Asset Request', icon: FileText, path: '/branch/requests/create', color: 'bg-blue-500' },
+                        ].map(action => (
+                            <button key={action.label} onClick={() => navigate(action.path)}
+                                className="ent-card p-4 flex items-center gap-3 hover:shadow-md transition-shadow text-left">
+                                <div className={cn("p-2.5 rounded-xl text-white shadow-sm", action.color)}>
+                                    <action.icon className="w-4 h-4" />
+                                </div>
+                                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">{action.label}</span>
+                                <ArrowRight className="w-4 h-4 text-slate-400 ml-auto" />
+                            </button>
+                        ))}
+                    </div>
+                </>
             )}
 
             {/* Widgets Grid */}
