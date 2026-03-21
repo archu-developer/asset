@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, ArrowLeft, CheckCircle, XCircle, Clock, ChevronRight } from 'lucide-react';
+import { Shield, CheckCircle, XCircle, Clock, ChevronRight, Plus } from 'lucide-react';
 import { useGetMyInsuranceExtensionsQuery } from '../../store/api/insuranceExtensionApiSlice';
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
@@ -12,30 +12,33 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.R
 const InsuranceExtensionRequests = () => {
     const navigate = useNavigate();
     const { data: requests, isLoading } = useGetMyInsuranceExtensionsQuery();
-    const [filter, setFilter] = useState('');
+    const [filter, setFilter] = useState('SUBMITTED');
 
     const filtered = requests?.filter(r =>
         !filter || r.status === filter || r.requestNumber.toLowerCase().includes(filter.toLowerCase())
     );
 
     return (
-        <div className="space-y-8 animate-fade-in pb-12">
+        <div className="space-y-6 animate-fade-in pb-12">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <button onClick={() => navigate('/branch/stock')}
-                        className="flex items-center gap-2 text-slate-800 hover:text-primary-500 transition-colors font-bold text-xs uppercase tracking-widest mb-4">
-                        <ArrowLeft className="w-4 h-4" /> Back to Branch Stock
-                    </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Insurance Extensions</h1>
-                    <p className="text-[11px] text-slate-600 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-                        <Shield className="w-4 h-4 text-primary-500" /> My Insurance Extension Requests
+                    <h1 className="text-2xl font-black text-slate-900 tracking-tight">Insurance Extensions</h1>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5 flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5 text-primary-500" />
+                        My Insurance Extension Requests
                     </p>
                 </div>
+                <button
+                    onClick={() => navigate('/branch/stock')}
+                    className="flex items-center gap-2 px-5 h-10 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-lg shadow-slate-900/10"
+                >
+                    <Plus className="w-4 h-4" /> New Request
+                </button>
             </div>
 
             {/* Filter bar */}
             <div className="flex gap-2 flex-wrap">
-                {['', 'SUBMITTED', 'APPROVED', 'REJECTED'].map(s => (
+                {['SUBMITTED', 'APPROVED', 'REJECTED', ''].map(s => (
                     <button key={s} onClick={() => setFilter(s)}
                         className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${filter === s ? 'bg-primary-500 text-white border-primary-500' : 'bg-white text-slate-600 border-slate-200 hover:border-primary-300'}`}>
                         {s || 'All'}
@@ -44,11 +47,13 @@ const InsuranceExtensionRequests = () => {
             </div>
 
             {isLoading ? (
-                <div className="text-center py-16 text-[10px] font-black uppercase tracking-widest text-slate-400">Loading...</div>
+                <div className="flex items-center justify-center py-16">
+                    <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                </div>
             ) : (filtered?.length ?? 0) === 0 ? (
-                <div className="bg-white rounded-[2rem] p-16 border border-dashed border-slate-200 text-center">
-                    <Shield className="w-12 h-12 text-slate-200 mx-auto mb-4" />
-                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">No insurance extension requests found</p>
+                <div className="ent-card flex flex-col items-center justify-center py-16">
+                    <Shield className="w-10 h-10 text-slate-300 mb-3" />
+                    <p className="text-sm font-bold text-slate-400">No insurance extension requests found</p>
                 </div>
             ) : (
                 <div className="space-y-3">

@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
     Activity,
     ArrowLeft,
-    IndianRupee,
     QrCode,
     Settings,
     Shield,
@@ -27,7 +26,6 @@ import {
     useUpdateAssetUnitInsuranceMutation,
 } from '../../store/api/assetLifecycleApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 
@@ -166,7 +164,6 @@ const PartDetailsPage = () => {
 
     const { data: asset, isLoading: isPartLoading } = useGetPartByIdQuery(assetId);
     const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ assetMasterId: assetId });
-    const { data: valuation } = useGetInventoryValuationQuery(assetId);
     const [deleteAssetMaster] = useDeleteAssetMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [expandedUnitId, setExpandedUnitId] = useState<number | null>(null);

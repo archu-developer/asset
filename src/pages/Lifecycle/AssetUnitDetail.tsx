@@ -6,8 +6,8 @@ import { useToast } from '../../context/ToastContext';
 import { cn } from '../../utils/cn';
 import { getImageUrl } from '../../utils/imageUrl';
 import {
-    ArrowLeft, Shield, ShieldCheck, Clock, MapPin, CreditCard,
-    Calendar, FileText, Image, History, X, AlertTriangle, BookOpen
+    ArrowLeft, Shield, ShieldCheck, Clock, MapPin,
+    FileText, Image, History, X, AlertTriangle, BookOpen
 } from 'lucide-react';
 
 const statusColor: Record<string, string> = {
@@ -99,8 +99,6 @@ const AssetUnitDetail = () => {
         { key: 'insurance', label: 'Insurance History', icon: BookOpen },
         { key: 'lifecycle', label: 'Lifecycle', icon: History },
         { key: 'images', label: 'Images', icon: Image },
-        { key: 'rental', label: 'Rental', icon: CreditCard },
-        { key: 'emi', label: 'EMI', icon: Calendar },
     ];
 
     const fmtDate = (d: string | null | undefined) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
@@ -361,99 +359,6 @@ const AssetUnitDetail = () => {
                     </div>
                 )}
 
-                {activeTab === 'rental' && (
-                    <div className="p-6">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Rental History</h3>
-                        {asset.rentalHistory?.length === 0 ? (
-                            <p className="text-sm text-slate-400 text-center py-8">No rental agreements.</p>
-                        ) : (
-                            <div className="space-y-3">
-                                {asset.rentalHistory?.map((rental: any) => (
-                                    <div key={rental.id} className="border border-slate-200 rounded-lg p-4">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <span className="text-xs font-bold text-slate-900">{rental.branchName}</span>
-                                            <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full",
-                                                rental.status === 'Active' ? 'bg-emerald-100 text-emerald-700' :
-                                                rental.status === 'Returned' ? 'bg-slate-100 text-slate-700' :
-                                                'bg-red-100 text-red-700')}>
-                                                {rental.status}
-                                            </span>
-                                        </div>
-                                        <div className="grid grid-cols-3 gap-2 text-[10px]">
-                                            <div><span className="text-slate-400">Period:</span> <span className="font-bold">{fmtDate(rental.rentalStartDate)} — {fmtDate(rental.rentalEndDate)}</span></div>
-                                            <div><span className="text-slate-400">Monthly:</span> <span className="font-bold">{rental.monthlyAmount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</span></div>
-                                            <div><span className="text-slate-400">Penalty:</span> <span className="font-bold">{rental.penaltyAmount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</span></div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {activeTab === 'emi' && (
-                    <div className="p-6">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">EMI Schedules</h3>
-                        {asset.emiSchedules?.length === 0 ? (
-                            <p className="text-sm text-slate-400 text-center py-8">No EMI schedules.</p>
-                        ) : (
-                            <div className="space-y-4">
-                                {asset.emiSchedules?.map((emi: any) => (
-                                    <div key={emi.id} className="border border-slate-200 rounded-lg overflow-hidden">
-                                        <div className="p-4 bg-slate-50 flex items-center justify-between">
-                                            <div>
-                                                <span className="text-xs font-bold text-slate-900">{emi.branchName}</span>
-                                                <span className={cn("ml-2 text-[10px] font-black px-2 py-0.5 rounded-full",
-                                                    emi.status === 'Active' ? 'bg-blue-100 text-blue-700' :
-                                                    emi.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' :
-                                                    'bg-red-100 text-red-700')}>
-                                                    {emi.status}
-                                                </span>
-                                            </div>
-                                            <div className="text-right text-[10px]">
-                                                <span className="text-slate-400">Paid:</span> <span className="font-bold">{emi.paidCount}/{emi.totalInstallments}</span>
-                                                {emi.overdueCount > 0 && <span className="ml-2 text-red-600 font-bold">{emi.overdueCount} overdue</span>}
-                                            </div>
-                                        </div>
-                                        <div className="overflow-x-auto">
-                                            <table className="w-full text-xs">
-                                                <thead>
-                                                    <tr className="bg-slate-50/50">
-                                                        <th className="px-3 py-2 text-left font-bold text-slate-500">#</th>
-                                                        <th className="px-3 py-2 text-left font-bold text-slate-500">Due Date</th>
-                                                        <th className="px-3 py-2 text-right font-bold text-slate-500">Amount</th>
-                                                        <th className="px-3 py-2 text-right font-bold text-slate-500">Penalty</th>
-                                                        <th className="px-3 py-2 text-center font-bold text-slate-500">Status</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100">
-                                                    {emi.payments?.map((p: any) => (
-                                                        <tr key={p.id} className={cn(
-                                                            p.status === 'Overdue' ? 'bg-red-50' : p.status === 'Paid' ? 'bg-emerald-50/30' : ''
-                                                        )}>
-                                                            <td className="px-3 py-2 font-bold">{p.installmentNumber}</td>
-                                                            <td className="px-3 py-2">{fmtDate(p.dueDate)}</td>
-                                                            <td className="px-3 py-2 text-right font-mono">{p.amount?.toLocaleString('en-IN')}</td>
-                                                            <td className="px-3 py-2 text-right font-mono text-red-600">{p.penaltyAmount > 0 ? p.penaltyAmount?.toLocaleString('en-IN') : '—'}</td>
-                                                            <td className="px-3 py-2 text-center">
-                                                                <span className={cn("text-[9px] font-black px-2 py-0.5 rounded-full",
-                                                                    p.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' :
-                                                                    p.status === 'Overdue' ? 'bg-red-100 text-red-700' :
-                                                                    'bg-yellow-100 text-yellow-700')}>
-                                                                    {p.status}
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
             </div>
 
             {/* Retire / Mark Faulty Modal */}

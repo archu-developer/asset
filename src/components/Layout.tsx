@@ -18,7 +18,6 @@ import {
     Wrench,
     ScanLine,
     CreditCard,
-    Calendar,
     X,
     Store,
     FileText,
@@ -89,8 +88,6 @@ const Layout = () => {
                 items: [
                     { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
                     { name: 'Replaced Assets', href: '/lifecycle/replaced-assets', icon: Archive },
-                    { name: 'Rentals', href: '/lifecycle/rentals', icon: Calendar },
-                    { name: 'EMI Schedules', href: '/lifecycle/emi', icon: CreditCard },
                 ]
             },
             {

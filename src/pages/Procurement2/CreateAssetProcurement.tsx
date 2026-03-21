@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, Loader2, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Save, Loader2, ShoppingCart, Info } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateProcurementMutation } from '../../store/api/assetProcurementApiSlice';
 import { useGetVendorsQuery, useGetVendorAssetsQuery } from '../../store/api/vendorApiSlice';
@@ -20,7 +20,6 @@ const CreateAssetProcurement = () => {
         unitPrice: '',
         paymentStatus: 'PendingPayment',
         paidAmount: '',
-        invoiceNumber: '',
         notes: '',
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -44,13 +43,14 @@ const CreateAssetProcurement = () => {
         if (!validate()) return;
         try {
             await createProcurement({
-                ...form,
                 vendorId: Number(form.vendorId),
                 assetMasterId: Number(form.assetMasterId),
                 quantity: Number(form.quantity),
                 unitPrice: Number(form.unitPrice),
                 totalAmount,
+                paymentStatus: form.paymentStatus,
                 paidAmount: form.paidAmount ? Number(form.paidAmount) : undefined,
+                notes: form.notes || undefined,
             }).unwrap();
             addToast('Procurement created successfully', 'success');
             navigate('/procurement/asset');
@@ -181,16 +181,13 @@ const CreateAssetProcurement = () => {
                         />
                     </div>
 
-                    {/* Invoice Number */}
+                    {/* Invoice Number - auto-generated */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Invoice Number</label>
-                        <input
-                            type="text"
-                            value={form.invoiceNumber}
-                            onChange={e => setForm({ ...form, invoiceNumber: e.target.value })}
-                            className="ent-input w-full font-mono"
-                            placeholder="INV-2024-001"
-                        />
+                        <div className="ent-input w-full font-mono flex items-center gap-2 bg-slate-50 text-slate-500 cursor-not-allowed select-none">
+                            <Info className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                            <span className="text-[11px]">Auto-generated on save (INV{new Date().getFullYear()}{String(new Date().getMonth()+1).padStart(2,'0')}XXXX)</span>
+                        </div>
                     </div>
 
                     {/* Notes */}
