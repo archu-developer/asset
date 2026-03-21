@@ -42,8 +42,8 @@ const BranchStock = () => {
                 <div className="ent-card p-5 bg-white flex items-center gap-4">
                     <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center"><Package className="w-6 h-6 text-emerald-600" /></div>
                     <div>
-                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Total Available</p>
-                        <p className="text-2xl font-black text-slate-950">{stock?.reduce((sum: number, s: any) => sum + (s.availableQuantity || 0), 0) || 0}</p>
+                        <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Total Units</p>
+                        <p className="text-2xl font-black text-slate-950">{stock?.reduce((sum: number, s: any) => sum + (s.availableQuantity || 0) + (s.reservedQuantity || 0) + (s.transferredQuantity || 0), 0) || 0}</p>
                     </div>
                 </div>
             </div>
@@ -62,19 +62,17 @@ const BranchStock = () => {
                     <thead>
                         <tr>
                             <th className="px-8 py-5">Asset</th>
-                            <th>Available</th>
-                            <th>On Rental/EMI</th>
-                            <th>Transferred</th>
+                            <th>Qty</th>
                             <th className="text-right px-8">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
-                            <tr><td colSpan={5} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
+                            <tr><td colSpan={3} className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
                         ) : !branchId ? (
-                            <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
+                            <tr><td colSpan={3} className="text-center py-12 text-slate-500 font-bold text-sm">No branch assigned</td></tr>
                         ) : filteredStock?.length === 0 ? (
-                            <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
+                            <tr><td colSpan={3} className="text-center py-12 text-slate-500 font-bold text-sm">No stock found</td></tr>
                         ) : (
                             filteredStock?.map((s: any) => (
                                 <tr key={s.id || s.assetMasterId} className="hover:bg-slate-50/50 transition-colors">
@@ -87,9 +85,7 @@ const BranchStock = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td><span className="text-sm font-black text-emerald-700">{s.availableQuantity ?? 0}</span></td>
-                                    <td><span className="text-sm font-bold text-amber-600">{s.reservedQuantity ?? 0}</span></td>
-                                    <td><span className="text-sm font-bold text-blue-600">{s.transferredQuantity ?? 0}</span></td>
+                                    <td><span className="text-sm font-black text-slate-900">{(s.availableQuantity || 0) + (s.reservedQuantity || 0) + (s.transferredQuantity || 0)}</span></td>
                                     <td className="px-8 text-right">
                                         <button
                                             onClick={() => navigate(`/branch/stock/${s.assetMasterId}`)}

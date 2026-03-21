@@ -260,7 +260,7 @@ const AssetProcurementList = () => {
         {/* Confirmation Modal */}
         {confirmModal && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setConfirmModal(null)} />
+                <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setConfirmModal(null)} />
                 <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5 animate-fade-in">
                     <div className="flex items-center gap-4">
                         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${confirmModal.type === 'receive' ? 'bg-emerald-50' : 'bg-red-50'}`}>

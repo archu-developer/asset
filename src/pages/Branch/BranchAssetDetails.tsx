@@ -127,7 +127,7 @@ const BranchAssetDetails = () => {
                             <Settings className="w-4 h-4 text-primary-500" />
                             <h3 className="text-[11px] font-black uppercase tracking-[0.2em]">Technical Data</h3>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Internal ID</div>
                                 <p className="text-sm font-black font-mono tracking-tight">PM-{asset?.id?.toString().padStart(5, '0')}</p>
@@ -135,10 +135,6 @@ const BranchAssetDetails = () => {
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
                                 <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Branch Stock</div>
                                 <p className="text-sm font-black tracking-tight">{branchUnits?.length || 0} Units</p>
-                            </div>
-                            <div className="ent-card p-6 bg-slate-50 border-slate-100">
-                                <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Target</div>
-                                <p className="text-sm font-black tracking-tight">{asset?.minimumStockLevel || 10} Units</p>
                             </div>
                         </div>
                     </section>
@@ -454,7 +450,7 @@ const BranchAssetDetails = () => {
 
             {/* Insurance Extension Modal */}
             {extModal.open && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-2">

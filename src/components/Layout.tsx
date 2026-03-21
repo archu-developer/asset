@@ -25,7 +25,7 @@ import {
     ClipboardCheck,
     BarChart2,
     Shield,
-    Archive,
+    PackageX,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -80,6 +80,7 @@ const Layout = () => {
                     { name: 'Asset Requests', href: '/admin/requests', icon: ClipboardList },
                     { name: 'Transfers', href: '/admin/transfers', icon: Truck },
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
+                    { name: 'Replaced Assets', href: '/admin/replaced-assets', icon: PackageX },
                     { name: 'Insurance Extensions', href: '/admin/insurance-extensions', icon: CreditCard },
                 ]
             },
@@ -87,7 +88,6 @@ const Layout = () => {
                 title: 'LIFECYCLE',
                 items: [
                     { name: 'Asset Units', href: '/lifecycle/units', icon: ScanLine },
-                    { name: 'Replaced Assets', href: '/lifecycle/replaced-assets', icon: Archive },
                 ]
             },
             {
@@ -154,7 +154,7 @@ const Layout = () => {
             {/* Mobile Overlay */}
             {isMobileMenuOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] lg:hidden"
+                    className="fixed inset-0 bg-white/60 backdrop-blur-md z-[90] lg:hidden"
                     onClick={() => setIsMobileMenuOpen(false)}
                 />
             )}

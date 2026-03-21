@@ -1,15 +1,17 @@
 ﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Wrench, Plus, Trash2, Loader2, Send } from 'lucide-react';
+import { Wrench, Plus, Trash2, Loader2, Send, Tag } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateIntakeMutation } from '../../store/api/serviceIntakeApiSlice';
 import { useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
 import type { RootState } from '../../store';
 import SearchableSelect from '../../components/common/SearchableSelect';
 
 interface IntakeItem {
     assetMasterId: number;
+    damagedAssetUnitId: number | null;
     damagedQuantity: number;
     failureCategory: string;
     damageDescription: string;
@@ -24,6 +26,30 @@ const failureCategories = [
     'Other',
 ];
 
+const UnitPicker = ({ assetMasterId, branchId, value, onChange }: { assetMasterId: number; branchId: number; value: number | null; onChange: (id: number | null) => void }) => {
+    const { data: units } = useGetAssetUnitsQuery(
+        { assetMasterId, branchId },
+        { skip: !assetMasterId || !branchId }
+    );
+    const available = units?.filter((u: any) => u.status === 'Available' || u.status === 'Assigned') || [];
+    if (!assetMasterId || available.length === 0) return null;
+    return (
+        <div className="space-y-1">
+            <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-1"><Tag className="w-3 h-3" /> Specific Unit (Serial)</label>
+            <select
+                value={value ?? ''}
+                onChange={e => onChange(e.target.value ? Number(e.target.value) : null)}
+                className="ent-input h-10 w-full text-sm"
+            >
+                <option value="">Select unit...</option>
+                {available.map((u: any) => (
+                    <option key={u.id} value={u.id}>{u.serialNumber}</option>
+                ))}
+            </select>
+        </div>
+    );
+};
+
 const CreateServiceIntake = () => {
     const navigate = useNavigate();
     const { addToast } = useToast();
@@ -34,19 +60,24 @@ const CreateServiceIntake = () => {
 
     const [priority, setPriority] = useState('NORMAL');
     const [notes, setNotes] = useState('');
-    const [items, setItems] = useState<IntakeItem[]>([{ assetMasterId: 0, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
+    const [items, setItems] = useState<IntakeItem[]>([{ assetMasterId: 0, damagedAssetUnitId: null, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
 
     const addItem = () => {
-        setItems([...items, { assetMasterId: 0, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
+        setItems([...items, { assetMasterId: 0, damagedAssetUnitId: null, damagedQuantity: 1, failureCategory: 'Other', damageDescription: '' }]);
     };
 
     const removeItem = (index: number) => {
         setItems(items.filter((_, i) => i !== index));
     };
 
-    const updateItem = (index: number, field: keyof IntakeItem, value: string | number) => {
+    const updateItem = (index: number, field: keyof IntakeItem, value: string | number | null) => {
         const updated = [...items];
-        updated[index] = { ...updated[index], [field]: value };
+        // Reset unit selection when asset type changes
+        if (field === 'assetMasterId') {
+            updated[index] = { ...updated[index], [field]: value as number, damagedAssetUnitId: null };
+        } else {
+            updated[index] = { ...updated[index], [field]: value };
+        }
         setItems(updated);
     };
 
@@ -64,6 +95,7 @@ const CreateServiceIntake = () => {
                 notes: notes || undefined,
                 items: validItems.map(i => ({
                     assetMasterId: i.assetMasterId,
+                    damagedAssetUnitId: i.damagedAssetUnitId || undefined,
                     damagedQuantity: i.damagedQuantity,
                     failureCategory: i.failureCategory,
                     damageDescription: i.damageDescription || undefined,
@@ -144,7 +176,7 @@ const CreateServiceIntake = () => {
                                         </button>
                                     )}
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Failure Category</label>
                                         <select value={item.failureCategory} onChange={(e) => updateItem(index, 'failureCategory', e.target.value)} className="ent-input h-10 w-full text-sm">
@@ -153,6 +185,12 @@ const CreateServiceIntake = () => {
                                             ))}
                                         </select>
                                     </div>
+                                    <UnitPicker
+                                        assetMasterId={item.assetMasterId}
+                                        branchId={branchId}
+                                        value={item.damagedAssetUnitId}
+                                        onChange={(id) => updateItem(index, 'damagedAssetUnitId', id)}
+                                    />
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-black text-slate-700 uppercase tracking-widest">Description</label>
                                         <input type="text" value={item.damageDescription} onChange={(e) => updateItem(index, 'damageDescription', e.target.value)} className="ent-input h-10 w-full text-sm" placeholder="Describe the damage..." />

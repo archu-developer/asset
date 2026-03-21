@@ -93,6 +93,7 @@ const CreateTransfer = lazy(() => import('./pages/Admin/CreateTransfer'));
 const TransferDashboard = lazy(() => import('./pages/Admin/TransferDashboard'));
 const ServiceIntakeReview = lazy(() => import('./pages/Admin/ServiceIntakeReview'));
 const ServiceIntakeDetail = lazy(() => import('./pages/Admin/ServiceIntakeDetail'));
+const ReplacedAssets = lazy(() => import('./pages/Admin/ReplacedAssets'));
 const AdminInsuranceExtensions = lazy(() => import('./pages/Admin/AdminInsuranceExtensions'));
 const AdminInsuranceExtensionDetail = lazy(() => import('./pages/Admin/AdminInsuranceExtensionDetail'));
 
@@ -219,6 +220,7 @@ function AppRoutes() {
           <Route path="admin/transfers/create" element={<AdminGuard><CreateTransfer /></AdminGuard>} />
           <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />
           <Route path="admin/service-intakes/:id" element={<AdminGuard><ServiceIntakeDetail /></AdminGuard>} />
+          <Route path="admin/replaced-assets" element={<AdminGuard><ReplacedAssets /></AdminGuard>} />
           <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
           <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
 

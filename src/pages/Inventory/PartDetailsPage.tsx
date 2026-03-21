@@ -489,7 +489,7 @@ const PartDetailsPage = () => {
 
             {/* Insurance / Warranty Edit Modal */}
             {editUnitId !== null && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-[100] flex items-center justify-center p-4">
                     <div className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-2">

@@ -435,7 +435,7 @@ const ProcurementDetail = () => {
             {/* Receive Confirmation Modal */}
             {showReceiveConfirm && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setShowReceiveConfirm(false)} />
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setShowReceiveConfirm(false)} />
                     <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5 animate-fade-in">
                         <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
@@ -472,7 +472,7 @@ const ProcurementDetail = () => {
             {/* Pay Now Modal */}
             {showPayModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowPayModal(false)} />
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setShowPayModal(false)} />
                     <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5 animate-scale-in">
                         <h3 className="text-lg font-black text-slate-900">Record Payment</h3>
 

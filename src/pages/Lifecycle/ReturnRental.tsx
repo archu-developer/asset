@@ -176,7 +176,7 @@ const ReturnRental = () => {
 
             {/* Lightbox */}
             {lightboxImg && (
-                <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-50 flex items-center justify-center p-4"
                     onClick={() => setLightboxImg(null)}>
                     <img src={lightboxImg} alt="" className="max-w-full max-h-full rounded-xl shadow-2xl" onClick={e => e.stopPropagation()} />
                 </div>

@@ -147,7 +147,7 @@ const BranchServiceIntakes = () => {
             {/* Detail Modal */}
             {detailModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setDetailModal(null)} />
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setDetailModal(null)} />
                     <div className="relative bg-white w-full max-w-xl max-h-[80vh] rounded-2xl shadow-2xl overflow-hidden animate-scale-in flex flex-col">
                         <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 shrink-0">
                             <div>
