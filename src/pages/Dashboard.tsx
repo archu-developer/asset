@@ -7,13 +7,11 @@ import {
     Truck,
     Wrench,
     CreditCard,
-    Calendar,
     ArrowRight,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSlice';
-import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
 import { useGetMaintenanceAlertsQuery, useGetSchedulesQuery, useGetUpcomingMaintenanceBillingsQuery } from '../store/api/maintenanceApiSlice';
 import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
 import { useGetUpcomingContractPaymentsQuery, useMarkContractPaymentPaidMutation } from '../store/api/vendorContractApiSlice';
@@ -597,7 +595,6 @@ const Dashboard = () => {
     const { data: dashboard } = useGetLifecycleDashboardQuery(undefined, {
         skip: !isGlobal, refetchOnMountOrArgChange: true,
     });
-    const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });
     const { data: maintenanceAlerts } = useGetMaintenanceAlertsQuery(undefined, { skip: !isGlobal, refetchOnMountOrArgChange: true });
 
     // Branch-specific data
@@ -666,13 +663,11 @@ const Dashboard = () => {
                     )}
 
                     {/* Alert Cards */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {[
                             { label: 'New Requests', value: dashboard.newAssetRequests, icon: FileText, color: 'text-blue-600', borderColor: 'border-blue-200', onClick: () => navigate('/admin/requests') },
                             { label: 'Pending Transfers', value: dashboard.pendingTransfers, icon: Truck, color: 'text-indigo-600', borderColor: 'border-indigo-200', onClick: () => navigate('/admin/transfers') },
                             { label: 'Service Intakes', value: dashboard.serviceIntakeRequests, icon: Wrench, color: 'text-orange-600', borderColor: 'border-orange-200', onClick: () => navigate('/admin/service-intakes') },
-                            { label: 'EMI Overdue', value: dashboard.emiDueAlerts, icon: CreditCard, color: 'text-red-600', borderColor: 'border-red-200', onClick: () => navigate('/lifecycle/emi') },
-                            { label: 'Rental Expiring', value: dashboard.rentalExpiryAlerts, icon: Calendar, color: 'text-amber-600', borderColor: 'border-amber-200', onClick: () => navigate('/lifecycle/rentals') },
                         ].map(card => (
                             <button key={card.label} onClick={card.onClick}
                                 className={cn("ent-card p-3 md:p-4 text-left", card.value > 0 && `border-l-4 ${card.borderColor}`)}>
@@ -746,40 +741,6 @@ const Dashboard = () => {
                 {/* Upcoming AMC Payments Widget */}
                 {isGlobal && <UpcomingAmcPaymentsWidget />}
 
-                {/* Expiring Rentals Widget */}
-                {isGlobal && expiringRentals && expiringRentals.length > 0 && (
-                    <div className="ent-card overflow-hidden flex flex-col">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-amber-50/30 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-amber-500" />
-                            <h3 className="text-xs font-black uppercase tracking-widest text-amber-700">Expiring Rentals</h3>
-                            <span className="bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full ml-auto">
-                                {expiringRentals.length}
-                            </span>
-                        </div>
-                        <div className="overflow-y-auto max-h-[320px] custom-scrollbar divide-y divide-slate-50">
-                            {expiringRentals.map((r: any) => (
-                                <div key={r.id} className="px-6 py-3 border-l-4 border-amber-400 bg-amber-50/50 hover:brightness-95">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-xs font-bold text-slate-800">{r.assetName}</p>
-                                            <p className="text-[10px] text-slate-500">{r.serialNumber} · {r.branchName}</p>
-                                        </div>
-                                        <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full",
-                                            r.remainingDays <= 7 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700')}>
-                                            {r.remainingDays}d left
-                                        </span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="p-4 border-t border-slate-50">
-                            <button onClick={() => navigate('/lifecycle/rentals')}
-                                className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
-                                Manage Rentals
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );

@@ -74,7 +74,6 @@ const AuditDetail = lazy(() => import('./pages/Audit/AuditDetail'));
 // Lifecycle Management
 const AssetUnitsPage = lazy(() => import('./pages/Lifecycle/AssetUnitsPage'));
 const AssetUnitDetail = lazy(() => import('./pages/Lifecycle/AssetUnitDetail'));
-const ReplacedAssetsPage = lazy(() => import('./pages/Lifecycle/ReplacedAssetsPage'));
 const RentalManagement = lazy(() => import('./pages/Lifecycle/RentalManagement'));
 const CreateRental = lazy(() => import('./pages/Lifecycle/CreateRental'));
 const ReturnRental = lazy(() => import('./pages/Lifecycle/ReturnRental'));
@@ -201,8 +200,7 @@ function AppRoutes() {
           {/* Lifecycle Management */}
           <Route path="lifecycle/units" element={<AdminGuard><AssetUnitsPage /></AdminGuard>} />
           <Route path="lifecycle/units/:id" element={<AdminGuard><AssetUnitDetail /></AdminGuard>} />
-          <Route path="lifecycle/replaced-assets" element={<AdminGuard><ReplacedAssetsPage /></AdminGuard>} />
-          <Route path="lifecycle/rentals" element={<AdminGuard><RentalManagement /></AdminGuard>} />
+<Route path="lifecycle/rentals" element={<AdminGuard><RentalManagement /></AdminGuard>} />
           <Route path="lifecycle/rentals/create" element={<AdminGuard><CreateRental /></AdminGuard>} />
           <Route path="lifecycle/rentals/:id/return" element={<AdminGuard><ReturnRental /></AdminGuard>} />
           <Route path="lifecycle/rentals/:id/request-return" element={<BranchGuard><BranchRequestReturn /></BranchGuard>} />
