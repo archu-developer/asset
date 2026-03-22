@@ -102,7 +102,6 @@ const InventoryCatalog = () => {
                                 <th className="min-w-[250px]">Description & Model</th>
                                 <th className="hidden lg:table-cell">Category</th>
                                 <th>Current Stock</th>
-                                <th className="hidden sm:table-cell">MSRP (Selling)</th>
                                 <th className="text-right px-8">Insights</th>
                             </tr>
                         </thead>
@@ -157,13 +156,6 @@ const InventoryCatalog = () => {
                                                             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]" title="Low Stock Warning" />
                                                         )}
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td className="hidden sm:table-cell">
-                                            <div className="flex flex-col">
-                                                <span className="text-[14px] font-black text-slate-900 tabular-nums">
-                                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset.sellingPrice || 0)}
-                                                </span>
                                             </div>
                                         </td>
                                         <td className="text-right px-8">

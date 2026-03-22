@@ -359,7 +359,7 @@ const RentalManagement = () => {
 
             {/* Branch: Request Extension Modal */}
             {extModal.open && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-[2rem] p-8 w-full max-w-md shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-2">
@@ -415,7 +415,7 @@ const RentalManagement = () => {
 
             {/* Admin: Approve Extension Modal */}
             {approveModal.open && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-[2rem] p-8 w-full max-w-md shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-2">

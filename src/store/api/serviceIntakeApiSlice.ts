@@ -41,6 +41,10 @@ export const serviceIntakeApiSlice = apiSlice.injectEndpoints({
             query: ({ id, ...data }) => ({ url: `/service-intakes/${id}/replace`, method: 'POST', body: data }),
             invalidatesTags: ['ServiceIntake', 'Stock'],
         }),
+        getReplacedAssets: builder.query<any[], void>({
+            query: () => '/service-intakes/replaced-assets',
+            providesTags: ['ServiceIntake'],
+        }),
     }),
 });
 
@@ -54,4 +58,5 @@ export const {
     useGetAllIntakesQuery,
     useReviewIntakeMutation,
     useReplaceIntakeMutation,
+    useGetReplacedAssetsQuery,
 } = serviceIntakeApiSlice;

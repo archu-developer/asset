@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, TrendingDown, RefreshCw, Loader2, Eye } from 'lucide-react';
+import { Plus, Search, TrendingDown, RefreshCw, Loader2, Eye, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
-import { useGetDepreciationsQuery, useCalculateDepreciationMutation } from '../../store/api/depreciationApiSlice';
+import { useGetDepreciationsQuery, useCalculateDepreciationMutation, useDeleteDepreciationMutation } from '../../store/api/depreciationApiSlice';
 
 const DepreciationList = () => {
     const navigate = useNavigate();
@@ -13,6 +13,19 @@ const DepreciationList = () => {
 
     const { data: depreciations, isLoading } = useGetDepreciationsQuery(undefined);
     const [calculateDepreciation] = useCalculateDepreciationMutation();
+    const [deleteDepreciation] = useDeleteDepreciationMutation();
+    const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+
+    const handleDelete = async () => {
+        if (!deleteConfirm) return;
+        try {
+            await deleteDepreciation(deleteConfirm.id).unwrap();
+            addToast('Depreciation record deleted', 'success');
+        } catch {
+            addToast('Failed to delete depreciation record', 'error');
+        }
+        setDeleteConfirm(null);
+    };
 
     const filtered = depreciations?.filter((d: any) =>
         d.assetCode?.toLowerCase().includes(search.toLowerCase()) ||
@@ -113,20 +126,17 @@ const DepreciationList = () => {
                                         <td className="text-xs text-slate-500">{fmtDate(d.lastCalculatedDate)}</td>
                                         <td className="text-right">
                                             <div className="flex items-center justify-end gap-1">
-                                                <button
-                                                    onClick={() => navigate(`/depreciation/${d.id}`)}
-                                                    className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
-                                                    title="View Detail"
-                                                >
+                                                <button onClick={() => navigate(`/depreciation/${d.id}`)} className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors" title="View">
                                                     <Eye className="w-3.5 h-3.5" />
                                                 </button>
-                                                <button
-                                                    onClick={() => handleRecalculate(d.id)}
-                                                    disabled={recalcId === d.id}
-                                                    className="p-2 hover:bg-primary-50 text-slate-500 hover:text-primary-600 rounded-lg transition-colors"
-                                                    title="Recalculate"
-                                                >
+                                                <button onClick={() => navigate(`/depreciation/${d.id}/edit`)} className="p-2 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-lg transition-colors" title="Edit">
+                                                    <Pencil className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button onClick={() => handleRecalculate(d.id)} disabled={recalcId === d.id} className="p-2 hover:bg-primary-50 text-slate-500 hover:text-primary-600 rounded-lg transition-colors" title="Recalculate">
                                                     {recalcId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                                                </button>
+                                                <button onClick={() => setDeleteConfirm({ id: d.id, name: d.assetName || d.assetCode })} className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition-colors" title="Delete">
+                                                    <Trash2 className="w-3.5 h-3.5" />
                                                 </button>
                                             </div>
                                         </td>
@@ -155,14 +165,39 @@ const DepreciationList = () => {
                                     <p><span className="text-slate-400">Residual: </span>{fmtCurrency(d.residualValue)}</p>
                                     <p><span className="text-slate-400">Useful Life: </span>{d.usefulLifeYears} yrs</p>
                                 </div>
-                                <button onClick={e => { e.stopPropagation(); handleRecalculate(d.id); }} disabled={recalcId === d.id} className="w-full py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-2">
-                                    {recalcId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                                    Recalculate
-                                </button>
+                                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+                                    <button onClick={e => { e.stopPropagation(); navigate(`/depreciation/${d.id}/edit`); }} className="flex-1 flex items-center justify-center gap-1.5 px-3 h-8 bg-amber-50 text-amber-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-amber-100 transition-colors">
+                                        <Pencil className="w-3 h-3" /> Edit
+                                    </button>
+                                    <button onClick={e => { e.stopPropagation(); handleRecalculate(d.id); }} disabled={recalcId === d.id} className="flex-1 flex items-center justify-center gap-1.5 px-3 h-8 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors">
+                                        {recalcId === d.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />} Recalc
+                                    </button>
+                                    <button onClick={e => { e.stopPropagation(); setDeleteConfirm({ id: d.id, name: d.assetName || d.assetCode }); }} className="flex-1 flex items-center justify-center gap-1.5 px-3 h-8 bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-red-100 transition-colors">
+                                        <Trash2 className="w-3 h-3" /> Delete
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
                 </>
+            )}
+
+            {deleteConfirm && (
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-50 flex items-center justify-center p-4" onClick={() => setDeleteConfirm(null)}>
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-8 max-w-sm w-full space-y-5" onClick={e => e.stopPropagation()}>
+                        <div className="text-center space-y-2">
+                            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto">
+                                <Trash2 className="w-5 h-5 text-red-600" />
+                            </div>
+                            <h3 className="text-lg font-black text-slate-900">Delete Depreciation</h3>
+                            <p className="text-sm text-slate-500">Are you sure you want to delete the depreciation record for <strong>{deleteConfirm.name}</strong>?</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button onClick={() => setDeleteConfirm(null)} className="flex-1 h-11 border-2 border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-colors">Cancel</button>
+                            <button onClick={handleDelete} className="flex-1 h-11 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-colors">Delete</button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

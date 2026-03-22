@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
     Activity,
     ArrowLeft,
-    IndianRupee,
     QrCode,
     Settings,
     Shield,
@@ -27,7 +26,6 @@ import {
     useUpdateAssetUnitInsuranceMutation,
 } from '../../store/api/assetLifecycleApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetInventoryValuationQuery } from '../../store/api/inventoryFinancialsApiSlice';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 
@@ -166,7 +164,6 @@ const PartDetailsPage = () => {
 
     const { data: asset, isLoading: isPartLoading } = useGetPartByIdQuery(assetId);
     const { data: history, isLoading: isHistoryLoading } = useGetInventoryHistoryQuery({ assetMasterId: assetId });
-    const { data: valuation } = useGetInventoryValuationQuery(assetId);
     const [deleteAssetMaster] = useDeleteAssetMasterMutation();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [expandedUnitId, setExpandedUnitId] = useState<number | null>(null);
@@ -286,48 +283,23 @@ const PartDetailsPage = () => {
                 {/* Left Column: Specs & Financials */}
                 <div className="lg:col-span-2 space-y-8">
                     {/* Identity Card */}
-                    <div className="bg-[#020617] rounded-[2rem] p-10 text-white relative overflow-hidden shadow-2xl">
+                    <div className="bg-[#020617] rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 text-white relative overflow-hidden shadow-2xl">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/20 blur-3xl rounded-full translate-x-1/2 -translate-y-1/2" />
-                        <div className="flex items-center gap-8 relative z-10">
-                            <div className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-2xl">
-                                <QrCode className="w-12 h-12 text-white" />
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 md:gap-8 relative z-10">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-2xl shrink-0">
+                                <QrCode className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-white" />
                             </div>
-                            <div>
-                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{asset?.assetNumber}</span>
-                                <h2 className="text-3xl font-black tracking-tight mt-1">{asset?.assetName}</h2>
-                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
+                            <div className="min-w-0">
+                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[10px] sm:text-[12px]">{asset?.assetNumber}</span>
+                                <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight mt-1 truncate">{asset?.assetName}</h2>
+                                <p className="text-[10px] sm:text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-1 sm:mt-2 truncate">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
                             </div>
                         </div>
                     </div>
 
-                    {/* Financial Intelligence */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
-                        <div className="flex items-center gap-2 mb-8">
-                            <IndianRupee className="w-4 h-4 text-emerald-600" />
-                            <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Financial Intelligence</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="ent-card p-8 bg-emerald-50/50 border-emerald-100">
-                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Network Valuation (Total)</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">
-                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(valuation?.inventoryValue || 0)}
-                                </p>
-                                <p className="text-[10px] text-slate-800 mt-2 font-bold italic">Total retail value based on Global Quantity × MSRP</p>
-                            </div>
-                            <div className="ent-card p-8 bg-slate-50/50 border-slate-100">
-                                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-2">MSRP / Unit Cost (WAC)</p>
-                                <p className="text-3xl font-black text-slate-950 tabular-nums">
-                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.sellingPrice || 0)}
-                                </p>
-                                <p className="text-[10px] text-slate-500 mt-2 font-bold italic">
-                                    Cost: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(asset?.weightedAverageCost || 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </section>
 
                     {/* Technical Specs */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm text-slate-800">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm text-slate-800">
                         <div className="flex items-center gap-2 mb-8">
                             <Settings className="w-4 h-4 text-primary-500" />
                             <h3 className="text-[11px] font-black uppercase tracking-[0.2em]">Technical Data</h3>
@@ -349,7 +321,7 @@ const PartDetailsPage = () => {
                     </section>
 
                     {/* Serialized Units Table */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                         <div className="flex items-center justify-between mb-8">
                             <div className="flex items-center gap-2">
                                 <Activity className="w-4 h-4 text-primary-500" />
@@ -483,7 +455,7 @@ const PartDetailsPage = () => {
 
                 {/* Right Column: Transaction History */}
                 <div className="space-y-8">
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm h-full">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm h-full">
                         <div className="flex items-center gap-2 mb-10">
                             <Activity className="w-4 h-4 text-primary-500" />
                             <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em]">Stock Transaction Ledger</h3>
@@ -517,8 +489,8 @@ const PartDetailsPage = () => {
 
             {/* Insurance / Warranty Edit Modal */}
             {editUnitId !== null && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-                    <div className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl">
+                <div className="fixed inset-0 bg-white/60 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-8 w-full max-w-[calc(100%-2rem)] sm:max-w-lg shadow-2xl">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center gap-2">
                                 <Shield className="w-5 h-5 text-primary-500" />

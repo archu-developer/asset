@@ -1,5 +1,4 @@
 import {
-    IndianRupee,
     ShieldCheck,
     ShieldAlert,
     AlertTriangle,
@@ -8,17 +7,17 @@ import {
     Truck,
     Wrench,
     CreditCard,
-    Calendar,
+    ArrowRight,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
-import { useGetInventoryFinancialDashboardQuery, useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
+import { useGetInsuranceExpiryAlertsQuery } from '../store/api/inventoryFinancialsApiSlice';
 import { useGetLifecycleDashboardQuery } from '../store/api/assetLifecycleApiSlice';
-import { useGetExpiringRentalsQuery } from '../store/api/rentalApiSlice';
-import { useGetOverduePaymentsQuery } from '../store/api/emiApiSlice';
 import { useGetMaintenanceAlertsQuery, useGetSchedulesQuery, useGetUpcomingMaintenanceBillingsQuery } from '../store/api/maintenanceApiSlice';
 import { useGetUpcomingPaymentsQuery } from '../store/api/assetProcurementApiSlice';
 import { useGetUpcomingContractPaymentsQuery, useMarkContractPaymentPaidMutation } from '../store/api/vendorContractApiSlice';
 import { useGetUpcomingAmcPaymentsQuery, useMarkAmcPaymentPaidMutation } from '../store/api/amcApiSlice';
+import { useGetBranchStockQuery } from '../store/api/inventoryApiSlice';
+import { useGetMyRequestsQuery } from '../store/api/assetRequestApiSlice';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
@@ -117,7 +116,7 @@ const getScheduleStyle = (daysUntilDue: number) => {
 };
 
 const UpcomingPaymentsWidget = () => {
-    const { data: schedules, isLoading } = useGetUpcomingPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: schedules, isLoading } = useGetUpcomingPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const navigate = useNavigate();
 
     const pending = schedules?.filter((s: any) => s.status !== 'Paid') ?? [];
@@ -227,17 +226,18 @@ const getMaintenanceUrgencyStyle = (daysUntil: number) => {
 };
 
 const UpcomingMaintenanceWidget = () => {
-    const { data: schedules, isLoading } = useGetSchedulesQuery({ status: 'Active' }, { refetchOnMountOrArgChange: true });
+    const { data: schedules, isLoading } = useGetSchedulesQuery({}, { refetchOnMountOrArgChange: true });
     const navigate = useNavigate();
     const today = new Date();
 
     const upcoming = (schedules ?? [])
+        .filter((s: any) => s.status !== 'Completed')
         .map((s: any) => {
             const next = s.nextServiceDate ? new Date(s.nextServiceDate) : null;
             const daysUntil = next ? Math.floor((next.getTime() - today.getTime()) / 86400000) : 9999;
             return { ...s, daysUntil };
         })
-        .filter((s: any) => s.daysUntil <= 60)
+        .filter((s: any) => s.daysUntil <= 30)
         .sort((a: any, b: any) => a.daysUntil - b.daysUntil)
         .slice(0, 10);
 
@@ -271,7 +271,7 @@ const UpcomingMaintenanceWidget = () => {
                 ) : upcoming.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-8">
                         <Wrench className="w-10 h-10 text-slate-200 mb-3" />
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No upcoming maintenance in 60 days</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">No upcoming maintenance in 30 days</p>
                     </div>
                 ) : (
                     <div className="divide-y divide-slate-50">
@@ -406,7 +406,7 @@ const getPaymentAlertStyle = (daysUntil: number, isOverdue: boolean) => {
 
 const UpcomingContractPaymentsWidget = () => {
     const navigate = useNavigate();
-    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: payments, isLoading } = useGetUpcomingContractPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const [markPaid] = useMarkContractPaymentPaidMutation();
     const today = new Date();
 
@@ -480,7 +480,7 @@ const UpcomingContractPaymentsWidget = () => {
 
             {payments && payments.length > 0 && (
                 <div className="p-4 border-t border-slate-50 flex gap-2">
-                    <button onClick={() => navigate('/vendor-contracts')}
+                    <button onClick={() => navigate('/vendors/contracts')}
                         className="flex-1 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors">
                         View Contracts
                     </button>
@@ -496,7 +496,7 @@ const UpcomingContractPaymentsWidget = () => {
 
 const UpcomingAmcPaymentsWidget = () => {
     const navigate = useNavigate();
-    const { data: payments, isLoading } = useGetUpcomingAmcPaymentsQuery(60, { refetchOnMountOrArgChange: true });
+    const { data: payments, isLoading } = useGetUpcomingAmcPaymentsQuery(30, { refetchOnMountOrArgChange: true });
     const [markPaid] = useMarkAmcPaymentPaidMutation();
     const today = new Date();
 
@@ -585,24 +585,24 @@ const UpcomingAmcPaymentsWidget = () => {
     );
 };
 
+
 const Dashboard = () => {
     const { user } = useSelector((state: RootState) => state.auth);
     const isGlobal = user?.scope === 'GLOBAL';
     const navigate = useNavigate();
+    const branchId = user?.branchId ?? 0;
 
-    const { data: financialData, isLoading: isFinancialLoading } = useGetInventoryFinancialDashboardQuery(undefined, {
-        refetchOnFocus: true, refetchOnReconnect: true, refetchOnMountOrArgChange: true,
-    });
     const { data: dashboard } = useGetLifecycleDashboardQuery(undefined, {
         skip: !isGlobal, refetchOnMountOrArgChange: true,
     });
-    const { data: expiringRentals } = useGetExpiringRentalsQuery(30, { skip: !isGlobal });
-    const { data: overduePayments } = useGetOverduePaymentsQuery(undefined, { skip: !isGlobal });
     const { data: maintenanceAlerts } = useGetMaintenanceAlertsQuery(undefined, { skip: !isGlobal, refetchOnMountOrArgChange: true });
 
-    const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 1, notation: "compact" }).format(amount || 0);
-    };
+    // Branch-specific data
+    const { data: branchStock, isLoading: isBranchStockLoading } = useGetBranchStockQuery(branchId, {
+        skip: isGlobal || !branchId, refetchOnMountOrArgChange: true,
+    });
+    const { data: myRequests } = useGetMyRequestsQuery(undefined, { skip: isGlobal, refetchOnMountOrArgChange: true });
+
 
     return (
         <div className="space-y-6 animate-fade-in pb-12">
@@ -620,9 +620,8 @@ const Dashboard = () => {
             {isGlobal && dashboard && (
                 <>
                     {/* Primary KPIs */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
                         {[
-                            { label: 'Total Revenue', value: formatCurrency(dashboard.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-50' },
                             { label: 'Asset Units', value: dashboard.totalAssetUnits, icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-50' },
                             { label: 'Available', value: dashboard.availableUnits, icon: ShieldCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
                             { label: 'In Service', value: dashboard.inServiceUnits, icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-50' },
@@ -640,17 +639,8 @@ const Dashboard = () => {
                     </div>
 
                     {/* Maintenance Alert Cards */}
-                    {maintenanceAlerts && (maintenanceAlerts.overdueCount > 0 || maintenanceAlerts.dueTodayCount > 0 || maintenanceAlerts.upcoming15DaysCount > 0) && (
+                    {maintenanceAlerts && (maintenanceAlerts.dueTodayCount > 0 || maintenanceAlerts.upcoming15DaysCount > 0) && (
                         <div className="flex flex-wrap gap-3">
-                            {maintenanceAlerts.overdueCount > 0 && (
-                                <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors">
-                                    <Wrench className="w-4 h-4 text-red-500" />
-                                    <div className="text-left">
-                                        <span className="text-lg font-black text-red-700">{maintenanceAlerts.overdueCount}</span>
-                                        <p className="text-[9px] font-black text-red-500 uppercase tracking-widest">Overdue</p>
-                                    </div>
-                                </button>
-                            )}
                             {maintenanceAlerts.dueTodayCount > 0 && (
                                 <button onClick={() => navigate('/maintenance/schedules')} className="flex items-center gap-2 px-4 py-2.5 bg-orange-50 border border-orange-200 rounded-xl hover:bg-orange-100 transition-colors">
                                     <Wrench className="w-4 h-4 text-orange-500" />
@@ -673,13 +663,11 @@ const Dashboard = () => {
                     )}
 
                     {/* Alert Cards */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {[
                             { label: 'New Requests', value: dashboard.newAssetRequests, icon: FileText, color: 'text-blue-600', borderColor: 'border-blue-200', onClick: () => navigate('/admin/requests') },
                             { label: 'Pending Transfers', value: dashboard.pendingTransfers, icon: Truck, color: 'text-indigo-600', borderColor: 'border-indigo-200', onClick: () => navigate('/admin/transfers') },
                             { label: 'Service Intakes', value: dashboard.serviceIntakeRequests, icon: Wrench, color: 'text-orange-600', borderColor: 'border-orange-200', onClick: () => navigate('/admin/service-intakes') },
-                            { label: 'EMI Overdue', value: dashboard.emiDueAlerts, icon: CreditCard, color: 'text-red-600', borderColor: 'border-red-200', onClick: () => navigate('/lifecycle/emi') },
-                            { label: 'Rental Expiring', value: dashboard.rentalExpiryAlerts, icon: Calendar, color: 'text-amber-600', borderColor: 'border-amber-200', onClick: () => navigate('/lifecycle/rentals') },
                         ].map(card => (
                             <button key={card.label} onClick={card.onClick}
                                 className={cn("ent-card p-3 md:p-4 text-left", card.value > 0 && `border-l-4 ${card.borderColor}`)}>
@@ -690,51 +678,52 @@ const Dashboard = () => {
                         ))}
                     </div>
 
-                    {/* Revenue Breakdown */}
-                    <div className="ent-card p-4 md:p-6">
-                        <h3 className="text-[10px] md:text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Revenue Breakdown</h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                            {[
-                                { label: 'Asset Sales', value: dashboard.assetSalesRevenue, color: 'border-primary-500' },
-                                { label: 'EMI Payments', value: dashboard.emiPaymentsRevenue, color: 'border-purple-500' },
-                                { label: 'Rental Income', value: dashboard.rentalPaymentsRevenue, color: 'border-amber-500' },
-                                { label: 'Insurance Ext.', value: dashboard.insuranceExtensionsRevenue, color: 'border-blue-500' },
-                                { label: 'Penalties', value: dashboard.penaltyChargesRevenue, color: 'border-red-500' },
-                            ].map(rev => (
-                                <div key={rev.label} className={cn("border-l-4 pl-3", rev.color)}>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase">{rev.label}</p>
-                                    <p className="text-base md:text-lg font-black text-slate-900">{formatCurrency(rev.value)}</p>
+                </>
+            )}
+
+            {/* Branch Dashboard */}
+            {!isGlobal && (
+                <>
+                    {/* Branch KPIs */}
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                        {[
+                            { label: 'Total Assets', value: isBranchStockLoading ? '...' : (branchStock?.length || 0).toLocaleString(), icon: Package, color: 'text-indigo-500', bg: 'bg-indigo-50', onClick: () => navigate('/branch/stock') },
+                            { label: 'Available Qty', value: isBranchStockLoading ? '...' : (branchStock?.reduce((sum: number, s: any) => sum + (s.availableQuantity || 0), 0) || 0).toLocaleString(), icon: ShieldCheck, color: 'text-emerald-500', bg: 'bg-emerald-50', onClick: () => navigate('/branch/stock') },
+                            { label: 'My Requests', value: (myRequests?.length || 0).toLocaleString(), icon: FileText, color: 'text-blue-500', bg: 'bg-blue-50', onClick: () => navigate('/branch/requests') },
+                        ].map(kpi => (
+                            <button key={kpi.label} onClick={kpi.onClick} className="ent-card p-4 md:p-5 text-left hover:shadow-md transition-shadow w-full">
+                                <div className="flex items-center gap-3">
+                                    <div className={cn("p-2 rounded-lg", kpi.bg)}>
+                                        <kpi.icon className={cn("w-4 h-4 md:w-5 md:h-5", kpi.color)} />
+                                    </div>
+                                    <p className="text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-widest">{kpi.label}</p>
                                 </div>
-                            ))}
-                        </div>
+                                <h3 className="text-xl md:text-2xl font-black text-slate-900 tabular-nums mt-3">{kpi.value}</h3>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                            { label: 'View My Stock', icon: Package, path: '/branch/stock', color: 'bg-indigo-500' },
+                            { label: 'New Asset Request', icon: FileText, path: '/branch/requests/create', color: 'bg-blue-500' },
+                        ].map(action => (
+                            <button key={action.label} onClick={() => navigate(action.path)}
+                                className="ent-card p-4 flex items-center gap-3 hover:shadow-md transition-shadow text-left">
+                                <div className={cn("p-2.5 rounded-xl text-white shadow-sm", action.color)}>
+                                    <action.icon className="w-4 h-4" />
+                                </div>
+                                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">{action.label}</span>
+                                <ArrowRight className="w-4 h-4 text-slate-400 ml-auto" />
+                            </button>
+                        ))}
                     </div>
                 </>
             )}
 
-            {/* Non-admin fallback */}
-            {!isGlobal && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[
-                        { label: 'Total Revenue', value: isFinancialLoading ? '...' : formatCurrency(financialData?.totalRevenue), icon: IndianRupee, color: 'text-primary-500', bg: 'bg-primary-500/10' },
-                        { label: 'Transferred Units', value: isFinancialLoading ? '...' : (financialData?.totalUnitsTransferred || 0).toLocaleString(), icon: Package, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-                    ].map(kpi => (
-                        <div key={kpi.label} className="ent-card p-4 md:p-6">
-                            <div className="flex items-start justify-between">
-                                <div className={cn("p-2.5 md:p-3 rounded-xl shadow-inner", kpi.bg)}>
-                                    <kpi.icon className={cn("w-5 h-5 md:w-6 md:h-6", kpi.color)} />
-                                </div>
-                            </div>
-                            <div className="mt-4 md:mt-6">
-                                <p className="text-[9px] md:text-[10px] font-black text-slate-700 uppercase tracking-[0.2em] mb-1">{kpi.label}</p>
-                                <h3 className="text-2xl md:text-3xl font-black text-slate-950 tabular-nums">{kpi.value}</h3>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-
             {/* Widgets Grid */}
-            <div className={cn("grid gap-6", isGlobal ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1")}>
+            <div className={cn("grid gap-4 md:gap-6", isGlobal ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
                 <InsuranceExpiryWidget />
 
                 {/* Upcoming Procurement Payments Widget */}
@@ -752,75 +741,6 @@ const Dashboard = () => {
                 {/* Upcoming AMC Payments Widget */}
                 {isGlobal && <UpcomingAmcPaymentsWidget />}
 
-                {/* Overdue EMI Widget */}
-                {isGlobal && overduePayments && overduePayments.length > 0 && (
-                    <div className="ent-card overflow-hidden flex flex-col">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-red-50/30 flex items-center gap-2">
-                            <CreditCard className="w-4 h-4 text-red-500" />
-                            <h3 className="text-xs font-black uppercase tracking-widest text-red-700">Overdue EMI Payments</h3>
-                            <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full ml-auto">
-                                {overduePayments.length}
-                            </span>
-                        </div>
-                        <div className="overflow-y-auto max-h-[320px] custom-scrollbar divide-y divide-slate-50">
-                            {overduePayments.map((p: any) => (
-                                <div key={p.id} className="px-6 py-3 border-l-4 border-red-400 bg-red-50 hover:brightness-95">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-xs font-bold text-red-700">Installment #{p.installmentNumber}</p>
-                                            <p className="text-[10px] text-slate-500">Due: {new Date(p.dueDate).toLocaleDateString('en-IN')}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs font-bold">{p.amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</p>
-                                            {p.penaltyAmount > 0 && <p className="text-[10px] text-red-600">+{p.penaltyAmount} penalty</p>}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="p-4 border-t border-slate-50">
-                            <button onClick={() => navigate('/lifecycle/emi')}
-                                className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
-                                Manage EMI Schedules
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {/* Expiring Rentals Widget */}
-                {isGlobal && expiringRentals && expiringRentals.length > 0 && (
-                    <div className="ent-card overflow-hidden flex flex-col">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-amber-50/30 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-amber-500" />
-                            <h3 className="text-xs font-black uppercase tracking-widest text-amber-700">Expiring Rentals</h3>
-                            <span className="bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full ml-auto">
-                                {expiringRentals.length}
-                            </span>
-                        </div>
-                        <div className="overflow-y-auto max-h-[320px] custom-scrollbar divide-y divide-slate-50">
-                            {expiringRentals.map((r: any) => (
-                                <div key={r.id} className="px-6 py-3 border-l-4 border-amber-400 bg-amber-50/50 hover:brightness-95">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-xs font-bold text-slate-800">{r.assetName}</p>
-                                            <p className="text-[10px] text-slate-500">{r.serialNumber} · {r.branchName}</p>
-                                        </div>
-                                        <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full",
-                                            r.remainingDays <= 7 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700')}>
-                                            {r.remainingDays}d left
-                                        </span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="p-4 border-t border-slate-50">
-                            <button onClick={() => navigate('/lifecycle/rentals')}
-                                className="w-full py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary-500 transition-colors shadow-lg">
-                                Manage Rentals
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );

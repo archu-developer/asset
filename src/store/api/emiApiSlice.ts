@@ -41,6 +41,10 @@ export const emiApiSlice = apiSlice.injectEndpoints({
             query: () => '/emi/overdue',
             providesTags: ['Emi'],
         }),
+        getUpcomingEmiPayments: builder.query({
+            query: (daysAhead?: number) => ({ url: '/emi/upcoming', params: daysAhead ? { daysAhead } : undefined }),
+            providesTags: ['Emi'],
+        }),
         getBranchEmiSchedules: builder.query({
             query: (branchId: number) => `/emi/branch/${branchId}`,
             providesTags: ['Emi'],
@@ -55,5 +59,6 @@ export const {
     useGetAllEmiSchedulesQuery,
     useGetEmiScheduleByIdQuery,
     useGetOverduePaymentsQuery,
+    useGetUpcomingEmiPaymentsQuery,
     useGetBranchEmiSchedulesQuery,
 } = emiApiSlice;

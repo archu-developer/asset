@@ -191,7 +191,7 @@ const UserManagement = () => {
             {/* Reset Password Modal */}
             {resetModal.open && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setResetModal({ open: false, userId: null, userName: '' })} />
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setResetModal({ open: false, userId: null, userName: '' })} />
                     <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 animate-scale-in">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center"><KeyRound className="w-6 h-6 text-amber-500" /></div>
@@ -230,7 +230,7 @@ const UserManagement = () => {
             {/* Delete Confirmation Modal */}
             {deleteModal.open && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setDeleteModal({ open: false, userId: null, userName: '' })} />
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setDeleteModal({ open: false, userId: null, userName: '' })} />
                     <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 animate-scale-in text-center">
                         <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Trash2 className="w-8 h-8 text-red-600" />

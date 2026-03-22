@@ -44,6 +44,7 @@ const ProcurementDetail = () => {
     const [markPaid, { isLoading: isMarkingPaid }] = useMarkSchedulePaidMutation();
 
     const [showPayModal, setShowPayModal] = useState(false);
+    const [showReceiveConfirm, setShowReceiveConfirm] = useState(false);
     const [payForm, setPayForm] = useState({ amountNow: '', notes: '' });
     const [showScheduleForm, setShowScheduleForm] = useState(false);
     const [scheduleForm, setScheduleForm] = useState({ numberOfInstallments: '3', firstDueDate: '', notes: '' });
@@ -122,8 +123,10 @@ const ProcurementDetail = () => {
         }
     };
 
-    const handleReceive = async () => {
-        if (!window.confirm(`Mark assets as received?\nThis adds them to RK BAJAJ stock inventory.`)) return;
+    const handleReceive = () => setShowReceiveConfirm(true);
+
+    const confirmReceive = async () => {
+        setShowReceiveConfirm(false);
         try {
             await receiveProcurement(procId).unwrap();
             addToast('Assets received and added to stock', 'success');
@@ -199,7 +202,7 @@ const ProcurementDetail = () => {
                     </div>
 
                     {/* Amount breakdown */}
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="bg-slate-50 rounded-xl p-3 text-center">
                             <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Total</p>
                             <p className="text-base font-black text-slate-900">{fmtCurrency(proc.totalAmount)}</p>
@@ -429,15 +432,52 @@ const ProcurementDetail = () => {
                 </div>
             )}
 
+            {/* Receive Confirmation Modal */}
+            {showReceiveConfirm && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setShowReceiveConfirm(false)} />
+                    <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5 animate-fade-in">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
+                                <PackageCheck className="w-6 h-6 text-emerald-600" />
+                            </div>
+                            <div>
+                                <h3 className="text-base font-black text-slate-900">Receive Assets</h3>
+                                <p className="text-[11px] font-mono text-slate-400 mt-0.5">{proc.procurementNumber}</p>
+                            </div>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                            Mark assets from <span className="font-bold text-slate-900">{proc.procurementNumber}</span> as received?
+                            This will add them to <span className="font-bold text-emerald-700">RK BAJAJ stock inventory</span> and create individual asset unit records.
+                        </p>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={confirmReceive}
+                                disabled={isReceiving}
+                                className="flex-1 h-10 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                            >
+                                {isReceiving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, Receive'}
+                            </button>
+                            <button
+                                onClick={() => setShowReceiveConfirm(false)}
+                                className="flex-1 h-10 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Pay Now Modal */}
             {showPayModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowPayModal(false)} />
-                    <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5 animate-scale-in">
+                    <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setShowPayModal(false)} />
+                    <div className="relative bg-white w-full max-w-[calc(100%-2rem)] sm:max-w-md rounded-2xl shadow-2xl p-4 sm:p-6 space-y-5 animate-scale-in">
                         <h3 className="text-lg font-black text-slate-900">Record Payment</h3>
 
                         {/* Amount summary */}
-                        <div className="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3">
                             <div className="text-center">
                                 <p className="text-[10px] text-slate-400 font-bold uppercase">Total</p>
                                 <p className="text-sm font-black text-slate-900">{fmtCurrency(proc.totalAmount)}</p>

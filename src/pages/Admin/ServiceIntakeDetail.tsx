@@ -15,7 +15,7 @@ import {
     useReplaceIntakeMutation,
 } from '../../store/api/serviceIntakeApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetAssetsQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
 import SearchableSelect from '../../components/common/SearchableSelect';
 
 const statusColors: Record<string, string> = {
@@ -50,8 +50,8 @@ const ServiceIntakeDetail = () => {
     }>>({});
     const [selectedUnits, setSelectedUnits] = useState<Record<number, number[]>>({});
 
-    const { data: availableUnits } = useGetAssetsQuery(
-        { locationType: 2, locationId: sourceBranchId || 0 },
+    const { data: availableUnits } = useGetAssetUnitsQuery(
+        { branchId: sourceBranchId || 0, status: 'Available' },
         { skip: !sourceBranchId }
     );
 
@@ -198,7 +198,7 @@ const ServiceIntakeDetail = () => {
                 {/* Main Content */}
                 <div className="lg:col-span-2 space-y-8">
                     {/* General Info */}
-                    <div className="ent-card p-8 bg-white space-y-6">
+                    <div className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6">
                         <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                             <Info className="w-4 h-4 text-primary-500" />
                             <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Intake Information</h2>
@@ -238,7 +238,7 @@ const ServiceIntakeDetail = () => {
                         </div>
 
                         {intake.items?.map((item: any) => (
-                            <div key={item.id} className="ent-card p-8 bg-white space-y-6 hover:border-slate-300 transition-colors group">
+                            <div key={item.id} className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6 hover:border-slate-300 transition-colors group">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                                     <div className="flex items-center gap-4">
                                         <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center group-hover:bg-primary-50 group-hover:border-primary-100 transition-colors shrink-0">
@@ -248,6 +248,7 @@ const ServiceIntakeDetail = () => {
                                             <p className="text-base font-black text-slate-900 leading-tight">{item.assetName || `Asset #${item.assetMasterId}`}</p>
                                             <p className="text-[11px] font-bold text-slate-500 mt-1 tracking-tight">
                                                 PN: <span className="text-slate-900">{item.assetNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
+                                                {item.damagedSerialNumber && <> &middot; S/N: <span className="text-red-600 font-mono">{item.damagedSerialNumber}</span></>}
                                             </p>
                                         </div>
                                     </div>
@@ -381,34 +382,38 @@ const ServiceIntakeDetail = () => {
                                                     <RefreshCw className="w-3 h-3 text-emerald-600" /> Select Replacement Units (Serialized)
                                                 </p>
                                                 <div className="flex flex-wrap gap-2">
-                                                    {availableUnits?.filter((u: any) => u.assetMasterId === item.assetMasterId && u.status === 'InStock').map((unit: any) => {
+                                                    {availableUnits?.filter((u: any) => u.assetMasterId === item.assetMasterId).map((unit: any) => {
                                                         const isSelected = selectedUnits[item.id]?.includes(unit.id);
                                                         const maxSelectable = item.approvedQuantity - item.replacedQuantity;
+                                                        const limitReached = (selectedUnits[item.id]?.length || 0) >= maxSelectable;
                                                         return (
                                                             <button
                                                                 key={unit.id}
+                                                                disabled={limitReached && !isSelected}
                                                                 onClick={() => {
                                                                     const current = selectedUnits[item.id] || [];
                                                                     if (isSelected) {
-                                                                        setSelectedUnits({ ...selectedUnits, [item.id]: current.filter(id => id !== unit.id) });
+                                                                        setSelectedUnits({ ...selectedUnits, [item.id]: current.filter(uid => uid !== unit.id) });
                                                                     } else if (current.length < maxSelectable) {
                                                                         setSelectedUnits({ ...selectedUnits, [item.id]: [...current, unit.id] });
                                                                     } else {
-                                                                        addToast(`Maximum ${maxSelectable} units can be selected for replacement`, 'warning');
+                                                                        addToast(`Maximum ${maxSelectable} units can be selected`, 'warning');
                                                                     }
                                                                 }}
                                                                 className={cn(
                                                                     "px-3 py-2 rounded-xl text-[11px] font-black transition-all border",
                                                                     isSelected
                                                                         ? "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-500/20"
-                                                                        : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
+                                                                        : limitReached
+                                                                            ? "bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed"
+                                                                            : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
                                                                 )}
                                                             >
                                                                 {unit.serialNumber}
                                                             </button>
                                                         );
                                                     })}
-                                                    {(!availableUnits?.some((u: any) => u.assetMasterId === item.assetMasterId && u.status === 'InStock')) && (
+                                                    {(!availableUnits?.some((u: any) => u.assetMasterId === item.assetMasterId)) && (
                                                         <p className="text-[10px] text-slate-400 font-bold italic">No available serialized stock in selected branch.</p>
                                                     )}
                                                 </div>
@@ -424,7 +429,7 @@ const ServiceIntakeDetail = () => {
                 {/* Sidebar Actions */}
                 <div className="space-y-8">
                     {/* Status Tracking */}
-                    <div className="ent-card p-8 bg-slate-900 text-white space-y-6 shadow-2xl shadow-slate-900/40">
+                    <div className="ent-card p-4 sm:p-6 md:p-8 bg-slate-900 text-white space-y-6 shadow-2xl shadow-slate-900/40">
                         <div className="flex items-center gap-2 border-b border-white/10 pb-4">
                             <Activity className="w-4 h-4 text-primary-400" />
                             <h2 className="text-xs font-black uppercase tracking-[0.2em]">Workflow Engine</h2>
@@ -468,7 +473,7 @@ const ServiceIntakeDetail = () => {
 
                     {/* Replacement Panel */}
                     {(canReplace || intake.status === 'REPLACED' || intake.status === 'PARTIALLY_REPLACED') && (
-                        <div className="ent-card p-8 bg-white space-y-6">
+                        <div className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6">
                             <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                                 <RefreshCw className="w-4 h-4 text-emerald-600" />
                                 <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Asset Fulfillment</h2>

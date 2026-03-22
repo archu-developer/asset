@@ -1,16 +1,39 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck, ShieldAlert, Pencil, IndianRupee, Calendar, Package, Building2 } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, ShieldAlert, Pencil, IndianRupee, Calendar, Package, Building2, CreditCard, CheckCircle2, Clock, Plus, Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { useGetAMCContractQuery } from '../../store/api/amcApiSlice';
+import { useGetAMCContractQuery, useGetAmcPaymentSchedulesQuery, useGenerateAmcPaymentScheduleMutation, useMarkAmcPaymentPaidMutation } from '../../store/api/amcApiSlice';
+import { useToast } from '../../context/ToastContext';
 
 const AMCDetail = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { addToast } = useToast();
 
     const { data: amc, isLoading } = useGetAMCContractQuery(Number(id));
+    const { data: payments, isLoading: isPaymentsLoading } = useGetAmcPaymentSchedulesQuery(Number(id), { skip: !id });
+    const [generateSchedule, { isLoading: isGenerating }] = useGenerateAmcPaymentScheduleMutation();
+    const [markPaid, { isLoading: isMarkingPaid }] = useMarkAmcPaymentPaidMutation();
 
     const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const fmtCurrency = (amount: number) => amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '—';
+
+    const handleGenerateSchedule = async () => {
+        try {
+            await generateSchedule(Number(id)).unwrap();
+            addToast('Payment schedule generated', 'success');
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to generate schedule', 'error');
+        }
+    };
+
+    const handleMarkPaid = async (scheduleId: number) => {
+        try {
+            await markPaid(scheduleId).unwrap();
+            addToast('Payment marked as paid', 'success');
+        } catch (err: any) {
+            addToast(err?.data?.message || 'Failed to mark payment', 'error');
+        }
+    };
 
     if (isLoading) {
         return (
@@ -33,6 +56,10 @@ const AMCDetail = () => {
 
     const isExpired = amc.daysUntilExpiry < 0;
     const isExpiringSoon = !isExpired && amc.daysUntilExpiry <= 30;
+
+    const paidCount = payments?.filter((p: any) => p.status === 'Paid').length || 0;
+    const pendingCount = payments?.filter((p: any) => p.status !== 'Paid').length || 0;
+    const totalPaid = payments?.filter((p: any) => p.status === 'Paid').reduce((s: number, p: any) => s + p.amount, 0) || 0;
 
     return (
         <div className="max-w-3xl mx-auto space-y-6 animate-fade-in pb-12">
@@ -111,6 +138,111 @@ const AMCDetail = () => {
                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Created</p>
                     <p className="text-xs font-bold text-slate-600 mt-0.5">{fmtDate(amc.createdAt)}</p>
                 </div>
+            </div>
+
+            {/* Payment Schedules */}
+            <div className="ent-card overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-slate-400" />
+                        <h2 className="text-xs font-black text-slate-700 uppercase tracking-widest">Payment Schedule</h2>
+                    </div>
+                    {payments && payments.length > 0 ? (
+                        <div className="flex items-center gap-3">
+                            <span className="text-[10px] font-bold text-slate-500">
+                                <span className="text-emerald-600 font-black">{paidCount}</span> paid ·{' '}
+                                <span className="text-orange-500 font-black">{pendingCount}</span> pending
+                            </span>
+                        </div>
+                    ) : (
+                        <button
+                            onClick={handleGenerateSchedule}
+                            disabled={isGenerating}
+                            className="flex items-center gap-1.5 px-3 h-8 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-primary-500 transition-colors disabled:opacity-50"
+                        >
+                            {isGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                            Generate Schedule
+                        </button>
+                    )}
+                </div>
+
+                {isPaymentsLoading ? (
+                    <div className="flex items-center justify-center py-10">
+                        <div className="w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                    </div>
+                ) : !payments || payments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center">
+                        <CreditCard className="w-8 h-8 text-slate-200 mb-2" />
+                        <p className="text-xs font-bold text-slate-400">No payment schedule generated yet</p>
+                        <p className="text-[10px] text-slate-300 mt-1">Click "Generate Schedule" to create installments</p>
+                    </div>
+                ) : (
+                    <>
+                        {/* Payment summary bar */}
+                        {totalPaid > 0 && (
+                            <div className="px-5 py-3 bg-emerald-50/50 border-b border-slate-100 flex items-center justify-between">
+                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Total Paid</p>
+                                <p className="text-sm font-black text-emerald-700">{fmtCurrency(totalPaid)}</p>
+                            </div>
+                        )}
+
+                        <div className="divide-y divide-slate-50">
+                            {payments.map((p: any) => {
+                                const isPaid = p.status === 'Paid';
+                                const dueDate = new Date(p.dueDate);
+                                const isOverdue = !isPaid && dueDate < new Date();
+                                return (
+                                    <div key={p.id} className={cn(
+                                        'px-5 py-4 flex items-center justify-between gap-4',
+                                        isPaid ? 'bg-emerald-50/30' : isOverdue ? 'bg-red-50/30' : ''
+                                    )}>
+                                        <div className="flex items-center gap-3">
+                                            <div className={cn(
+                                                'w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black',
+                                                isPaid ? 'bg-emerald-100 text-emerald-700' : isOverdue ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'
+                                            )}>
+                                                {p.installmentNumber}
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-bold text-slate-800">Installment #{p.installmentNumber}</p>
+                                                <div className="flex items-center gap-1.5 mt-0.5">
+                                                    <Clock className="w-3 h-3 text-slate-400" />
+                                                    <p className={cn('text-[10px] font-bold', isOverdue ? 'text-red-500' : 'text-slate-400')}>
+                                                        Due: {fmtDate(p.dueDate)}
+                                                        {isOverdue && ' · Overdue'}
+                                                    </p>
+                                                </div>
+                                                {isPaid && p.paidDate && (
+                                                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                                                        Paid on {fmtDate(p.paidDate)}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-3 shrink-0">
+                                            <p className="text-sm font-black text-slate-900">{fmtCurrency(p.amount)}</p>
+                                            {isPaid ? (
+                                                <span className="flex items-center gap-1 text-[10px] font-black text-emerald-600">
+                                                    <CheckCircle2 className="w-3.5 h-3.5" /> Paid
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    onClick={() => handleMarkPaid(p.id)}
+                                                    disabled={isMarkingPaid}
+                                                    className="px-3 h-7 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-primary-500 transition-colors disabled:opacity-50 flex items-center gap-1"
+                                                >
+                                                    {isMarkingPaid ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                                                    Mark Paid
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     );

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Package, Plus, Trash2, Loader2, Truck, Building2, Camera, X } from 'lucide-react';
 import { useCreateTransferMutation, useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetPartCatalogQuery, useGetAssetUnitsQuery } from '../../store/api/inventoryApiSlice';
+import { useGetPartCatalogQuery, useGetBranchStockQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
 import { useToast } from '../../context/ToastContext';
 import SearchableSelect from '../../components/common/SearchableSelect';
 import { cn } from '../../utils/cn';
@@ -35,6 +36,8 @@ const CreateTransfer = () => {
     const [remarks, setRemarks] = useState('');
     const [items, setItems] = useState<TransferItem[]>([{ assetMasterId: 0, quantity: 1, assetUnitIds: [] }]);
     const [imagePreviews, setImagePreviews] = useState<Record<string, ImagePreview[]>>({}); // Key: "itemIndex-unitId" (unitId=0 for global)
+
+    const { data: sourceBranchStock } = useGetBranchStockQuery(sourceBranchId, { skip: !sourceBranchId });
 
     // Main warehouse branch
     const mainBranch = branches?.find((b: any) =>
@@ -202,8 +205,11 @@ const CreateTransfer = () => {
         selectedUnitIds: number[];
         onToggleUnit: (id: number) => void;
     }) => {
-        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(assetMasterId, { skip: !assetMasterId || !branchId });
-        const branchUnits = units?.filter((u: any) => u.branchId === branchId && u.status === 'Available') || [];
+        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(
+            { assetMasterId, branchId },
+            { skip: !assetMasterId || !branchId }
+        );
+        const branchUnits = (units || []).filter((u: any) => u.status === 'Available' || u.status === 'Transferred');
 
         if (isUnitsLoading) return <div className="p-4 flex justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary-500" /></div>;
         if (!assetMasterId) return null;
@@ -298,7 +304,7 @@ const CreateTransfer = () => {
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             <div>
-                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Transfer</h1>
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Create Transfer</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <Truck className="w-4 h-4 text-primary-500" />
                     Admin-initiated stock movement
@@ -331,7 +337,7 @@ const CreateTransfer = () => {
 
             <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Branch Selection */}
-                <div className="ent-card bg-white p-8 space-y-8">
+                <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-8">
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
                     <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
@@ -413,7 +419,7 @@ const CreateTransfer = () => {
                 </div>
 
                 {/* Items */}
-                <div className="ent-card bg-white p-8 space-y-6">
+                <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-6">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Transfer Items</h2>
                         <button type="button" onClick={addItem} className="flex items-center gap-2 px-4 h-9 bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors">
@@ -429,11 +435,18 @@ const CreateTransfer = () => {
                                         <div className="flex-1">
                                             <SearchableSelect
                                                 label="Asset Master Selection"
-                                                options={assets?.map((p: any) => ({
-                                                    id: p.id,
-                                                    label: p.assetName,
-                                                    subLabel: p.assetNumber
-                                                })) || []}
+                                                options={(sourceBranchStock
+                                                    ? sourceBranchStock.filter((s: any) => ((s.availableQuantity ?? 0) + (s.transferredQuantity ?? 0)) > 0).map((s: any) => ({
+                                                        id: s.assetMasterId,
+                                                        label: s.assetName || s.assetMaster?.assetName || '',
+                                                        subLabel: `${s.assetNumber || s.assetMaster?.assetNumber || ''} (Stock: ${(s.availableQuantity ?? 0) + (s.transferredQuantity ?? 0)})`
+                                                    }))
+                                                    : assets?.map((p: any) => ({
+                                                        id: p.id,
+                                                        label: p.assetName,
+                                                        subLabel: p.assetNumber
+                                                    }))
+                                                ) || []}
                                                 value={item.assetMasterId || ''}
                                                 onChange={(val) => updateItem(index, 'assetMasterId', Number(val))}
                                                 placeholder="Identify asset to transfer..."
@@ -488,7 +501,7 @@ const CreateTransfer = () => {
 
                 {/* Global Conditions (Optional) */}
                 {isTargetSubBranch && (
-                    <div className="ent-card bg-white p-8 space-y-6">
+                    <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-6">
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">

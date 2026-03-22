@@ -15,7 +15,15 @@ export const depreciationApiSlice = apiSlice.injectEndpoints({
             invalidatesTags: ['Depreciation'],
         }),
         calculateDepreciation: builder.mutation({
-            query: (id: number) => ({ url: `/depreciation/${id}/calculate`, method: 'POST' }),
+            query: (id: number) => ({ url: `/depreciation/${id}/recalculate`, method: 'POST' }),
+            invalidatesTags: ['Depreciation'],
+        }),
+        updateDepreciation: builder.mutation({
+            query: ({ id, ...body }) => ({ url: `/depreciation/${id}`, method: 'PUT', body }),
+            invalidatesTags: ['Depreciation'],
+        }),
+        deleteDepreciation: builder.mutation({
+            query: (id: number) => ({ url: `/depreciation/${id}`, method: 'DELETE' }),
             invalidatesTags: ['Depreciation'],
         }),
     }),
@@ -26,4 +34,6 @@ export const {
     useGetDepreciationQuery,
     useCreateDepreciationMutation,
     useCalculateDepreciationMutation,
+    useUpdateDepreciationMutation,
+    useDeleteDepreciationMutation,
 } = depreciationApiSlice;

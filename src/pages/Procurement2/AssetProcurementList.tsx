@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, FileText, CreditCard, Loader2, PackageCheck, Eye, Trash2 } from 'lucide-react';
+import { Plus, Search, FileText, CreditCard, Loader2, PackageCheck, Eye, Trash2, AlertTriangle } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -21,6 +21,7 @@ const AssetProcurementList = () => {
     const { addToast } = useToast();
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    const [confirmModal, setConfirmModal] = useState<{ type: 'receive' | 'delete'; id: number; procurementNumber: string } | null>(null);
 
     const { data: procurements, isLoading } = useGetProcurementsQuery(
         statusFilter ? { paymentStatus: statusFilter } : undefined
@@ -38,23 +39,28 @@ const AssetProcurementList = () => {
     const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const fmtCurrency = (amount: number) => amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '—';
 
-    const handleReceive = async (id: number, procurementNumber: string) => {
-        if (!window.confirm(`Mark assets from ${procurementNumber} as received?\nThis will add them to RK BAJAJ stock inventory and create individual asset unit records.`)) return;
-        try {
-            await receiveProcurement(id).unwrap();
-            addToast('Assets received and added to stock inventory', 'success');
-        } catch (err: any) {
-            addToast(err?.data?.message || 'Failed to receive assets', 'error');
-        }
+    const handleReceive = (id: number, procurementNumber: string) => {
+        setConfirmModal({ type: 'receive', id, procurementNumber });
     };
 
-    const handleDelete = async (id: number, procurementNumber: string) => {
-        if (!window.confirm(`Delete procurement ${procurementNumber}? This cannot be undone.`)) return;
+    const handleDelete = (id: number, procurementNumber: string) => {
+        setConfirmModal({ type: 'delete', id, procurementNumber });
+    };
+
+    const handleConfirm = async () => {
+        if (!confirmModal) return;
+        const { type, id, procurementNumber } = confirmModal;
+        setConfirmModal(null);
         try {
-            await deleteProcurement(id).unwrap();
-            addToast(`Procurement ${procurementNumber} deleted`, 'success');
+            if (type === 'receive') {
+                await receiveProcurement(id).unwrap();
+                addToast('Assets received and added to stock inventory', 'success');
+            } else {
+                await deleteProcurement(id).unwrap();
+                addToast(`Procurement ${procurementNumber} deleted`, 'success');
+            }
         } catch (err: any) {
-            addToast(err?.data?.message || 'Failed to delete procurement', 'error');
+            addToast(err?.data?.message || `Failed to ${type === 'receive' ? 'receive assets' : 'delete procurement'}`, 'error');
         }
     };
 
@@ -250,7 +256,50 @@ const AssetProcurementList = () => {
                     </div>
                 </>
             )}
-        </div>
+
+        {/* Confirmation Modal */}
+        {confirmModal && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setConfirmModal(null)} />
+                <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-5 animate-fade-in">
+                    <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${confirmModal.type === 'receive' ? 'bg-emerald-50' : 'bg-red-50'}`}>
+                            {confirmModal.type === 'receive'
+                                ? <PackageCheck className="w-6 h-6 text-emerald-600" />
+                                : <AlertTriangle className="w-6 h-6 text-red-500" />}
+                        </div>
+                        <div>
+                            <h3 className="text-base font-black text-slate-900">
+                                {confirmModal.type === 'receive' ? 'Receive Assets' : 'Delete Procurement'}
+                            </h3>
+                            <p className="text-[11px] font-mono text-slate-400 mt-0.5">{confirmModal.procurementNumber}</p>
+                        </div>
+                    </div>
+
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                        {confirmModal.type === 'receive'
+                            ? <>Mark assets from <span className="font-bold text-slate-900">{confirmModal.procurementNumber}</span> as received? This will add them to <span className="font-bold text-emerald-700">RK BAJAJ stock inventory</span> and create individual asset unit records.</>
+                            : <>Permanently delete <span className="font-bold text-slate-900">{confirmModal.procurementNumber}</span>? This action <span className="font-bold text-red-600">cannot be undone</span>.</>}
+                    </p>
+
+                    <div className="flex gap-3">
+                        <button
+                            onClick={handleConfirm}
+                            className={`flex-1 h-10 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${confirmModal.type === 'receive' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-red-600 text-white hover:bg-red-700'}`}
+                        >
+                            {confirmModal.type === 'receive' ? 'Yes, Receive' : 'Yes, Delete'}
+                        </button>
+                        <button
+                            onClick={() => setConfirmModal(null)}
+                            className="flex-1 h-10 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+    </div>
     );
 };
 

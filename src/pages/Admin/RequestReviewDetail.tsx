@@ -13,7 +13,7 @@ import {
     useFulfillRequestMutation,
 } from '../../store/api/assetRequestApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
-import { useGetAssetUnitsQuery } from '../../store/api/inventoryApiSlice';
+import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
 import { useUploadTransferImagesMutation } from '../../store/api/transferApiSlice';
 
 const statusColors: Record<string, string> = {
@@ -242,16 +242,22 @@ const RequestReviewDetail = () => {
         branchId,
         itemId,
         selectedIds,
+        maxSelectable,
         onToggle
     }: {
         assetMasterId: number;
         branchId: number;
         itemId: number;
         selectedIds: number[];
+        maxSelectable: number;
         onToggle: (itemId: number, unitId: number) => void;
     }) => {
-        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(assetMasterId, { skip: !assetMasterId || !branchId });
-        const branchUnits = units?.filter((u: any) => u.branchId === branchId && u.status === 'Available') || [];
+        const { data: units, isLoading: isUnitsLoading } = useGetAssetUnitsQuery(
+            { assetMasterId, branchId, status: 'Available' },
+            { skip: !assetMasterId || !branchId }
+        );
+        const branchUnits = units || [];
+        const limitReached = selectedIds.length >= maxSelectable;
 
         if (isUnitsLoading) return <div className="p-4 flex justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary-500" /></div>;
         if (!assetMasterId) return null;
@@ -260,31 +266,49 @@ const RequestReviewDetail = () => {
             <div className="mt-4 p-4 bg-white border border-slate-200 rounded-xl space-y-3 shadow-sm animate-fade-in">
                 <div className="flex justify-between items-center px-1">
                     <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Select Available Units</h4>
-                    <span className="text-[10px] font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">{selectedIds.length} Selected</span>
+                    <span className={cn(
+                        "text-[10px] font-bold px-2 py-0.5 rounded-full",
+                        limitReached ? "bg-emerald-50 text-emerald-600" : "bg-primary-50 text-primary-600"
+                    )}>
+                        {selectedIds.length} / {maxSelectable} Selected
+                    </span>
                 </div>
+
+                {limitReached && (
+                    <p className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2 text-center">
+                        Required quantity selected — deselect a unit to change your selection
+                    </p>
+                )}
 
                 {branchUnits.length === 0 ? (
                     <p className="text-[10px] text-slate-400 font-bold text-center py-2 bg-slate-50 rounded-lg border border-dashed border-slate-200">No units available at this branch</p>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar text-slate-800">
-                        {branchUnits.map((unit: any) => (
-                            <button
-                                key={unit.id}
-                                onClick={() => onToggle(itemId, unit.id)}
-                                className={cn(
-                                    "flex items-center justify-between p-3 rounded-lg border text-left transition-all",
-                                    selectedIds.includes(unit.id)
-                                        ? "bg-primary-50 border-primary-200 ring-1 ring-primary-100"
-                                        : "bg-slate-50 border-slate-100 hover:border-slate-300"
-                                )}
-                            >
-                                <div>
-                                    <p className="text-[11px] font-black uppercase tracking-tight">{unit.serialNumber}</p>
-                                    <p className="text-[9px] font-bold text-slate-500 font-mono">ID: {unit.id}</p>
-                                </div>
-                                {selectedIds.includes(unit.id) && <CheckCircle className="w-4 h-4 text-primary-500" />}
-                            </button>
-                        ))}
+                        {branchUnits.map((unit: any) => {
+                            const isSelected = selectedIds.includes(unit.id);
+                            const isDisabled = limitReached && !isSelected;
+                            return (
+                                <button
+                                    key={unit.id}
+                                    onClick={() => !isDisabled && onToggle(itemId, unit.id)}
+                                    disabled={isDisabled}
+                                    className={cn(
+                                        "flex items-center justify-between p-3 rounded-lg border text-left transition-all",
+                                        isSelected
+                                            ? "bg-primary-50 border-primary-200 ring-1 ring-primary-100"
+                                            : isDisabled
+                                                ? "bg-slate-50 border-slate-100 opacity-40 cursor-not-allowed"
+                                                : "bg-slate-50 border-slate-100 hover:border-slate-300"
+                                    )}
+                                >
+                                    <div>
+                                        <p className="text-[11px] font-black uppercase tracking-tight">{unit.serialNumber}</p>
+                                        <p className="text-[9px] font-bold text-slate-500 font-mono">ID: {unit.id}</p>
+                                    </div>
+                                    {isSelected && <CheckCircle className="w-4 h-4 text-primary-500" />}
+                                </button>
+                            );
+                        })}
                     </div>
                 )}
             </div>
@@ -324,7 +348,7 @@ const RequestReviewDetail = () => {
                         Back to Queue
                     </button>
                     <div className="flex items-center gap-4">
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">{request.requestNumber}</h1>
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{request.requestNumber}</h1>
                         <span className={cn("text-[10px] font-black uppercase px-3 py-1.5 rounded-full border", statusColors[request.status])}>
                             {request.status?.replace(/_/g, ' ')}
                         </span>
@@ -340,14 +364,14 @@ const RequestReviewDetail = () => {
                 <div className="lg:col-span-2 space-y-8">
                     {/* Notes Section */}
                     {request.notes && (
-                        <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                        <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                             <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-4">Branch Notes</h3>
                             <p className="text-slate-700 leading-relaxed font-medium">{request.notes}</p>
                         </section>
                     )}
 
                     {/* Items Section */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                         <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-8">Requested Items ({request.items?.length || 0})</h3>
                         <div className="space-y-6">
                             {request.items?.map((item: any) => (
@@ -448,6 +472,7 @@ const RequestReviewDetail = () => {
                                                         branchId={sourceBranchId}
                                                         itemId={item.id}
                                                         selectedIds={selectedUnitIds[item.id] || []}
+                                                        maxSelectable={item.approvedQuantity - (item.fulfilledQuantity || 0)}
                                                         onToggle={toggleUnitSelection}
                                                     />
 
@@ -502,7 +527,7 @@ const RequestReviewDetail = () => {
 
                 {/* Actions Sidebar */}
                 <div className="space-y-6">
-                    <section className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-sm sticky top-8">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm lg:sticky lg:top-8">
                         <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-6">Review Actions</h3>
 
                         <div className="space-y-4">
