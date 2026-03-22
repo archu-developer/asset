@@ -14,6 +14,14 @@ export const auditApiSlice = apiSlice.injectEndpoints({
             query: (body) => ({ url: '/audit', method: 'POST', body }),
             invalidatesTags: ['AuditRecord'],
         }),
+        updateAuditRecord: builder.mutation({
+            query: ({ id, ...body }) => ({ url: `/audit/${id}`, method: 'PUT', body }),
+            invalidatesTags: ['AuditRecord'],
+        }),
+        deleteAuditRecord: builder.mutation({
+            query: (id: number) => ({ url: `/audit/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['AuditRecord'],
+        }),
     }),
 });
 
@@ -21,4 +29,6 @@ export const {
     useGetAuditRecordsQuery,
     useGetAuditRecordQuery,
     useCreateAuditRecordMutation,
+    useUpdateAuditRecordMutation,
+    useDeleteAuditRecordMutation,
 } = auditApiSlice;

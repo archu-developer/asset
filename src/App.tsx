@@ -65,11 +65,13 @@ const MaintenanceReport = lazy(() => import('./pages/Maintenance/MaintenanceRepo
 const DepreciationList = lazy(() => import('./pages/Depreciation/DepreciationList'));
 const CreateDepreciation = lazy(() => import('./pages/Depreciation/CreateDepreciation'));
 const DepreciationDetail = lazy(() => import('./pages/Depreciation/DepreciationDetail'));
+const EditDepreciation = lazy(() => import('./pages/Depreciation/EditDepreciation'));
 
 // Audit
 const AuditList = lazy(() => import('./pages/Audit/AuditList'));
 const CreateAuditRecord = lazy(() => import('./pages/Audit/CreateAuditRecord'));
 const AuditDetail = lazy(() => import('./pages/Audit/AuditDetail'));
+const EditAuditRecord = lazy(() => import('./pages/Audit/EditAuditRecord'));
 
 // Lifecycle Management
 const AssetUnitsPage = lazy(() => import('./pages/Lifecycle/AssetUnitsPage'));
@@ -93,6 +95,7 @@ const TransferDashboard = lazy(() => import('./pages/Admin/TransferDashboard'));
 const ServiceIntakeReview = lazy(() => import('./pages/Admin/ServiceIntakeReview'));
 const ServiceIntakeDetail = lazy(() => import('./pages/Admin/ServiceIntakeDetail'));
 const ReplacedAssets = lazy(() => import('./pages/Admin/ReplacedAssets'));
+const ReplacedAssetDetail = lazy(() => import('./pages/Admin/ReplacedAssetDetail'));
 const AdminInsuranceExtensions = lazy(() => import('./pages/Admin/AdminInsuranceExtensions'));
 const AdminInsuranceExtensionDetail = lazy(() => import('./pages/Admin/AdminInsuranceExtensionDetail'));
 
@@ -185,11 +188,13 @@ function AppRoutes() {
           <Route path="depreciation" element={<AdminGuard><DepreciationList /></AdminGuard>} />
           <Route path="depreciation/create" element={<AdminGuard><CreateDepreciation /></AdminGuard>} />
           <Route path="depreciation/:id" element={<AdminGuard><DepreciationDetail /></AdminGuard>} />
+          <Route path="depreciation/:id/edit" element={<AdminGuard><EditDepreciation /></AdminGuard>} />
 
           {/* Audit */}
           <Route path="audit" element={<AdminGuard><AuditList /></AdminGuard>} />
           <Route path="audit/create" element={<AdminGuard><CreateAuditRecord /></AdminGuard>} />
           <Route path="audit/:id" element={<AdminGuard><AuditDetail /></AdminGuard>} />
+          <Route path="audit/:id/edit" element={<AdminGuard><EditAuditRecord /></AdminGuard>} />
 
           {/* Organization */}
           <Route path="branches" element={<AdminGuard><Branches /></AdminGuard>} />
@@ -219,6 +224,7 @@ function AppRoutes() {
           <Route path="admin/service-intakes" element={<AdminGuard><ServiceIntakeReview /></AdminGuard>} />
           <Route path="admin/service-intakes/:id" element={<AdminGuard><ServiceIntakeDetail /></AdminGuard>} />
           <Route path="admin/replaced-assets" element={<AdminGuard><ReplacedAssets /></AdminGuard>} />
+          <Route path="admin/replaced-assets/:id" element={<AdminGuard><ReplacedAssetDetail /></AdminGuard>} />
           <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
           <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
 

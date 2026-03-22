@@ -93,7 +93,7 @@ const BranchAssetDetails = () => {
                         className="flex items-center gap-2 text-slate-800 hover:text-primary-500 transition-colors font-bold text-xs uppercase tracking-widest mb-4">
                         <ArrowLeft className="w-4 h-4" /> Back to Branch Stock
                     </button>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">{asset?.assetName}</h1>
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{asset?.assetName}</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" /> Branch Resource Ledger
                     </p>
@@ -103,26 +103,26 @@ const BranchAssetDetails = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-8">
                     {/* Identity Card */}
-                    <div className="bg-[#020617] rounded-[2rem] p-10 text-white relative overflow-hidden shadow-2xl">
+                    <div className="bg-[#020617] rounded-2xl md:rounded-[2rem] p-5 sm:p-6 md:p-10 text-white relative overflow-hidden shadow-2xl">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/20 blur-3xl rounded-full translate-x-1/2 -translate-y-1/2" />
-                        <div className="flex items-center gap-8 relative z-10">
-                            <div className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 md:gap-8 relative z-10">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-2xl overflow-hidden shrink-0">
                                 {asset?.imageUrl ? (
                                     <img src={getImageUrl(asset.imageUrl)} alt={asset.assetName} className="w-full h-full object-cover" />
                                 ) : (
-                                    <QrCode className="w-12 h-12 text-white" />
+                                    <QrCode className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-white" />
                                 )}
                             </div>
-                            <div>
-                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[12px]">{asset?.assetNumber}</span>
-                                <h2 className="text-3xl font-black tracking-tight mt-1">{asset?.assetName}</h2>
-                                <p className="text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-2">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
+                            <div className="min-w-0">
+                                <span className="text-primary-400 font-mono font-black uppercase tracking-[0.2em] text-[10px] sm:text-[12px]">{asset?.assetNumber}</span>
+                                <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight mt-1 truncate">{asset?.assetName}</h2>
+                                <p className="text-[10px] sm:text-[11px] text-slate-700 font-bold uppercase tracking-widest mt-1 sm:mt-2 truncate">{asset?.category?.name} / Compatible: {asset?.compatibleModels}</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Technical Specs */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm text-slate-800">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-5 sm:p-6 md:p-10 border border-slate-200 shadow-sm text-slate-800">
                         <div className="flex items-center gap-2 mb-8">
                             <Settings className="w-4 h-4 text-primary-500" />
                             <h3 className="text-[11px] font-black uppercase tracking-[0.2em]">Technical Data</h3>
@@ -140,7 +140,7 @@ const BranchAssetDetails = () => {
                     </section>
 
                     {/* Serialized Units Table — driven by branchUnits (AssetUnit, branch-filtered) */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-5 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                         <div className="flex items-center justify-between mb-8">
                             <div className="flex items-center gap-2">
                                 <Activity className="w-4 h-4 text-primary-500" />

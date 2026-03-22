@@ -348,7 +348,7 @@ const RequestReviewDetail = () => {
                         Back to Queue
                     </button>
                     <div className="flex items-center gap-4">
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">{request.requestNumber}</h1>
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{request.requestNumber}</h1>
                         <span className={cn("text-[10px] font-black uppercase px-3 py-1.5 rounded-full border", statusColors[request.status])}>
                             {request.status?.replace(/_/g, ' ')}
                         </span>
@@ -364,14 +364,14 @@ const RequestReviewDetail = () => {
                 <div className="lg:col-span-2 space-y-8">
                     {/* Notes Section */}
                     {request.notes && (
-                        <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                        <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                             <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-4">Branch Notes</h3>
                             <p className="text-slate-700 leading-relaxed font-medium">{request.notes}</p>
                         </section>
                     )}
 
                     {/* Items Section */}
-                    <section className="bg-white rounded-[2rem] p-10 border border-slate-200 shadow-sm">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-10 border border-slate-200 shadow-sm">
                         <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-8">Requested Items ({request.items?.length || 0})</h3>
                         <div className="space-y-6">
                             {request.items?.map((item: any) => (
@@ -527,7 +527,7 @@ const RequestReviewDetail = () => {
 
                 {/* Actions Sidebar */}
                 <div className="space-y-6">
-                    <section className="bg-white rounded-[2rem] p-8 border border-slate-200 shadow-sm sticky top-8">
+                    <section className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-8 border border-slate-200 shadow-sm lg:sticky lg:top-8">
                         <h3 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.2em] mb-6">Review Actions</h3>
 
                         <div className="space-y-4">

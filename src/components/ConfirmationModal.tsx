@@ -54,24 +54,24 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             />
 
             {/* Modal */}
-            <div className="relative bg-white/90 backdrop-blur-xl border border-white/40 w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-scale-in">
+            <div className="relative bg-white/90 backdrop-blur-xl border border-white/40 w-full max-w-[calc(100%-2rem)] sm:max-w-md rounded-2xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden animate-scale-in">
                 <button
                     onClick={onClose}
-                    className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-700 hover:text-slate-950 transition-colors"
+                    className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 rounded-full hover:bg-slate-100 text-slate-700 hover:text-slate-950 transition-colors"
                 >
                     <X className="w-5 h-5" />
                 </button>
 
-                <div className="p-10">
-                    <div className={`w-16 h-16 ${styles.bg} ${styles.border} border rounded-[1.5rem] flex items-center justify-center mb-8`}>
+                <div className="p-5 sm:p-8 md:p-10">
+                    <div className={`w-12 h-12 sm:w-16 sm:h-16 ${styles.bg} ${styles.border} border rounded-xl sm:rounded-[1.5rem] flex items-center justify-center mb-5 sm:mb-8`}>
                         {styles.icon}
                     </div>
 
-                    <h3 className="text-2xl font-black text-slate-950 tracking-tight mb-3">
+                    <h3 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight mb-3">
                         {title}
                     </h3>
 
-                    <p className="text-slate-800 font-bold text-sm leading-relaxed mb-10">
+                    <p className="text-slate-800 font-bold text-sm leading-relaxed mb-6 sm:mb-10">
                         {message}
                     </p>
 

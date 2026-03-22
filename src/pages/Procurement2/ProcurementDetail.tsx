@@ -202,7 +202,7 @@ const ProcurementDetail = () => {
                     </div>
 
                     {/* Amount breakdown */}
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="bg-slate-50 rounded-xl p-3 text-center">
                             <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Total</p>
                             <p className="text-base font-black text-slate-900">{fmtCurrency(proc.totalAmount)}</p>
@@ -473,11 +473,11 @@ const ProcurementDetail = () => {
             {showPayModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in">
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-md" onClick={() => setShowPayModal(false)} />
-                    <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5 animate-scale-in">
+                    <div className="relative bg-white w-full max-w-[calc(100%-2rem)] sm:max-w-md rounded-2xl shadow-2xl p-4 sm:p-6 space-y-5 animate-scale-in">
                         <h3 className="text-lg font-black text-slate-900">Record Payment</h3>
 
                         {/* Amount summary */}
-                        <div className="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3">
                             <div className="text-center">
                                 <p className="text-[10px] text-slate-400 font-bold uppercase">Total</p>
                                 <p className="text-sm font-black text-slate-900">{fmtCurrency(proc.totalAmount)}</p>

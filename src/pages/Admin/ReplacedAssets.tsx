@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Search, PackageX, ShieldOff, Tag, Building2, CheckCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, PackageX, ShieldOff, Tag, Building2, CheckCircle, Eye } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useGetReplacedAssetsQuery } from '../../store/api/serviceIntakeApiSlice';
 
@@ -13,6 +14,7 @@ const failureCategoryColor: Record<string, string> = {
 };
 
 const ReplacedAssets = () => {
+    const navigate = useNavigate();
     const { data: replacedAssets, isLoading } = useGetReplacedAssetsQuery();
     const [search, setSearch] = useState('');
 
@@ -79,11 +81,12 @@ const ReplacedAssets = () => {
                                     <th>Intake</th>
                                     <th>Coverage</th>
                                     <th>Replaced On</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filtered.map((r: any) => (
-                                    <tr key={r.serviceIntakeItemId} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr key={r.serviceIntakeItemId} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/admin/replaced-assets/${r.serviceIntakeItemId}`)}>
                                         <td>
                                             <p className="text-xs font-bold text-slate-900">{r.assetName}</p>
                                             <p className="text-[10px] font-mono text-slate-400">{r.assetNumber}</p>
@@ -130,6 +133,11 @@ const ReplacedAssets = () => {
                                             </div>
                                         </td>
                                         <td className="text-xs text-slate-600">{fmtDate(r.replacedAt)}</td>
+                                        <td>
+                                            <button onClick={e => { e.stopPropagation(); navigate(`/admin/replaced-assets/${r.serviceIntakeItemId}`); }} className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors">
+                                                <Eye className="w-3.5 h-3.5" />
+                                            </button>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -139,7 +147,7 @@ const ReplacedAssets = () => {
                     {/* Mobile Cards */}
                     <div className="md:hidden space-y-3">
                         {filtered.map((r: any) => (
-                            <div key={r.serviceIntakeItemId} className="ent-card p-4 border-l-4 border-red-300">
+                            <div key={r.serviceIntakeItemId} className="ent-card p-4 border-l-4 border-red-300 cursor-pointer" onClick={() => navigate(`/admin/replaced-assets/${r.serviceIntakeItemId}`)}>
                                 <div className="flex items-start justify-between gap-2 mb-3">
                                     <div>
                                         <p className="text-sm font-bold text-slate-900">{r.assetName}</p>

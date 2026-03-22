@@ -198,7 +198,7 @@ const ServiceIntakeDetail = () => {
                 {/* Main Content */}
                 <div className="lg:col-span-2 space-y-8">
                     {/* General Info */}
-                    <div className="ent-card p-8 bg-white space-y-6">
+                    <div className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6">
                         <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                             <Info className="w-4 h-4 text-primary-500" />
                             <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Intake Information</h2>
@@ -238,7 +238,7 @@ const ServiceIntakeDetail = () => {
                         </div>
 
                         {intake.items?.map((item: any) => (
-                            <div key={item.id} className="ent-card p-8 bg-white space-y-6 hover:border-slate-300 transition-colors group">
+                            <div key={item.id} className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6 hover:border-slate-300 transition-colors group">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                                     <div className="flex items-center gap-4">
                                         <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center group-hover:bg-primary-50 group-hover:border-primary-100 transition-colors shrink-0">
@@ -429,7 +429,7 @@ const ServiceIntakeDetail = () => {
                 {/* Sidebar Actions */}
                 <div className="space-y-8">
                     {/* Status Tracking */}
-                    <div className="ent-card p-8 bg-slate-900 text-white space-y-6 shadow-2xl shadow-slate-900/40">
+                    <div className="ent-card p-4 sm:p-6 md:p-8 bg-slate-900 text-white space-y-6 shadow-2xl shadow-slate-900/40">
                         <div className="flex items-center gap-2 border-b border-white/10 pb-4">
                             <Activity className="w-4 h-4 text-primary-400" />
                             <h2 className="text-xs font-black uppercase tracking-[0.2em]">Workflow Engine</h2>
@@ -473,7 +473,7 @@ const ServiceIntakeDetail = () => {
 
                     {/* Replacement Panel */}
                     {(canReplace || intake.status === 'REPLACED' || intake.status === 'PARTIALLY_REPLACED') && (
-                        <div className="ent-card p-8 bg-white space-y-6">
+                        <div className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6">
                             <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                                 <RefreshCw className="w-4 h-4 text-emerald-600" />
                                 <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Asset Fulfillment</h2>

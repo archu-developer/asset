@@ -23,7 +23,7 @@ const BranchStock = () => {
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             <div>
-                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Branch Stock</h1>
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Branch Stock</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <Package className="w-4 h-4 text-primary-500" />
                     {user?.branchName || 'My Branch'} — Inventory Levels
@@ -56,14 +56,14 @@ const BranchStock = () => {
                 </div>
             </div>
 
-            {/* Stock Table */}
-            <div className="ent-table-container overflow-hidden border border-slate-200/60 shadow-2xl shadow-slate-200/50 bg-white">
+            {/* Stock Table - Desktop */}
+            <div className="hidden md:block ent-table-container overflow-x-auto border border-slate-200/60 shadow-2xl shadow-slate-200/50 bg-white">
                 <table className="ent-table">
                     <thead>
                         <tr>
-                            <th className="px-8 py-5">Asset</th>
+                            <th className="px-4 md:px-8 py-5">Asset</th>
                             <th>Qty</th>
-                            <th className="text-right px-8">Actions</th>
+                            <th className="text-right px-4 md:px-8">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -76,7 +76,7 @@ const BranchStock = () => {
                         ) : (
                             filteredStock?.map((s: any) => (
                                 <tr key={s.id || s.assetMasterId} className="hover:bg-slate-50/50 transition-colors">
-                                    <td className="px-8 py-4">
+                                    <td className="px-4 md:px-8 py-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center"><Package className="w-4 h-4 text-primary-500" /></div>
                                             <div>
@@ -86,7 +86,7 @@ const BranchStock = () => {
                                         </div>
                                     </td>
                                     <td><span className="text-sm font-black text-slate-900">{(s.availableQuantity || 0) + (s.reservedQuantity || 0) + (s.transferredQuantity || 0)}</span></td>
-                                    <td className="px-8 text-right">
+                                    <td className="px-4 md:px-8 text-right">
                                         <button
                                             onClick={() => navigate(`/branch/stock/${s.assetMasterId}`)}
                                             className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl text-xs font-black uppercase tracking-widest transition-colors"
@@ -99,6 +99,33 @@ const BranchStock = () => {
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Stock Cards - Mobile */}
+            <div className="md:hidden space-y-3">
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+                ) : !branchId ? (
+                    <div className="ent-card p-6 text-center text-slate-500 font-bold text-sm">No branch assigned</div>
+                ) : filteredStock?.length === 0 ? (
+                    <div className="ent-card p-6 text-center text-slate-500 font-bold text-sm">No stock found</div>
+                ) : (
+                    filteredStock?.map((s: any) => (
+                        <div key={s.id || s.assetMasterId} className="ent-card p-4 flex items-center justify-between gap-3" onClick={() => navigate(`/branch/stock/${s.assetMasterId}`)}>
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center shrink-0"><Package className="w-4 h-4 text-primary-500" /></div>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-black text-slate-900 truncate">{s.assetName || s.assetMaster?.assetName}</p>
+                                    <p className="text-[10px] font-bold text-slate-500 font-mono">{s.assetNumber || s.assetMaster?.assetNumber}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                                <span className="text-lg font-black text-slate-900">{(s.availableQuantity || 0) + (s.reservedQuantity || 0) + (s.transferredQuantity || 0)}</span>
+                                <ArrowRight className="w-4 h-4 text-slate-400" />
+                            </div>
+                        </div>
+                    ))
+                )}
             </div>
         </div>
     );

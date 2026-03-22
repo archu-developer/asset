@@ -304,7 +304,7 @@ const CreateTransfer = () => {
     return (
         <div className="space-y-8 animate-fade-in pb-12">
             <div>
-                <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Transfer</h1>
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Create Transfer</h1>
                 <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                     <Truck className="w-4 h-4 text-primary-500" />
                     Admin-initiated stock movement
@@ -337,7 +337,7 @@ const CreateTransfer = () => {
 
             <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Branch Selection */}
-                <div className="ent-card bg-white p-8 space-y-8">
+                <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-8">
                     <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] border-b border-slate-100 pb-4">Transfer Route</h2>
 
                     <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center lg:items-start">
@@ -419,7 +419,7 @@ const CreateTransfer = () => {
                 </div>
 
                 {/* Items */}
-                <div className="ent-card bg-white p-8 space-y-6">
+                <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-6">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em]">Transfer Items</h2>
                         <button type="button" onClick={addItem} className="flex items-center gap-2 px-4 h-9 bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-200 transition-colors">
@@ -501,7 +501,7 @@ const CreateTransfer = () => {
 
                 {/* Global Conditions (Optional) */}
                 {isTargetSubBranch && (
-                    <div className="ent-card bg-white p-8 space-y-6">
+                    <div className="ent-card bg-white p-4 sm:p-6 md:p-8 space-y-6">
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-xs font-black text-slate-950 uppercase tracking-[0.2em] flex items-center gap-2">
