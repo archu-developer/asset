@@ -31,7 +31,7 @@ const UnitPicker = ({ assetMasterId, branchId, value, onChange }: { assetMasterI
         { assetMasterId, branchId },
         { skip: !assetMasterId || !branchId }
     );
-    const available = units?.filter((u: any) => u.status === 'Available' || u.status === 'Assigned') || [];
+    const available = units?.filter((u: any) => ['Available', 'Assigned', 'Transferred'].includes(u.status)) || [];
     if (!assetMasterId || available.length === 0) return null;
     return (
         <div className="space-y-1">
