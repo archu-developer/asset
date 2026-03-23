@@ -63,7 +63,7 @@ const TransferDashboard = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Transfer Dashboard</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Truck className="w-4 h-4 text-primary-500" />
-                        All stock movements across branches
+                        All Asset movements across branches
                     </p>
                 </div>
                 <button onClick={() => navigate('/admin/transfers/create')} className="flex items-center gap-2 px-6 h-11 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-primary-500 transition-all shadow-xl shadow-slate-900/10">

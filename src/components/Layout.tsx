@@ -69,7 +69,7 @@ const Layout = () => {
                 title: 'OPERATIONS',
                 items: [
                     { name: 'Organization', href: '/branches', icon: GitBranch },
-                    { name: 'Stock Inventory', href: '/inventory', icon: Package },
+                    { name: 'Asset Inventory', href: '/inventory', icon: Package },
                     { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
                 ]
             },
@@ -122,7 +122,7 @@ const Layout = () => {
             {
                 title: 'MY BRANCH',
                 items: [
-                    { name: 'Branch Stock', href: '/branch/stock', icon: Package },
+                    { name: 'Branch Asset', href: '/branch/stock', icon: Package },
                     { name: 'My Requests', href: '/branch/requests', icon: ClipboardList },
                     { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
                     { name: 'Transfer History', href: '/branch/history', icon: History },
