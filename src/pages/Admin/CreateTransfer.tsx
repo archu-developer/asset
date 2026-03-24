@@ -44,7 +44,7 @@ const CreateTransfer = () => {
         b.organizationType?.toLowerCase() === 'main' ||
         b.organizationType?.toLowerCase() === 'mainbranch' ||
         b.organizationType?.toLowerCase() === 'warehouse' ||
-        b.name?.toLowerCase().includes('rk bajaj')
+        b.name?.toLowerCase().includes('rk groups')
     ) || branches?.[0];
 
     // When switching transfer mode or when branches load, reset sourceBranchId
@@ -298,7 +298,7 @@ const CreateTransfer = () => {
         b.organizationType?.toLowerCase() !== 'main' &&
         b.organizationType?.toLowerCase() !== 'mainbranch' &&
         b.organizationType?.toLowerCase() !== 'warehouse' &&
-        !b.name?.toLowerCase().includes('rk bajaj')
+        !b.name?.toLowerCase().includes('rk groups')
     ) || [];
 
     return (

@@ -108,7 +108,7 @@ const AssetProcurementList = () => {
             <div className="flex items-start gap-3 px-4 py-3 bg-blue-50 border border-blue-100 rounded-xl">
                 <PackageCheck className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
                 <p className="text-xs text-blue-700 font-medium">
-                    After purchasing from a vendor, click <strong>Receive Assets</strong> to add them to RK BAJAJ stock inventory.
+                    After purchasing from a vendor, click <strong>Receive Assets</strong> to add them to RK GROUPS stock inventory.
                     Sub-branches can then request assets from the available stock.
                 </p>
             </div>
@@ -278,7 +278,7 @@ const AssetProcurementList = () => {
 
                     <p className="text-sm text-slate-600 leading-relaxed">
                         {confirmModal.type === 'receive'
-                            ? <>Mark assets from <span className="font-bold text-slate-900">{confirmModal.procurementNumber}</span> as received? This will add them to <span className="font-bold text-emerald-700">RK BAJAJ stock inventory</span> and create individual asset unit records.</>
+                            ? <>Mark assets from <span className="font-bold text-slate-900">{confirmModal.procurementNumber}</span> as received? This will add them to <span className="font-bold text-emerald-700">RK GROUPS stock inventory</span> and create individual asset unit records.</>
                             : <>Permanently delete <span className="font-bold text-slate-900">{confirmModal.procurementNumber}</span>? This action <span className="font-bold text-red-600">cannot be undone</span>.</>}
                     </p>
 

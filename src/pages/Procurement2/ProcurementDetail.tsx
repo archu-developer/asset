@@ -448,7 +448,7 @@ const ProcurementDetail = () => {
                         </div>
                         <p className="text-sm text-slate-600 leading-relaxed">
                             Mark assets from <span className="font-bold text-slate-900">{proc.procurementNumber}</span> as received?
-                            This will add them to <span className="font-bold text-emerald-700">RK BAJAJ stock inventory</span> and create individual asset unit records.
+                            This will add them to <span className="font-bold text-emerald-700">RK GROUPS stock inventory</span> and create individual asset unit records.
                         </p>
                         <div className="flex gap-3">
                             <button

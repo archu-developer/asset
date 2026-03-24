@@ -174,7 +174,7 @@ const Layout = () => {
                             <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
-                            <span className="font-black text-sm tracking-tight uppercase text-primary-500">RK BAJAJ</span>
+                            <span className="font-black text-sm tracking-tight uppercase text-primary-500">RK GROUPS</span>
                         )}
                     </div>
                     {isMobileMenuOpen && (
