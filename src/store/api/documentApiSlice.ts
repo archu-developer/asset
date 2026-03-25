@@ -7,6 +7,7 @@ export const documentApiSlice = apiSlice.injectEndpoints({
                 url: '/documents/upload',
                 method: 'POST',
                 body: formData,
+                formData: true,
             }),
             invalidatesTags: ['Documents'],
         }),
