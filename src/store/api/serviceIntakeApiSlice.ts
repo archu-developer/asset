@@ -45,6 +45,37 @@ export const serviceIntakeApiSlice = apiSlice.injectEndpoints({
             query: () => '/service-intakes/replaced-assets',
             providesTags: ['ServiceIntake'],
         }),
+        // Repair & Return workflow
+        updateRepairStatus: builder.mutation({
+            query: ({ intakeId, ...data }) => ({ url: `/service-intakes/${intakeId}/repair-status`, method: 'POST', body: data }),
+            invalidatesTags: ['ServiceIntake'],
+        }),
+        // On-Site Repair workflow
+        assignTechnician: builder.mutation({
+            query: ({ intakeId, ...data }) => ({ url: `/service-intakes/${intakeId}/assign-technician`, method: 'POST', body: data }),
+            invalidatesTags: ['ServiceIntake'],
+        }),
+        updateOnSiteRepair: builder.mutation({
+            query: ({ intakeId, ...data }) => ({ url: `/service-intakes/${intakeId}/onsite-repair`, method: 'POST', body: data }),
+            invalidatesTags: ['ServiceIntake'],
+        }),
+        // Technician CRUD
+        getTechnicians: builder.query<any[], void>({
+            query: () => '/service-intakes/technicians',
+            providesTags: ['Technician'],
+        }),
+        createTechnician: builder.mutation({
+            query: (data) => ({ url: '/service-intakes/technicians', method: 'POST', body: data }),
+            invalidatesTags: ['Technician'],
+        }),
+        updateTechnician: builder.mutation({
+            query: ({ id, ...data }) => ({ url: `/service-intakes/technicians/${id}`, method: 'PUT', body: data }),
+            invalidatesTags: ['Technician'],
+        }),
+        deleteTechnician: builder.mutation({
+            query: (id: number) => ({ url: `/service-intakes/technicians/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['Technician'],
+        }),
     }),
 });
 
@@ -59,4 +90,11 @@ export const {
     useReviewIntakeMutation,
     useReplaceIntakeMutation,
     useGetReplacedAssetsQuery,
+    useUpdateRepairStatusMutation,
+    useAssignTechnicianMutation,
+    useUpdateOnSiteRepairMutation,
+    useGetTechniciansQuery,
+    useCreateTechnicianMutation,
+    useUpdateTechnicianMutation,
+    useDeleteTechnicianMutation,
 } = serviceIntakeApiSlice;

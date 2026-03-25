@@ -26,6 +26,7 @@ import {
     BarChart2,
     Shield,
     PackageX,
+    UserCheck,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -83,6 +84,7 @@ const Layout = () => {
                     { name: 'Replaced Assets', href: '/admin/replaced-assets', icon: PackageX },
                     { name: 'Insurance Extensions', href: '/admin/insurance-extensions', icon: CreditCard },
                     { name: 'Documents', href: '/admin/documents', icon: FileText },
+                    { name: 'Technicians', href: '/admin/technicians', icon: UserCheck },
                 ]
             },
             {
@@ -112,6 +114,7 @@ const Layout = () => {
                 items: [
                     { name: 'Depreciation', href: '/depreciation', icon: TrendingDown },
                     { name: 'Audit', href: '/audit', icon: ClipboardCheck },
+                    { name: 'Branch Audits', href: '/admin/branch-audits', icon: ClipboardCheck },
                 ]
             },
         ] : []),
@@ -130,6 +133,7 @@ const Layout = () => {
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                     { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
                     { name: 'Documents', href: '/branch/documents', icon: FileText },
+                    { name: 'Monthly Audit', href: '/branch/audits', icon: ClipboardCheck },
                 ]
             },
         ] : []),

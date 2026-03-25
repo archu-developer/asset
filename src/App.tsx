@@ -99,6 +99,7 @@ const ReplacedAssetDetail = lazy(() => import('./pages/Admin/ReplacedAssetDetail
 const AdminInsuranceExtensions = lazy(() => import('./pages/Admin/AdminInsuranceExtensions'));
 const AdminInsuranceExtensionDetail = lazy(() => import('./pages/Admin/AdminInsuranceExtensionDetail'));
 const AdminDocuments = lazy(() => import('./pages/Admin/AdminDocuments'));
+const TechnicianManagement = lazy(() => import('./pages/Admin/TechnicianManagement'));
 
 // Branch
 const BranchStock = lazy(() => import('./pages/Branch/BranchStock'));
@@ -113,6 +114,11 @@ const CreateServiceIntake = lazy(() => import('./pages/Branch/CreateServiceIntak
 const InsuranceExtensionRequests = lazy(() => import('./pages/Branch/InsuranceExtensionRequests'));
 const InsuranceExtensionDetail = lazy(() => import('./pages/Branch/InsuranceExtensionDetail'));
 const BranchDocuments = lazy(() => import('./pages/Branch/BranchDocuments'));
+const BranchAuditList = lazy(() => import('./pages/Branch/BranchAuditList'));
+const CreateBranchAudit = lazy(() => import('./pages/Branch/CreateBranchAudit'));
+const BranchAuditDetail = lazy(() => import('./pages/Branch/BranchAuditDetail'));
+const AdminAuditList = lazy(() => import('./pages/Admin/AdminAuditList'));
+const AdminAuditDetail = lazy(() => import('./pages/Admin/AdminAuditDetail'));
 
 // Page loader fallback
 const PageLoader = () => (
@@ -230,6 +236,9 @@ function AppRoutes() {
           <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
           <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
           <Route path="admin/documents" element={<AdminGuard><AdminDocuments /></AdminGuard>} />
+          <Route path="admin/technicians" element={<AdminGuard><TechnicianManagement /></AdminGuard>} />
+          <Route path="admin/branch-audits" element={<AdminGuard><AdminAuditList /></AdminGuard>} />
+          <Route path="admin/branch-audits/:id" element={<AdminGuard><AdminAuditDetail /></AdminGuard>} />
 
           {/* Branch (BRANCH scope) */}
           <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
@@ -244,6 +253,9 @@ function AppRoutes() {
           <Route path="branch/insurance-extensions" element={<BranchGuard><InsuranceExtensionRequests /></BranchGuard>} />
           <Route path="branch/insurance-extensions/:id" element={<BranchGuard><InsuranceExtensionDetail /></BranchGuard>} />
           <Route path="branch/documents" element={<BranchGuard><BranchDocuments /></BranchGuard>} />
+          <Route path="branch/audits" element={<BranchGuard><BranchAuditList /></BranchGuard>} />
+          <Route path="branch/audits/create" element={<BranchGuard><CreateBranchAudit /></BranchGuard>} />
+          <Route path="branch/audits/:id" element={<BranchGuard><BranchAuditDetail /></BranchGuard>} />
         </Route>
       </Routes>
     </Suspense>

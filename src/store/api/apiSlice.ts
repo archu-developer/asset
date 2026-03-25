@@ -55,6 +55,6 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const apiSlice = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithReauth,
-    tagTypes: ['AssetMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets', 'AssetRequest', 'Transfer', 'ServiceIntake', 'AssetUnit', 'Lifecycle', 'Rental', 'RentalExtension', 'Emi', 'Notification', 'Dashboard', 'InsuranceExtension', 'Vendor', 'VendorContract', 'VendorContractSchedule', 'Procurement2', 'AMC', 'AMCSchedule', 'Maintenance', 'MaintenanceBilling', 'Depreciation', 'AuditRecord', 'Documents', 'DocumentTypes'],
+    tagTypes: ['AssetMaster', 'Stock', 'User', 'Procurement', 'Financial', 'Organization', 'ServiceJob', 'Audit', 'Customer', 'Movement', 'Assets', 'AssetRequest', 'Transfer', 'ServiceIntake', 'AssetUnit', 'Lifecycle', 'Rental', 'RentalExtension', 'Emi', 'Notification', 'Dashboard', 'InsuranceExtension', 'Vendor', 'VendorContract', 'VendorContractSchedule', 'Procurement2', 'AMC', 'AMCSchedule', 'Maintenance', 'MaintenanceBilling', 'Depreciation', 'AuditRecord', 'Documents', 'DocumentTypes', 'Technician', 'BranchAudit'],
     endpoints: () => ({}),
 });
