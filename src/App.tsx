@@ -98,6 +98,7 @@ const ReplacedAssets = lazy(() => import('./pages/Admin/ReplacedAssets'));
 const ReplacedAssetDetail = lazy(() => import('./pages/Admin/ReplacedAssetDetail'));
 const AdminInsuranceExtensions = lazy(() => import('./pages/Admin/AdminInsuranceExtensions'));
 const AdminInsuranceExtensionDetail = lazy(() => import('./pages/Admin/AdminInsuranceExtensionDetail'));
+const AdminDocuments = lazy(() => import('./pages/Admin/AdminDocuments'));
 
 // Branch
 const BranchStock = lazy(() => import('./pages/Branch/BranchStock'));
@@ -111,6 +112,7 @@ const BranchServiceIntakes = lazy(() => import('./pages/Branch/BranchServiceInta
 const CreateServiceIntake = lazy(() => import('./pages/Branch/CreateServiceIntake'));
 const InsuranceExtensionRequests = lazy(() => import('./pages/Branch/InsuranceExtensionRequests'));
 const InsuranceExtensionDetail = lazy(() => import('./pages/Branch/InsuranceExtensionDetail'));
+const BranchDocuments = lazy(() => import('./pages/Branch/BranchDocuments'));
 
 // Page loader fallback
 const PageLoader = () => (
@@ -227,6 +229,7 @@ function AppRoutes() {
           <Route path="admin/replaced-assets/:id" element={<AdminGuard><ReplacedAssetDetail /></AdminGuard>} />
           <Route path="admin/insurance-extensions" element={<AdminGuard><AdminInsuranceExtensions /></AdminGuard>} />
           <Route path="admin/insurance-extensions/:id" element={<AdminGuard><AdminInsuranceExtensionDetail /></AdminGuard>} />
+          <Route path="admin/documents" element={<AdminGuard><AdminDocuments /></AdminGuard>} />
 
           {/* Branch (BRANCH scope) */}
           <Route path="branch/stock" element={<BranchGuard><BranchStock /></BranchGuard>} />
@@ -240,6 +243,7 @@ function AppRoutes() {
           <Route path="branch/service-intakes/create" element={<BranchGuard><CreateServiceIntake /></BranchGuard>} />
           <Route path="branch/insurance-extensions" element={<BranchGuard><InsuranceExtensionRequests /></BranchGuard>} />
           <Route path="branch/insurance-extensions/:id" element={<BranchGuard><InsuranceExtensionDetail /></BranchGuard>} />
+          <Route path="branch/documents" element={<BranchGuard><BranchDocuments /></BranchGuard>} />
         </Route>
       </Routes>
     </Suspense>

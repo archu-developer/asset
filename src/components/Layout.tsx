@@ -82,6 +82,7 @@ const Layout = () => {
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
                     { name: 'Replaced Assets', href: '/admin/replaced-assets', icon: PackageX },
                     { name: 'Insurance Extensions', href: '/admin/insurance-extensions', icon: CreditCard },
+                    { name: 'Documents', href: '/admin/documents', icon: FileText },
                 ]
             },
             {
@@ -128,6 +129,7 @@ const Layout = () => {
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                     { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
+                    { name: 'Documents', href: '/branch/documents', icon: FileText },
                 ]
             },
         ] : []),

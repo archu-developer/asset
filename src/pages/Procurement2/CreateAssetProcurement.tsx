@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, Loader2, ShoppingCart, Info } from 'lucide-react';
+import { ArrowLeft, Save, Loader2, ShoppingCart, Info, Upload, X, FileText, Image } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useCreateProcurementMutation } from '../../store/api/assetProcurementApiSlice';
 import { useGetVendorsQuery, useGetVendorAssetsQuery } from '../../store/api/vendorApiSlice';
+import { useUploadDocumentMutation } from '../../store/api/documentApiSlice';
 import SearchableSelect from '../../components/common/SearchableSelect';
 
 const CreateAssetProcurement = () => {
@@ -12,6 +13,9 @@ const CreateAssetProcurement = () => {
 
     const { data: vendors } = useGetVendorsQuery(undefined);
     const [createProcurement, { isLoading }] = useCreateProcurementMutation();
+    const [uploadDocument] = useUploadDocumentMutation();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
 
     const [form, setForm] = useState({
         vendorId: '',
@@ -38,11 +42,29 @@ const CreateAssetProcurement = () => {
         return Object.keys(errs).length === 0;
     };
 
+    const handleAddFiles = (files: FileList | null) => {
+        if (!files) return;
+        const valid: File[] = [];
+        Array.from(files).forEach(f => {
+            const ext = f.name.split('.').pop()?.toLowerCase();
+            if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext || '')) {
+                addToast(`${f.name}: Only PDF, JPG, PNG allowed`, 'warning');
+                return;
+            }
+            if (f.size > 5 * 1024 * 1024) {
+                addToast(`${f.name}: Max 5MB`, 'warning');
+                return;
+            }
+            valid.push(f);
+        });
+        setAttachedFiles(prev => [...prev, ...valid]);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!validate()) return;
         try {
-            await createProcurement({
+            const result = await createProcurement({
                 vendorId: Number(form.vendorId),
                 assetMasterId: Number(form.assetMasterId),
                 quantity: Number(form.quantity),
@@ -52,6 +74,19 @@ const CreateAssetProcurement = () => {
                 paidAmount: form.paidAmount ? Number(form.paidAmount) : undefined,
                 notes: form.notes || undefined,
             }).unwrap();
+
+            // Upload attached documents linked to procurement
+            if (attachedFiles.length > 0 && result?.id) {
+                for (const file of attachedFiles) {
+                    const fd = new FormData();
+                    fd.append('File', file);
+                    fd.append('DocumentType', 'Asset Purchase Bill');
+                    fd.append('RelatedEntityType', 'Procurement');
+                    fd.append('RelatedEntityId', String(result.id));
+                    try { await uploadDocument(fd).unwrap(); } catch { /* silent */ }
+                }
+            }
+
             addToast('Procurement created successfully', 'success');
             navigate('/procurement/asset');
         } catch (err: any) {
@@ -200,6 +235,36 @@ const CreateAssetProcurement = () => {
                             placeholder="Additional notes..."
                         />
                     </div>
+                </div>
+
+                {/* Document Upload */}
+                <div className="space-y-3 pt-4 border-t border-slate-100">
+                    <div className="flex items-center justify-between">
+                        <label className="text-[10px] font-black text-slate-800 uppercase tracking-[0.2em]">Attach Documents</label>
+                        <span className="text-[10px] text-slate-400">PDF, JPG, PNG - Max 5MB each</span>
+                    </div>
+                    <div
+                        onClick={() => fileInputRef.current?.click()}
+                        className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center cursor-pointer hover:border-blue-300 hover:bg-slate-50 transition-colors"
+                    >
+                        <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png" multiple className="hidden" onChange={(e) => handleAddFiles(e.target.files)} />
+                        <Upload size={20} className="mx-auto text-slate-300 mb-1" />
+                        <p className="text-xs font-bold text-slate-500">Click to attach invoices or bills</p>
+                    </div>
+                    {attachedFiles.length > 0 && (
+                        <div className="space-y-2">
+                            {attachedFiles.map((f, i) => (
+                                <div key={i} className="flex items-center gap-3 bg-slate-50 rounded-lg px-3 py-2">
+                                    {f.name.match(/\.(jpg|jpeg|png)$/i) ? <Image size={14} className="text-blue-500" /> : <FileText size={14} className="text-red-500" />}
+                                    <span className="text-xs font-semibold text-slate-600 flex-1 truncate">{f.name}</span>
+                                    <span className="text-[10px] text-slate-400">{(f.size / 1024).toFixed(0)} KB</span>
+                                    <button type="button" onClick={() => setAttachedFiles(prev => prev.filter((_, j) => j !== i))} className="p-0.5 rounded hover:bg-red-50">
+                                        <X size={12} className="text-red-400" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Actions */}
