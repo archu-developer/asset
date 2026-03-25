@@ -41,6 +41,25 @@ export const documentApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ['Documents'],
         }),
+        getDocumentTypes: builder.query<any[], void>({
+            query: () => '/documents/types',
+            providesTags: ['DocumentTypes'],
+        }),
+        createDocumentType: builder.mutation<any, { name: string }>({
+            query: (body) => ({
+                url: '/documents/types',
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['DocumentTypes'],
+        }),
+        deleteDocumentType: builder.mutation<any, number>({
+            query: (id) => ({
+                url: `/documents/types/${id}`,
+                method: 'DELETE',
+            }),
+            invalidatesTags: ['DocumentTypes'],
+        }),
     }),
 });
 
@@ -51,4 +70,7 @@ export const {
     useGetDocumentByIdQuery,
     useGetDocumentsByEntityQuery,
     useDeleteDocumentMutation,
+    useGetDocumentTypesQuery,
+    useCreateDocumentTypeMutation,
+    useDeleteDocumentTypeMutation,
 } = documentApiSlice;

@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import { FileText, Download, Trash2, Search, Filter, Eye, Image, File } from 'lucide-react';
-import { useGetAllDocumentsQuery, useDeleteDocumentMutation } from '../../store/api/documentApiSlice';
+import { FileText, Download, Trash2, Search, Filter, Eye, Image, File, Plus, X, Settings } from 'lucide-react';
+import { useGetAllDocumentsQuery, useDeleteDocumentMutation, useGetDocumentTypesQuery, useCreateDocumentTypeMutation, useDeleteDocumentTypeMutation } from '../../store/api/documentApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useToast } from '../../context/ToastContext';
 import SearchableSelect from '../../components/common/SearchableSelect';
-
-const DOCUMENT_TYPES = [
-    'Water Bill', 'Electricity Bill', 'Rental Agreement', 'Asset Purchase Bill',
-    'Insurance Document', 'AMC Document', 'Miscellaneous'
-];
 
 const AdminDocuments = () => {
     const { addToast } = useToast();
@@ -16,12 +11,37 @@ const AdminDocuments = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [search, setSearch] = useState('');
     const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
+    const [showManageTypes, setShowManageTypes] = useState(false);
+    const [newTypeName, setNewTypeName] = useState('');
 
     const { data: branches } = useGetBranchesQuery();
     const { data: documents = [], isLoading } = useGetAllDocumentsQuery({ ...filters, search: search || undefined });
     const [deleteDocument] = useDeleteDocumentMutation();
+    const { data: documentTypes = [] } = useGetDocumentTypesQuery();
+    const [createDocumentType] = useCreateDocumentTypeMutation();
+    const [deleteDocumentType] = useDeleteDocumentTypeMutation();
 
     const apiBase = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || '';
+
+    const handleAddType = async () => {
+        if (!newTypeName.trim()) return;
+        try {
+            await createDocumentType({ name: newTypeName.trim() }).unwrap();
+            addToast('Document type added', 'success');
+            setNewTypeName('');
+        } catch {
+            addToast('Failed to add document type', 'error');
+        }
+    };
+
+    const handleDeleteType = async (id: number) => {
+        try {
+            await deleteDocumentType(id).unwrap();
+            addToast('Document type deleted', 'success');
+        } catch {
+            addToast('Failed to delete document type', 'error');
+        }
+    };
 
     const handleDelete = async (id: number) => {
         try {
@@ -78,6 +98,12 @@ const AdminDocuments = () => {
                     >
                         <Filter size={14} /> Filters
                     </button>
+                    <button
+                        onClick={() => setShowManageTypes(!showManageTypes)}
+                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition-all ${showManageTypes ? 'bg-violet-50 text-violet-600 border-violet-200' : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300'}`}
+                    >
+                        <Settings size={14} /> Manage Types
+                    </button>
                 </div>
 
                 {showFilters && (
@@ -100,7 +126,7 @@ const AdminDocuments = () => {
                                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
                             >
                                 <option value="">All types</option>
-                                {DOCUMENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                {documentTypes.map((t: any) => <option key={t.id} value={t.name}>{t.name}</option>)}
                             </select>
                         </div>
                         <div>
@@ -124,6 +150,44 @@ const AdminDocuments = () => {
                     </div>
                 )}
             </div>
+
+            {/* Manage Document Types */}
+            {showManageTypes && (
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                    <h3 className="text-sm font-bold text-slate-700">Document Types</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {documentTypes.map((t: any) => (
+                            <span key={t.id} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${t.isSystem ? 'bg-slate-100 text-slate-600' : 'bg-violet-50 text-violet-600'}`}>
+                                {t.name}
+                                {t.isSystem ? (
+                                    <span className="text-[9px] text-slate-400 ml-1">SYSTEM</span>
+                                ) : (
+                                    <button onClick={() => handleDeleteType(t.id)} className="p-0.5 rounded hover:bg-red-100 text-red-400 hover:text-red-600 transition-colors">
+                                        <X size={12} />
+                                    </button>
+                                )}
+                            </span>
+                        ))}
+                    </div>
+                    <div className="flex gap-2 items-center pt-2 border-t border-slate-100">
+                        <input
+                            type="text"
+                            value={newTypeName}
+                            onChange={(e) => setNewTypeName(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddType()}
+                            placeholder="New type name..."
+                            className="flex-1 max-w-xs px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none"
+                        />
+                        <button
+                            onClick={handleAddType}
+                            disabled={!newTypeName.trim()}
+                            className="flex items-center gap-1.5 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-bold hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            <Plus size={14} /> Add
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Documents Table */}
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">

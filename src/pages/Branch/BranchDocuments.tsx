@@ -1,12 +1,7 @@
 import { useState, useRef } from 'react';
 import { FileText, Upload, Download, Eye, Image, File, X, Loader2 } from 'lucide-react';
-import { useGetMyDocumentsQuery, useUploadDocumentMutation } from '../../store/api/documentApiSlice';
+import { useGetMyDocumentsQuery, useUploadDocumentMutation, useGetDocumentTypesQuery } from '../../store/api/documentApiSlice';
 import { useToast } from '../../context/ToastContext';
-
-const DOCUMENT_TYPES = [
-    'Water Bill', 'Electricity Bill', 'Rental Agreement', 'Asset Purchase Bill',
-    'Insurance Document', 'AMC Document', 'Miscellaneous'
-];
 
 const BranchDocuments = () => {
     const { addToast } = useToast();
@@ -19,6 +14,7 @@ const BranchDocuments = () => {
 
     const { data: documents = [], isLoading } = useGetMyDocumentsQuery();
     const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation();
+    const { data: documentTypes = [] } = useGetDocumentTypesQuery();
 
     const apiBase = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || '';
 
@@ -135,7 +131,7 @@ const BranchDocuments = () => {
                                 className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
                             >
                                 <option value="">Select type...</option>
-                                {DOCUMENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                {documentTypes.map((t: any) => <option key={t.id} value={t.name}>{t.name}</option>)}
                             </select>
                         </div>
 
