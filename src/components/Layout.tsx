@@ -113,7 +113,6 @@ const Layout = () => {
                 title: 'FINANCIALS',
                 items: [
                     { name: 'Depreciation', href: '/depreciation', icon: TrendingDown },
-                    { name: 'Audit', href: '/audit', icon: ClipboardCheck },
                     { name: 'Branch Audits', href: '/admin/branch-audits', icon: ClipboardCheck },
                 ]
             },
