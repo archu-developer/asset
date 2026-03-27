@@ -73,7 +73,7 @@ const InventoryCatalog = () => {
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight">Global Assets Catalog</h1>
                     <p className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-primary-500" />
-                        RK Bajaj Genuine Assets
+                        RK Groups Genuine Assets
                     </p>
                 </div>
             </div>
@@ -136,7 +136,7 @@ const InventoryCatalog = () => {
                                                     <span className={`text-[15px] font-black tabular-nums ${((asset.branchStocks || asset.BranchStocks)?.filter((s: any) =>
                                                         (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'mainbranch' ||
                                                         (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'warehouse' ||
-                                                        (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk bajaj')
+                                                        (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk groups')
                                                     ).reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0) < 10
                                                         ? 'text-red-500'
                                                         : 'text-slate-900'
@@ -144,14 +144,14 @@ const InventoryCatalog = () => {
                                                         {(asset.branchStocks || asset.BranchStocks)?.filter((s: any) =>
                                                             (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'mainbranch' ||
                                                             (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'warehouse' ||
-                                                            (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk bajaj')
+                                                            (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk groups')
                                                         ).reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0}
                                                     </span>
                                                     <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Total</span>
                                                     {((asset.branchStocks || asset.BranchStocks)?.filter((s: any) =>
                                                         (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'mainbranch' ||
                                                         (s.branch?.organizationType || s.Branch?.OrganizationType)?.toLowerCase() === 'warehouse' ||
-                                                        (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk bajaj')
+                                                        (s.branch?.name || s.Branch?.Name)?.toLowerCase().includes('rk groups')
                                                     ).reduce((acc: number, stock: any) => acc + (stock.availableQuantity ?? stock.AvailableQuantity ?? 0), 0) || 0) < 10 && (
                                                             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]" title="Low Stock Warning" />
                                                         )}

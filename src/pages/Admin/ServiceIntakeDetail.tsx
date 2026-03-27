@@ -4,7 +4,7 @@ import {
     CheckCircle, XCircle, Loader2,
     ArrowLeft, Package, RefreshCw, Info,
     ShieldCheck, Activity, AlertCircle, ArrowRight,
-    Camera
+    Camera, Wrench, UserCheck, Clock
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { getImageUrl } from '../../utils/imageUrl';
@@ -13,6 +13,10 @@ import {
     useGetIntakeByIdQuery,
     useReviewIntakeMutation,
     useReplaceIntakeMutation,
+    useUpdateRepairStatusMutation,
+    useAssignTechnicianMutation,
+    useUpdateOnSiteRepairMutation,
+    useGetTechniciansQuery,
 } from '../../store/api/serviceIntakeApiSlice';
 import { useGetBranchesQuery } from '../../store/api/organizationApiSlice';
 import { useGetAssetUnitsQuery } from '../../store/api/assetLifecycleApiSlice';
@@ -28,6 +32,8 @@ const statusColors: Record<string, string> = {
     REPLACED: 'bg-green-50 text-green-700 border-green-100',
     PARTIALLY_REPLACED: 'bg-cyan-50 text-cyan-600 border-cyan-100',
     CANCELLED: 'bg-gray-50 text-gray-500 border-gray-100',
+    IN_PROGRESS: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+    COMPLETED: 'bg-green-50 text-green-700 border-green-100',
 };
 
 const ServiceIntakeDetail = () => {
@@ -39,6 +45,10 @@ const ServiceIntakeDetail = () => {
     const { data: branches } = useGetBranchesQuery();
     const [reviewIntake, { isLoading: isReviewing }] = useReviewIntakeMutation();
     const [replaceIntake, { isLoading: isReplacing }] = useReplaceIntakeMutation();
+    const [updateRepairStatus, { isLoading: isUpdatingRepair }] = useUpdateRepairStatusMutation();
+    const [assignTechnician, { isLoading: isAssigningTech }] = useAssignTechnicianMutation();
+    const [updateOnSiteRepair, { isLoading: isUpdatingOnSite }] = useUpdateOnSiteRepairMutation();
+    const { data: technicians } = useGetTechniciansQuery();
 
     const [sourceBranchId, setSourceBranchId] = useState<number | null>(null);
     const [reviewData, setReviewData] = useState<Record<number, {
@@ -47,6 +57,7 @@ const ServiceIntakeDetail = () => {
         warrantyCovered: boolean;
         insuranceCovered: boolean;
         adminRemarks: string;
+        serviceType: string;
     }>>({});
     const [selectedUnits, setSelectedUnits] = useState<Record<number, number[]>>({});
 
@@ -61,11 +72,12 @@ const ServiceIntakeDetail = () => {
             const initial: Record<number, any> = {};
             intake.items?.forEach((item: any) => {
                 initial[item.id] = {
-                    approved: item.approvedQuantity ?? item.damagedQuantity,
+                    approved: item.approvedQuantity || item.damagedQuantity,
                     inspectionNotes: item.inspectionNotes ?? '',
                     warrantyCovered: item.warrantyCovered ?? false,
                     insuranceCovered: item.insuranceCovered ?? false,
                     adminRemarks: item.adminRemarks ?? '',
+                    serviceType: item.serviceType ?? 'REPLACEMENT',
                 };
             });
             setReviewData(initial);
@@ -88,6 +100,7 @@ const ServiceIntakeDetail = () => {
                 warrantyCovered: reviewData[item.id]?.warrantyCovered ?? false,
                 insuranceCovered: reviewData[item.id]?.insuranceCovered ?? false,
                 adminRemarks: reviewData[item.id]?.adminRemarks ?? '',
+                serviceType: reviewData[item.id]?.serviceType ?? 'REPLACEMENT',
             }));
 
             await reviewIntake({
@@ -152,7 +165,8 @@ const ServiceIntakeDetail = () => {
     }
 
     const canReview = intake.status === 'SUBMITTED' || intake.status === 'UNDER_REVIEW';
-    const canReplace = intake.status === 'APPROVED' || intake.status === 'PARTIALLY_APPROVED' || intake.status === 'PARTIALLY_REPLACED';
+    const hasReplacementItems = intake.items?.some((i: any) => !i.serviceType || i.serviceType === 'REPLACEMENT');
+    const canReplace = (intake.status === 'APPROVED' || intake.status === 'PARTIALLY_APPROVED' || intake.status === 'PARTIALLY_REPLACED') && hasReplacementItems;
 
     return (
         <div className="space-y-8 animate-fade-in pb-12">
@@ -246,9 +260,18 @@ const ServiceIntakeDetail = () => {
                                         </div>
                                         <div>
                                             <p className="text-base font-black text-slate-900 leading-tight">{item.assetName || `Asset #${item.assetMasterId}`}</p>
-                                            <p className="text-[11px] font-bold text-slate-500 mt-1 tracking-tight">
-                                                PN: <span className="text-slate-900">{item.assetNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
-                                                {item.damagedSerialNumber && <> &middot; S/N: <span className="text-red-600 font-mono">{item.damagedSerialNumber}</span></>}
+                                            <p className="text-[11px] font-bold text-slate-500 mt-1 tracking-tight flex items-center gap-2 flex-wrap">
+                                                <span>PN: <span className="text-slate-900">{item.assetNumber}</span> &middot; CAT: <span className="text-primary-600">{item.failureCategory}</span>
+                                                {item.damagedSerialNumber && <> &middot; S/N: <span className="text-red-600 font-mono">{item.damagedSerialNumber}</span></>}</span>
+                                                {(item.serviceType || reviewData[item.id]?.serviceType) && (
+                                                    <span className={cn("text-[9px] font-black uppercase px-2 py-0.5 rounded-full border",
+                                                        (item.serviceType || reviewData[item.id]?.serviceType) === 'REPLACEMENT' ? 'bg-rose-50 text-rose-600 border-rose-100' :
+                                                        (item.serviceType || reviewData[item.id]?.serviceType) === 'REPAIR_RETURN' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                                                        'bg-blue-50 text-blue-600 border-blue-100'
+                                                    )}>
+                                                        {(item.serviceType || reviewData[item.id]?.serviceType)?.replace(/_/g, ' ')}
+                                                    </span>
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -287,6 +310,35 @@ const ServiceIntakeDetail = () => {
 
                                 {canReview ? (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-slate-50">
+                                        <div className="col-span-full space-y-2">
+                                            <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Service Type</label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {[
+                                                    { value: 'REPLACEMENT', label: 'Replacement', color: 'rose' },
+                                                    { value: 'REPAIR_RETURN', label: 'Repair & Return', color: 'amber' },
+                                                    { value: 'ONSITE_REPAIR', label: 'On-Site Repair', color: 'blue' },
+                                                ].map((opt) => {
+                                                    const isActive = (reviewData[item.id]?.serviceType || 'REPLACEMENT') === opt.value;
+                                                    return (
+                                                        <button
+                                                            key={opt.value}
+                                                            type="button"
+                                                            onClick={() => setReviewData({ ...reviewData, [item.id]: { ...reviewData[item.id], serviceType: opt.value } })}
+                                                            className={cn(
+                                                                "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest border transition-all",
+                                                                isActive
+                                                                    ? opt.color === 'rose' ? 'bg-rose-600 text-white border-rose-600 shadow-lg shadow-rose-500/20'
+                                                                    : opt.color === 'amber' ? 'bg-amber-600 text-white border-amber-600 shadow-lg shadow-amber-500/20'
+                                                                    : 'bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-500/20'
+                                                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                                                            )}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest ml-1">Approve for Replacement</label>
                                             <input
@@ -376,7 +428,8 @@ const ServiceIntakeDetail = () => {
                                             </div>
                                         )}
 
-                                        {canReplace && (item.approvedQuantity - item.replacedQuantity > 0) && (
+                                        {/* Replacement Unit Picker - only for REPLACEMENT service type */}
+                                        {canReplace && (!item.serviceType || item.serviceType === 'REPLACEMENT') && (item.approvedQuantity - item.replacedQuantity > 0) && (
                                             <div className="col-span-full pt-4 border-t border-slate-50 mt-2">
                                                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
                                                     <RefreshCw className="w-3 h-3 text-emerald-600" /> Select Replacement Units (Serialized)
@@ -415,6 +468,193 @@ const ServiceIntakeDetail = () => {
                                                     })}
                                                     {(!availableUnits?.some((u: any) => u.assetMasterId === item.assetMasterId)) && (
                                                         <p className="text-[10px] text-slate-400 font-bold italic">No available serialized stock in selected branch.</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Repair & Return Workflow Panel */}
+                                        {item.serviceType === 'REPAIR_RETURN' && (
+                                            <div className="col-span-full pt-4 border-t border-amber-100 mt-2">
+                                                <div className="bg-amber-50/50 p-6 rounded-2xl border border-amber-100 space-y-4">
+                                                    <p className="text-[10px] font-black text-amber-700 uppercase tracking-widest flex items-center gap-2">
+                                                        <Wrench className="w-3 h-3" /> Repair & Return Workflow
+                                                    </p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {(item.itemStatus === 'REPLACE' || item.itemStatus === 'PENDING') && (
+                                                            <button
+                                                                disabled={isUpdatingRepair}
+                                                                onClick={async () => {
+                                                                    try {
+                                                                        await updateRepairStatus({ intakeId: intake.id, itemId: item.id, status: 'IN_REPAIR', repairNotes: '' }).unwrap();
+                                                                        addToast('Marked as In Repair', 'success');
+                                                                    } catch (err: any) { addToast(err?.data?.message || 'Failed', 'error'); }
+                                                                }}
+                                                                className="px-4 py-2 bg-amber-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-amber-700 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20"
+                                                            >
+                                                                {isUpdatingRepair ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wrench className="w-3 h-3" />} Mark In Repair
+                                                            </button>
+                                                        )}
+                                                        {item.itemStatus === 'IN_REPAIR' && (
+                                                            <button
+                                                                disabled={isUpdatingRepair}
+                                                                onClick={async () => {
+                                                                    try {
+                                                                        await updateRepairStatus({ intakeId: intake.id, itemId: item.id, status: 'REPAIRED', repairNotes: '' }).unwrap();
+                                                                        addToast('Marked as Repaired', 'success');
+                                                                    } catch (err: any) { addToast(err?.data?.message || 'Failed', 'error'); }
+                                                                }}
+                                                                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+                                                            >
+                                                                {isUpdatingRepair ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle className="w-3 h-3" />} Mark Repaired
+                                                            </button>
+                                                        )}
+                                                        {item.itemStatus === 'REPAIRED' && (
+                                                            <button
+                                                                disabled={isUpdatingRepair}
+                                                                onClick={async () => {
+                                                                    try {
+                                                                        await updateRepairStatus({ intakeId: intake.id, itemId: item.id, status: 'RETURNED', repairNotes: '' }).unwrap();
+                                                                        addToast('Marked as Returned to Branch', 'success');
+                                                                    } catch (err: any) { addToast(err?.data?.message || 'Failed', 'error'); }
+                                                                }}
+                                                                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-2 shadow-lg shadow-blue-500/20"
+                                                            >
+                                                                {isUpdatingRepair ? <Loader2 className="w-3 h-3 animate-spin" /> : <ArrowRight className="w-3 h-3" />} Return to Branch
+                                                            </button>
+                                                        )}
+                                                        {item.itemStatus === 'RETURNED' && (
+                                                            <span className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl text-[11px] font-black uppercase tracking-widest border border-emerald-200 flex items-center gap-2">
+                                                                <CheckCircle className="w-3 h-3" /> Returned to Branch
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    {item.itemStatus !== 'REPLACE' && item.itemStatus !== 'PENDING' && (
+                                                        <div className="flex flex-wrap gap-4 text-[10px] font-bold text-amber-700">
+                                                            <span>Status: <span className="font-black">{item.itemStatus?.replace(/_/g, ' ')}</span></span>
+                                                            {item.sentForRepairDate && <span>Sent: {new Date(item.sentForRepairDate).toLocaleDateString()}</span>}
+                                                            {item.repairCompletedDate && <span>Repaired: {new Date(item.repairCompletedDate).toLocaleDateString()}</span>}
+                                                            {item.returnedDate && <span>Returned: {new Date(item.returnedDate).toLocaleDateString()}</span>}
+                                                        </div>
+                                                    )}
+                                                    {item.repairNotes && (
+                                                        <p className="text-xs text-amber-700 italic mt-2">
+                                                            <span className="font-bold uppercase text-[9px] tracking-widest not-italic text-amber-500 mr-2">Repair Notes:</span>
+                                                            {item.repairNotes}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* On-Site Repair Workflow Panel */}
+                                        {item.serviceType === 'ONSITE_REPAIR' && (
+                                            <div className="col-span-full pt-4 border-t border-blue-100 mt-2">
+                                                <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 space-y-4">
+                                                    <p className="text-[10px] font-black text-blue-700 uppercase tracking-widest flex items-center gap-2">
+                                                        <UserCheck className="w-3 h-3" /> On-Site Repair Workflow
+                                                    </p>
+
+                                                    {(!item.technicianId && item.itemStatus !== 'TECHNICIAN_ASSIGNED' && item.itemStatus !== 'ONSITE_IN_PROGRESS' && item.itemStatus !== 'ONSITE_COMPLETED') && (
+                                                        <div className="space-y-4">
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                <div className="space-y-2">
+                                                                    <label className="text-[10px] font-black text-blue-700 uppercase tracking-widest ml-1">Assign Technician</label>
+                                                                    <select
+                                                                        className="ent-input h-11 w-full text-sm font-bold"
+                                                                        defaultValue=""
+                                                                        id={`tech-select-${item.id}`}
+                                                                    >
+                                                                        <option value="">Select technician...</option>
+                                                                        {technicians?.map((t: any) => (
+                                                                            <option key={t.id} value={t.id}>{t.name} — {t.specialization || 'General'}</option>
+                                                                        ))}
+                                                                    </select>
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    <label className="text-[10px] font-black text-blue-700 uppercase tracking-widest ml-1">Scheduled Visit Date</label>
+                                                                    <input
+                                                                        type="date"
+                                                                        className="ent-input h-11 w-full text-sm font-bold"
+                                                                        id={`visit-date-${item.id}`}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            <div className="space-y-2">
+                                                                <label className="text-[10px] font-black text-blue-700 uppercase tracking-widest ml-1">Technician Notes</label>
+                                                                <textarea
+                                                                    className="ent-input w-full text-sm font-bold min-h-[60px]"
+                                                                    placeholder="Instructions for the technician..."
+                                                                    id={`tech-notes-${item.id}`}
+                                                                />
+                                                            </div>
+                                                            <button
+                                                                disabled={isAssigningTech}
+                                                                onClick={async () => {
+                                                                    const techId = (document.getElementById(`tech-select-${item.id}`) as HTMLSelectElement)?.value;
+                                                                    const visitDate = (document.getElementById(`visit-date-${item.id}`) as HTMLInputElement)?.value;
+                                                                    if (!techId) { addToast('Please select a technician', 'warning'); return; }
+                                                                    try {
+                                                                        await assignTechnician({ intakeId: intake.id, itemId: item.id, technicianId: Number(techId), scheduledVisitDate: visitDate || null }).unwrap();
+                                                                        addToast('Technician assigned successfully', 'success');
+                                                                    } catch (err: any) { addToast(err?.data?.message || 'Assignment failed', 'error'); }
+                                                                }}
+                                                                className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-2 shadow-lg shadow-blue-500/20"
+                                                            >
+                                                                {isAssigningTech ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserCheck className="w-3 h-3" />} Assign Technician
+                                                            </button>
+                                                        </div>
+                                                    )}
+
+                                                    {item.technicianId && (
+                                                        <div className="space-y-4">
+                                                            <div className="flex flex-wrap gap-4 text-[10px] font-bold text-blue-700">
+                                                                {item.technicianName && <span>Technician: <span className="font-black">{item.technicianName}</span></span>}
+                                                                {item.scheduledVisitDate && <span><Clock className="w-3 h-3 inline mr-1" />Scheduled: {new Date(item.scheduledVisitDate).toLocaleDateString()}</span>}
+                                                                <span>Status: <span className="font-black">{item.itemStatus?.replace(/_/g, ' ')}</span></span>
+                                                            </div>
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {item.itemStatus === 'TECHNICIAN_ASSIGNED' && (
+                                                                    <button
+                                                                        disabled={isUpdatingOnSite}
+                                                                        onClick={async () => {
+                                                                            try {
+                                                                                await updateOnSiteRepair({ intakeId: intake.id, itemId: item.id, status: 'ONSITE_IN_PROGRESS', technicianNotes: '' }).unwrap();
+                                                                                addToast('Repair started', 'success');
+                                                                            } catch (err: any) { addToast(err?.data?.message || 'Failed', 'error'); }
+                                                                        }}
+                                                                        className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-indigo-700 transition-all flex items-center gap-2 shadow-lg shadow-indigo-500/20"
+                                                                    >
+                                                                        {isUpdatingOnSite ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wrench className="w-3 h-3" />} Start Repair
+                                                                    </button>
+                                                                )}
+                                                                {item.itemStatus === 'ONSITE_IN_PROGRESS' && (
+                                                                    <button
+                                                                        disabled={isUpdatingOnSite}
+                                                                        onClick={async () => {
+                                                                            try {
+                                                                                await updateOnSiteRepair({ intakeId: intake.id, itemId: item.id, status: 'ONSITE_COMPLETED', technicianNotes: '' }).unwrap();
+                                                                                addToast('Repair completed', 'success');
+                                                                            } catch (err: any) { addToast(err?.data?.message || 'Failed', 'error'); }
+                                                                        }}
+                                                                        className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+                                                                    >
+                                                                        {isUpdatingOnSite ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle className="w-3 h-3" />} Complete Repair
+                                                                    </button>
+                                                                )}
+                                                                {item.itemStatus === 'ONSITE_COMPLETED' && (
+                                                                    <span className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl text-[11px] font-black uppercase tracking-widest border border-emerald-200 flex items-center gap-2">
+                                                                        <CheckCircle className="w-3 h-3" /> Repair Completed
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {item.technicianNotes && (
+                                                                <p className="text-xs text-blue-700 italic">
+                                                                    <span className="font-bold uppercase text-[9px] tracking-widest not-italic text-blue-500 mr-2">Tech Notes:</span>
+                                                                    {item.technicianNotes}
+                                                                </p>
+                                                            )}
+                                                        </div>
                                                     )}
                                                 </div>
                                             </div>
@@ -471,8 +711,8 @@ const ServiceIntakeDetail = () => {
                         </div>
                     </div>
 
-                    {/* Replacement Panel */}
-                    {(canReplace || intake.status === 'REPLACED' || intake.status === 'PARTIALLY_REPLACED') && (
+                    {/* Replacement Panel - only for REPLACEMENT type items */}
+                    {hasReplacementItems && (canReplace || intake.status === 'REPLACED' || intake.status === 'PARTIALLY_REPLACED') && (
                         <div className="ent-card p-4 sm:p-6 md:p-8 bg-white space-y-6">
                             <div className="flex items-center gap-2 border-b border-slate-50 pb-4">
                                 <RefreshCw className="w-4 h-4 text-emerald-600" />

@@ -79,7 +79,7 @@ const CreateRental = () => {
                 <div>
                     <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Create Rental Agreement</h1>
                     <p className="text-[10px] md:text-[11px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-0.5">
-                        RK BAJAJ rents asset from vendor
+                        RK GROUPS rents asset from vendor
                     </p>
                 </div>
             </div>

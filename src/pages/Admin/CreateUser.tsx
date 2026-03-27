@@ -42,12 +42,12 @@ const CreateUser = () => {
     const mainBranch = branches?.find((b: any) =>
         b.organizationType?.toLowerCase() === 'main' ||
         b.organizationType?.toLowerCase() === 'mainbranch' ||
-        b.name?.toLowerCase().includes('rk bajaj')
+        b.name?.toLowerCase().includes('rk groups')
     );
     const subBranches = branches?.filter((b: any) =>
         b.organizationType?.toLowerCase() !== 'main' &&
         b.organizationType?.toLowerCase() !== 'mainbranch' &&
-        !b.name?.toLowerCase().includes('rk bajaj')
+        !b.name?.toLowerCase().includes('rk groups')
     ) || [];
 
     // Auto-assign main branch for global-scope roles
@@ -185,7 +185,7 @@ const CreateUser = () => {
                         onChange={(e) => setForm({ ...form, roleId: Number(e.target.value), branchId: null })}
                         className="ent-input h-11 w-full"
                     >
-                        <optgroup label="── Main Branch (RK BAJAJ) ──">
+                        <optgroup label="── Main Branch (RK GROUPS) ──">
                             {roles?.filter((r: any) => GLOBAL_SCOPE_ROLES.includes(r.name)).map((r: any) => (
                                 <option key={r.id} value={r.id}>{r.name} — {r.description}</option>
                             ))}
@@ -205,10 +205,10 @@ const CreateUser = () => {
                     </label>
                     {isGlobalRole ? (
                         <>
-                            {/* Main-branch roles: fixed to RK BAJAJ */}
+                            {/* Main-branch roles: fixed to RK GROUPS */}
                             <div className="h-11 bg-indigo-50 border border-indigo-200 rounded-xl px-4 flex items-center gap-3">
                                 <Shield className="w-4 h-4 text-indigo-500" />
-                                <span className="text-sm font-bold text-indigo-700">{mainBranch?.name ?? 'RK BAJAJ (Main Branch)'}</span>
+                                <span className="text-sm font-bold text-indigo-700">{mainBranch?.name ?? 'RK GROUPS (Main Branch)'}</span>
                                 <span className="ml-auto text-[9px] font-black bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full uppercase tracking-widest">Global Scope</span>
                             </div>
                             <p className="text-[11px] text-slate-400 font-medium">

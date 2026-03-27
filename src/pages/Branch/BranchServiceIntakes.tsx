@@ -197,10 +197,51 @@ const BranchServiceIntakes = () => {
                                     </div>
                                     <div className="flex flex-wrap gap-2 text-[9px] font-bold text-slate-500">
                                         <span className="bg-slate-50 px-2 py-0.5 rounded border border-slate-100">{item.failureCategory}</span>
-                                        {item.damageDescription && <span className="bg-slate-50 px-2 py-0.5 rounded border border-slate-100">{item.damageDescription}</span>}
+                                        {item.serviceType && item.serviceType !== 'REPLACEMENT' && (
+                                            <span className={`px-2 py-0.5 rounded border ${item.serviceType === 'REPAIR_RETURN' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                                {item.serviceType === 'REPAIR_RETURN' ? 'Repair & Return' : 'On-Site Repair'}
+                                            </span>
+                                        )}
                                         {item.warrantyCovered && <span className="bg-green-50 text-green-600 px-2 py-0.5 rounded border border-green-100">Warranty</span>}
                                         {item.insuranceCovered && <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded border border-blue-100">Insurance</span>}
+                                        <span className={`px-2 py-0.5 rounded border ${
+                                            item.itemStatus === 'RETURNED' || item.itemStatus === 'ONSITE_COMPLETED' ? 'bg-green-50 text-green-600 border-green-100' :
+                                            item.itemStatus === 'IN_REPAIR' || item.itemStatus === 'ONSITE_IN_PROGRESS' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                                            item.itemStatus === 'TECHNICIAN_ASSIGNED' ? 'bg-blue-50 text-blue-600 border-blue-100' :
+                                            'bg-slate-50 text-slate-500 border-slate-100'
+                                        }`}>{item.itemStatus?.replace(/_/g, ' ')}</span>
                                     </div>
+
+                                    {/* Technician Details (On-Site Repair) */}
+                                    {item.serviceType === 'ONSITE_REPAIR' && item.technicianName && (
+                                        <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 space-y-1.5">
+                                            <p className="text-[9px] font-black text-blue-600 uppercase tracking-widest">Assigned Technician</p>
+                                            <p className="text-sm font-bold text-slate-800">{item.technicianName}</p>
+                                            {item.scheduledVisitDate && (
+                                                <p className="text-[10px] text-blue-600 font-semibold">
+                                                    Scheduled Visit: <span className="font-black">{new Date(item.scheduledVisitDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                                </p>
+                                            )}
+                                            {item.actualVisitDate && (
+                                                <p className="text-[10px] text-emerald-600 font-semibold">
+                                                    Visited: <span className="font-black">{new Date(item.actualVisitDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                                </p>
+                                            )}
+                                            {item.technicianNotes && <p className="text-[10px] text-slate-600 italic">"{item.technicianNotes}"</p>}
+                                        </div>
+                                    )}
+
+                                    {/* Repair & Return Status */}
+                                    {item.serviceType === 'REPAIR_RETURN' && (item.sentForRepairDate || item.repairCompletedDate || item.returnedDate) && (
+                                        <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 space-y-1.5">
+                                            <p className="text-[9px] font-black text-amber-600 uppercase tracking-widest">Repair Timeline</p>
+                                            {item.sentForRepairDate && <p className="text-[10px] text-amber-700 font-semibold">Sent for Repair: {new Date(item.sentForRepairDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>}
+                                            {item.repairCompletedDate && <p className="text-[10px] text-emerald-600 font-semibold">Repaired: {new Date(item.repairCompletedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>}
+                                            {item.returnedDate && <p className="text-[10px] text-green-700 font-semibold">Returned: {new Date(item.returnedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>}
+                                            {item.repairNotes && <p className="text-[10px] text-slate-600 italic">"{item.repairNotes}"</p>}
+                                        </div>
+                                    )}
+
                                     {item.inspectionNotes && (
                                         <p className="text-[10px] text-slate-600 italic">{item.inspectionNotes}</p>
                                     )}

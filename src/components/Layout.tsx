@@ -26,6 +26,7 @@ import {
     BarChart2,
     Shield,
     PackageX,
+    UserCheck,
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { logout } from '../store/slices/authSlice';
@@ -69,7 +70,7 @@ const Layout = () => {
                 title: 'OPERATIONS',
                 items: [
                     { name: 'Organization', href: '/branches', icon: GitBranch },
-                    { name: 'Stock Inventory', href: '/inventory', icon: Package },
+                    { name: 'Asset Inventory', href: '/inventory', icon: Package },
                     { name: 'Asset Procurement', href: '/procurement/asset', icon: ShoppingCart },
                 ]
             },
@@ -82,6 +83,8 @@ const Layout = () => {
                     { name: 'Service Intakes', href: '/admin/service-intakes', icon: Wrench },
                     { name: 'Replaced Assets', href: '/admin/replaced-assets', icon: PackageX },
                     { name: 'Insurance Extensions', href: '/admin/insurance-extensions', icon: CreditCard },
+                    { name: 'Documents', href: '/admin/documents', icon: FileText },
+                    { name: 'Technicians', href: '/admin/technicians', icon: UserCheck },
                 ]
             },
             {
@@ -110,7 +113,7 @@ const Layout = () => {
                 title: 'FINANCIALS',
                 items: [
                     { name: 'Depreciation', href: '/depreciation', icon: TrendingDown },
-                    { name: 'Audit', href: '/audit', icon: ClipboardCheck },
+                    { name: 'Branch Audits', href: '/admin/branch-audits', icon: ClipboardCheck },
                 ]
             },
         ] : []),
@@ -122,12 +125,14 @@ const Layout = () => {
             {
                 title: 'MY BRANCH',
                 items: [
-                    { name: 'Branch Stock', href: '/branch/stock', icon: Package },
+                    { name: 'Branch Asset', href: '/branch/stock', icon: Package },
                     { name: 'My Requests', href: '/branch/requests', icon: ClipboardList },
                     { name: 'Incoming Transfers', href: '/branch/transfers', icon: Truck },
                     { name: 'Transfer History', href: '/branch/history', icon: History },
                     { name: 'Service Intakes', href: '/branch/service-intakes', icon: Wrench },
                     { name: 'Insurance Extensions', href: '/branch/insurance-extensions', icon: CreditCard },
+                    { name: 'Documents', href: '/branch/documents', icon: FileText },
+                    { name: 'Monthly Audit', href: '/branch/audits', icon: ClipboardCheck },
                 ]
             },
         ] : []),
@@ -174,7 +179,7 @@ const Layout = () => {
                             <img src="/bajaj_logo.png" alt="Bajaj Logo" className="w-full h-full object-contain" />
                         </div>
                         {(isSidebarOpen || isMobileMenuOpen) && (
-                            <span className="font-black text-sm tracking-tight uppercase text-primary-500">RK BAJAJ</span>
+                            <span className="font-black text-sm tracking-tight uppercase text-primary-500">RK GROUPS</span>
                         )}
                     </div>
                     {isMobileMenuOpen && (

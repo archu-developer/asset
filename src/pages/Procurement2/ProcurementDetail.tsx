@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CreditCard, PackageCheck, Loader2, FileText, CheckCircle, Clock, PauseCircle, AlertCircle, CalendarDays, Plus } from 'lucide-react';
+import { ArrowLeft, CreditCard, PackageCheck, Loader2, FileText, CheckCircle, Clock, PauseCircle, AlertCircle, CalendarDays, Plus, Eye, Download, Image, File, Trash2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -12,6 +12,7 @@ import {
     useGeneratePaymentScheduleMutation,
     useMarkSchedulePaidMutation,
 } from '../../store/api/assetProcurementApiSlice';
+import { useGetDocumentsByEntityQuery, useDeleteDocumentMutation } from '../../store/api/documentApiSlice';
 
 const paymentStatusConfig: Record<string, { cls: string; icon: any; label: string }> = {
     FullyPaid:      { cls: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle,  label: 'Fully Paid' },
@@ -42,6 +43,8 @@ const ProcurementDetail = () => {
     const [receiveProcurement, { isLoading: isReceiving }] = useReceiveProcurementMutation();
     const [generateSchedule, { isLoading: isGenerating }] = useGeneratePaymentScheduleMutation();
     const [markPaid, { isLoading: isMarkingPaid }] = useMarkSchedulePaidMutation();
+    const { data: procDocuments = [] } = useGetDocumentsByEntityQuery({ entityType: 'Procurement', entityId: procId });
+    const [deleteDocument] = useDeleteDocumentMutation();
 
     const [showPayModal, setShowPayModal] = useState(false);
     const [showReceiveConfirm, setShowReceiveConfirm] = useState(false);
@@ -432,6 +435,49 @@ const ProcurementDetail = () => {
                 </div>
             )}
 
+            {/* Procurement Documents */}
+            <div className="ent-card bg-white p-5 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-blue-500" />
+                        <p className="text-sm font-black text-slate-900 uppercase tracking-wide">Documents</p>
+                    </div>
+                    <p className="text-xs text-slate-400">{procDocuments.length} file{procDocuments.length !== 1 ? 's' : ''}</p>
+                </div>
+
+                {procDocuments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-6">
+                        <FileText className="w-8 h-8 text-slate-200 mb-2" />
+                        <p className="text-xs font-bold text-slate-400">No documents attached</p>
+                    </div>
+                ) : (
+                    <div className="space-y-2">
+                        {procDocuments.map((doc: any) => (
+                            <div key={doc.id} className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3">
+                                <div className="w-9 h-9 rounded-lg bg-white border border-slate-100 flex items-center justify-center flex-shrink-0">
+                                    {['JPG', 'JPEG', 'PNG'].includes(doc.fileType?.toUpperCase()) ? <Image className="w-4 h-4 text-blue-500" /> : <File className="w-4 h-4 text-red-500" />}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-bold text-slate-700 truncate">{doc.originalFileName}</p>
+                                    <p className="text-[10px] text-slate-400">{doc.fileType} · {(doc.fileSize / 1024).toFixed(0)} KB · {new Date(doc.createdAt).toLocaleDateString()}</p>
+                                </div>
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                    <a href={`${(import.meta.env.VITE_API_BASE_URL || '').replace('/api', '')}${doc.fileUrl}`} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-500" title="View">
+                                        <Eye className="w-3.5 h-3.5" />
+                                    </a>
+                                    <a href={`${(import.meta.env.VITE_API_BASE_URL || '').replace('/api', '')}${doc.fileUrl}`} download className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-500" title="Download">
+                                        <Download className="w-3.5 h-3.5" />
+                                    </a>
+                                    <button onClick={async () => { try { await deleteDocument(doc.id).unwrap(); addToast('Document deleted', 'success'); } catch { addToast('Failed to delete', 'error'); } }} className="p-1.5 rounded-lg hover:bg-red-50 text-red-400" title="Delete">
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
             {/* Receive Confirmation Modal */}
             {showReceiveConfirm && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -448,7 +494,7 @@ const ProcurementDetail = () => {
                         </div>
                         <p className="text-sm text-slate-600 leading-relaxed">
                             Mark assets from <span className="font-bold text-slate-900">{proc.procurementNumber}</span> as received?
-                            This will add them to <span className="font-bold text-emerald-700">RK BAJAJ stock inventory</span> and create individual asset unit records.
+                            This will add them to <span className="font-bold text-emerald-700">RK GROUPS stock inventory</span> and create individual asset unit records.
                         </p>
                         <div className="flex gap-3">
                             <button

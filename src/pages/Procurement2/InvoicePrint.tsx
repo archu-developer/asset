@@ -78,7 +78,7 @@ const InvoicePrint = () => {
                                 <img src="/bajaj_logo.png" alt="Logo" className="w-10 h-10 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                             </div>
                             <div>
-                                <h2 className="text-xl font-black uppercase tracking-wider">RK BAJAJ</h2>
+                                <h2 className="text-xl font-black uppercase tracking-wider">RK GROUPS</h2>
                                 <p className="text-slate-400 text-xs mt-0.5">Asset Management System</p>
                             </div>
                         </div>

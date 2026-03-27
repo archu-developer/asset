@@ -314,7 +314,7 @@ const PartDetailsPage = () => {
                                 <p className="text-sm font-black tracking-tight">Automatic</p>
                             </div>
                             <div className="ent-card p-6 bg-slate-50 border-slate-100">
-                                <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Stock</div>
+                                <div className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-2">Min. Asset</div>
                                 <p className="text-sm font-black tracking-tight">{asset?.minimumStockLevel || 10} Units</p>
                             </div>
                         </div>
@@ -406,12 +406,11 @@ const PartDetailsPage = () => {
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-4 bg-slate-50/50 border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
-                                                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${
-                                                            unit.status === 'Available' ? 'bg-emerald-100 text-emerald-700' :
-                                                            unit.status === 'Assigned' ? 'bg-blue-100 text-blue-700' :
-                                                            unit.status === 'Retired' ? 'bg-red-100 text-red-700' :
-                                                            'bg-slate-100 text-slate-600'
-                                                        }`}>{unit.status}</span>
+                                                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${unit.status === 'Available' ? 'bg-emerald-100 text-emerald-700' :
+                                                                unit.status === 'Assigned' ? 'bg-blue-100 text-blue-700' :
+                                                                    unit.status === 'Retired' ? 'bg-red-100 text-red-700' :
+                                                                        'bg-slate-100 text-slate-600'
+                                                            }`}>{unit.status}</span>
                                                     </td>
                                                     <td className="px-4 py-4 bg-slate-50/50 rounded-r-xl border-r border-y border-slate-100 group-hover:bg-white group-hover:border-primary-100 text-right transition-all">
                                                         <div className="flex justify-end items-center gap-1">
